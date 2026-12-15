@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 async function apiIsAvailable(): Promise<boolean> {
   try {
     const apiUrl = process.env.API_URL ?? 'http://server:4000';
-    const response = await fetch(new URL('/api/health', apiUrl), {
+    const response = await fetch(new URL('/api/health/ready', apiUrl), {
       cache: 'no-store',
       signal: AbortSignal.timeout(2_000),
     });

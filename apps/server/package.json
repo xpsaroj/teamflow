@@ -6,21 +6,32 @@
     "dev": "sh ./scripts/dev.sh",
     "build": "tsc",
     "start": "node dist/main.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "pnpm build && node dist/database/migrate.js",
+    "db:seed": "tsx scripts/seed.ts",
+    "test:db": "tsx --test scripts/database.test.ts",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.tools.json"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
+    "drizzle-orm": "^0.45.4",
     "helmet": "^8.1.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@types/bcrypt": "^6.0.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "bcrypt": "^6.0.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.0.0",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0"
   }

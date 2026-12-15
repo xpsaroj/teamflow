@@ -26,14 +26,16 @@ RUN pnpm build
 
 FROM toolchain AS runtime-dependencies
 RUN --mount=type=cache,id=teamflow-pnpm,target=/pnpm/store,uid=1000,gid=1000,sharing=locked \
-    pnpm --filter @teamflow/server deploy --legacy --prod --store-dir /pnpm/store /workspace/runtime
+    pnpm --filter @teamflow/server... install --prod --frozen-lockfile --store-dir /pnpm/store
 
 FROM node:24-bookworm-slim AS production
-WORKDIR /app
+WORKDIR /app/apps/server
 ENV NODE_ENV=production \
     PORT=4000
-COPY --from=runtime-dependencies --chown=node:node /workspace/runtime/node_modules ./node_modules
+COPY --from=runtime-dependencies --chown=node:node /workspace/node_modules /app/node_modules
+COPY --from=runtime-dependencies --chown=node:node /workspace/apps/server/node_modules ./node_modules
 COPY --from=build --chown=node:node /workspace/apps/server/dist ./dist
+COPY --from=build --chown=node:node /workspace/apps/server/drizzle ./drizzle
 USER node
 EXPOSE 4000
 CMD ["node", "dist/main.js"]

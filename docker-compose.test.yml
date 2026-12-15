@@ -1,11 +1,17 @@
 services:
   postgres:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
     environment:
       POSTGRES_DB: teamflow_test
       POSTGRES_USER: teamflow_test
       POSTGRES_PASSWORD: teamflow_test
 
   redis:
+    volumes: !override
+      - type: tmpfs
+        target: /data
     environment:
       REDIS_PASSWORD: teamflow_test
 
@@ -20,6 +26,18 @@ services:
   web:
     environment:
       API_URL: http://server:4000
+
+  database-test:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: development
+    init: true
+    profiles: [test]
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
+    command: ['pnpm', 'test:db']
 
   smoke:
     image: node:24-bookworm-slim

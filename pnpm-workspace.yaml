@@ -1,2 +1,7 @@
 packages:
   - apps/*
+
+# The supported Docker architectures use the packages' prebuilt binaries.
+ignoredBuiltDependencies:
+  - bcrypt
+  - esbuild

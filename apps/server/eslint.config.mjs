@@ -7,7 +7,7 @@ export default defineConfig(globalIgnores(['dist/**']), {
   extends: [eslint.configs.recommended, tseslint.configs.strictTypeChecked],
   languageOptions: {
     parserOptions: {
-      projectService: true,
+      project: ['./tsconfig.json', './tsconfig.tools.json'],
       tsconfigRootDir: import.meta.dirname,
     },
   },

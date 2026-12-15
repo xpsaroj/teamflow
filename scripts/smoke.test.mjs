@@ -31,6 +31,16 @@ test('web health responds without caching', async () => {
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('API readiness confirms the migrated database is reachable', async () => {
+  const response = await request(api, '/api/health/ready');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control') ?? '', /no-store/);
+  assert.deepEqual(await response.json(), {
+    success: true,
+    data: { status: 'ready' },
+  });
+});
+
 test('the API preflight returns the configured CORS origin', async () => {
   const origin = process.env.CORS_TEST_ORIGIN ?? web;
   const response = await request(api, '/api/health', {
