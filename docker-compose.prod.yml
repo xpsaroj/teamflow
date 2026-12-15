@@ -1,0 +1,20 @@
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD in the production environment file}
+    restart: unless-stopped
+
+  redis:
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Configure REDIS_PASSWORD in the production environment file}
+    restart: unless-stopped
+
+  server:
+    environment:
+      CORS_ORIGIN: ${CORS_ORIGIN:?Configure CORS_ORIGIN in the production environment file}
+    restart: unless-stopped
+
+  web:
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    restart: unless-stopped

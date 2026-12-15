@@ -1,0 +1,38 @@
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: teamflow_test
+      POSTGRES_USER: teamflow_test
+      POSTGRES_PASSWORD: teamflow_test
+
+  redis:
+    environment:
+      REDIS_PASSWORD: teamflow_test
+
+  server:
+    environment:
+      CORS_ORIGIN: http://web:3000
+      DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: teamflow_test
+
+  web:
+    environment:
+      API_URL: http://server:4000
+
+  smoke:
+    image: node:24-bookworm-slim
+    user: node
+    profiles: [test]
+    volumes:
+      - ./scripts/smoke.test.mjs:/tests/smoke.test.mjs:ro
+    environment:
+      WEB_URL: http://web:3000
+      API_URL: http://server:4000
+    command: ['node', '--test', '/tests/smoke.test.mjs']
+    depends_on:
+      web:
+        condition: service_healthy
+      server:
+        condition: service_healthy

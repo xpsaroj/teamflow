@@ -1,0 +1,18 @@
+services:
+  web:
+    build:
+      target: development
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    volumes:
+      - ./apps/web/src:/workspace/apps/web/src:ro
+
+  server:
+    build:
+      target: development
+    ports:
+      - '127.0.0.1:${SERVER_PORT:-4000}:4000'
+    volumes:
+      - ./apps/server/src:/workspace/apps/server/src:ro
+    environment:
+      TSC_WATCHFILE: DynamicPriorityPolling
