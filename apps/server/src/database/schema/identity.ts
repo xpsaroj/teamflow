@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  customType,
+  index,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, id, timestampWithZone, updatedAt } from './columns';
 
 export const users = pgTable(
@@ -22,6 +30,27 @@ export const users = pgTable(
   ],
 );
 
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+
+export const userAvatars = pgTable(
+  'user_avatars',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    image: bytea('image').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    check(
+      'user_avatar_size',
+      sql`octet_length(${table.image}) between 1 and 262144`,
+    ),
+  ],
+);
+
 export const refreshSessions = pgTable(
   'refresh_sessions',
   {
@@ -41,6 +70,9 @@ export const refreshSessions = pgTable(
     index('refresh_sessions_user_idx').on(table.userId),
     index('refresh_sessions_family_idx').on(table.familyId),
     index('refresh_sessions_expiry_idx').on(table.expiresAt),
+    uniqueIndex('refresh_sessions_single_active_token')
+      .on(table.familyId)
+      .where(sql`${table.rotatedAt} is null and ${table.revokedAt} is null`),
     check(
       'refresh_sessions_future_expiry',
       sql`${table.expiresAt} > ${table.createdAt}`,

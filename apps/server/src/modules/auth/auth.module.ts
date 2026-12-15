@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { AuthConfig } from '../../config/auth';
+import { DatabaseModule } from '../../database/database.module';
+import { PasswordResetQueue } from '../../queues/password-reset.queue';
+import { RedisModule } from '../../redis/redis.module';
+import { AccessGuard, AccessStrategy } from './access.strategy';
+import { AccountService } from './account.service';
+import { AuthCookies } from './auth-cookies';
+import { AuthRateLimit } from './auth-rate-limit';
+import { AuthTokens } from './auth-tokens';
+import { AuthController } from './auth.controller';
+import { PasswordResetService } from './password-reset.service';
+import { SessionService } from './session.service';
+
+@Module({
+  imports: [
+    DatabaseModule,
+    RedisModule,
+    PassportModule,
+    JwtModule.register({}),
+  ],
+  controllers: [AuthController],
+  providers: [
+    AuthConfig,
+    AccessStrategy,
+    AccessGuard,
+    AccountService,
+    AuthCookies,
+    AuthRateLimit,
+    AuthTokens,
+    PasswordResetQueue,
+    PasswordResetService,
+    SessionService,
+  ],
+  exports: [AccessGuard, SessionService],
+})
+export class AuthModule {}

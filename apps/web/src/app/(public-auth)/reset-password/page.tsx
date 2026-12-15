@@ -1,0 +1,13 @@
+import type { Metadata } from 'next';
+import { PasswordForm } from '../../../features/auth/password-forms';
+
+export const metadata: Metadata = { referrer: 'no-referrer' };
+
+export default function ResetPasswordPage() {
+  return (
+    <>
+      <h1 className="mb-5 text-xl font-semibold">Reset password</h1>
+      <PasswordForm mode="reset" />
+    </>
+  );
+}

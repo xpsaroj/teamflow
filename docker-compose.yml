@@ -1,4 +1,17 @@
 services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_MAX_MESSAGES: '100'
+      MP_ALLOWED_HOSTS: mailpit
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   web:
     build:
       target: development
@@ -16,3 +29,13 @@ services:
       - ./apps/server/src:/workspace/apps/server/src:ro
     environment:
       TSC_WATCHFILE: DynamicPriorityPolling
+
+  worker:
+    command: ['sh', './scripts/dev.sh', 'dist/worker.js']
+    volumes:
+      - ./apps/server/src:/workspace/apps/server/src:ro
+    environment:
+      TSC_WATCHFILE: DynamicPriorityPolling
+    depends_on:
+      mailpit:
+        condition: service_healthy

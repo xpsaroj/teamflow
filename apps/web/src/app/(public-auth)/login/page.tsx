@@ -1,0 +1,21 @@
+import { SignInForm } from '../../../features/auth/sign-in-form';
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ expired?: string; password?: string }>;
+}) {
+  const params = await searchParams;
+  const notice =
+    params.password === 'updated'
+      ? 'Your password was updated. Sign in with your new password.'
+      : params.expired === '1'
+        ? 'Your session expired. Sign in to continue.'
+        : undefined;
+  return (
+    <>
+      <h1 className="mb-5 text-xl font-semibold">Sign in</h1>
+      <SignInForm mode="login" notice={notice} />
+    </>
+  );
+}

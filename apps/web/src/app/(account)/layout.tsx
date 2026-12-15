@@ -1,0 +1,26 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { textLink } from '../../components/ui/auth-button';
+import { SignOutButton } from '../../features/auth/sessions-panel';
+
+export default function AccountLayout({ children }: { children: ReactNode }) {
+  return (
+    <main className="mx-auto grid max-w-3xl gap-6 px-5 py-8 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <Link href="/" className="text-lg font-semibold tracking-tight">
+          TeamFlow
+        </Link>
+        <nav aria-label="Account" className="flex flex-wrap items-center gap-4">
+          <Link href="/profile" className={textLink}>
+            Profile
+          </Link>
+          <Link href="/settings" className={textLink}>
+            Settings
+          </Link>
+          <SignOutButton />
+        </nav>
+      </header>
+      {children}
+    </main>
+  );
+}

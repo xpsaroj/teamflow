@@ -1,3 +1,17 @@
+x-test-auth-environment: &test-auth
+  NODE_ENV: test
+  WEB_URL: http://web:3000
+  CORS_ORIGIN: http://web:3000
+  DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  REDIS_PASSWORD: teamflow_test
+  JWT_ACCESS_SECRET: ''
+  JWT_REFRESH_SECRET: ''
+  PASSWORD_RESET_SECRET: ''
+  ACCESS_TOKEN_TTL: '15m'
+  REFRESH_TOKEN_TTL: '30d'
+
 services:
   postgres:
     volumes: !override
@@ -16,16 +30,35 @@ services:
       REDIS_PASSWORD: teamflow_test
 
   server:
+    environment: *test-auth
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
     environment:
-      CORS_ORIGIN: http://web:3000
-      DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
-      REDIS_HOST: redis
-      REDIS_PORT: '6379'
-      REDIS_PASSWORD: teamflow_test
+      MP_ALLOWED_HOSTS: mailpit
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  worker:
+    environment:
+      <<: *test-auth
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_FROM: TeamFlow <no-reply@example.test>
+      SMTP_TLS: none
+      SMTP_USER: ''
+      SMTP_PASSWORD: ''
+    depends_on:
+      mailpit:
+        condition: service_healthy
 
   web:
     environment:
       API_URL: http://server:4000
+      WEB_URL: http://web:3000
 
   database-test:
     build:
@@ -45,12 +78,22 @@ services:
     profiles: [test]
     volumes:
       - ./scripts/smoke.test.mjs:/tests/smoke.test.mjs:ro
+      - ./scripts/auth.integration.test.mjs:/tests/auth.integration.test.mjs:ro
     environment:
       WEB_URL: http://web:3000
       API_URL: http://server:4000
-    command: ['node', '--test', '/tests/smoke.test.mjs']
+      MAILPIT_URL: http://mailpit:8025
+    command:
+      [
+        'node',
+        '--test',
+        '/tests/smoke.test.mjs',
+        '/tests/auth.integration.test.mjs',
+      ]
     depends_on:
       web:
         condition: service_healthy
       server:
+        condition: service_healthy
+      worker:
         condition: service_healthy

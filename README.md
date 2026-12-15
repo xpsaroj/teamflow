@@ -17,6 +17,9 @@ make up
 - Web health at http://localhost:3000/health
 - API health at http://localhost:4000/api/health
 - API database readiness at http://localhost:4000/api/health/ready
+- Development email inbox at http://localhost:8025
+
+Open the web app to register or sign in. Use the Mailpit inbox to open password reset links. The email worker runs in a separate container from the API and uses the same backend image.
 
 Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
@@ -32,22 +35,23 @@ dev run --rm --no-deps server pnpm db:migrate
 dev up -d --no-build --wait
 ```
 
-| Command                             | What it does                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------ |
-| `make up`                           | Builds the development images, applies migrations, and waits for health checks |
-| `make down`                         | Stops the development stack and preserves volumes                              |
-| `make logs`                         | Follows development container logs                                             |
-| `make build`                        | Builds the development images                                                  |
-| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                          |
-| `make migrate`                      | Applies pending migrations to the development database                         |
-| `make seed`                         | Loads repeatable sample data into the migrated development database            |
-| `make test`                         | Runs database integration and smoke tests with fresh, isolated test storage    |
-| `make lint`                         | Runs ESLint in the development images                                          |
-| `make typecheck`                    | Checks TypeScript in both development images                                   |
-| `make format-check`                 | Checks formatting inside Docker                                                |
-| `make format`                       | Applies formatting inside Docker                                               |
-| `make shell-web`                    | Opens a shell in the running web container                                     |
-| `make shell-server`                 | Opens a shell in the running API container                                     |
+| Command                             | What it does                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `make up`                           | Builds the development images, applies migrations, and waits for health checks     |
+| `make down`                         | Stops the development stack and preserves volumes                                  |
+| `make logs`                         | Follows development container logs                                                 |
+| `make build`                        | Builds the development images                                                      |
+| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                              |
+| `make migrate`                      | Applies pending migrations to the development database                             |
+| `make seed`                         | Loads repeatable sample data into the migrated development database                |
+| `make test`                         | Runs database integration and smoke tests with fresh, isolated test storage        |
+| `make audit`                        | Checks the locked production and development npm dependencies for known advisories |
+| `make lint`                         | Runs ESLint in the development images                                              |
+| `make typecheck`                    | Checks TypeScript in both development images                                       |
+| `make format-check`                 | Checks formatting inside Docker                                                    |
+| `make format`                       | Applies formatting inside Docker                                                   |
+| `make shell-web`                    | Opens a shell in the running web container                                         |
+| `make shell-server`                 | Opens a shell in the running API container                                         |
 
 ## Database migrations and sample data
 
@@ -66,7 +70,19 @@ See the [database design](docs/database.md) for the ownership and membership rel
 
 ## Production containers
 
-Use a separate environment file with `POSTGRES_PASSWORD`, `DATABASE_URL`, `REDIS_PASSWORD`, and `CORS_ORIGIN` set. The production database URL must match the configured PostgreSQL user, password, and database. Percent-encode special characters in the URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
+Use a separate environment file. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `POSTGRES_PASSWORD`, `DATABASE_URL`, and `REDIS_PASSWORD`. The database URL must match the configured PostgreSQL user, password, and database. Percent-encode special characters in the URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
+
+Generate three independent keys for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `PASSWORD_RESET_SECRET` using Docker:
+
+```sh
+docker run --rm node:24-bookworm-slim node -e '
+  const { randomBytes } = require("node:crypto");
+  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "PASSWORD_RESET_SECRET"])
+    console.log(key + "=" + randomBytes(32).toString("hex"));
+'
+```
+
+Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the password reset worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
 
 ```sh
 prod() {
@@ -80,6 +96,8 @@ prod up -d --no-build --wait
 ```
 
 Expose the web listener through a TLS-terminating reverse proxy. Set `CORS_ORIGIN` to the public HTTPS origin. Only the web port is published by the production configuration.
+
+See [authentication and sessions](docs/authentication.md) for cookie behavior, password reset delivery, and rate limits.
 
 On Linux, Redis expects the Docker host to set `vm.overcommit_memory=1` for reliable background persistence. TeamFlow leaves this host setting under the operator's control.
 

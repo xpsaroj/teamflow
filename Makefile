@@ -3,7 +3,7 @@ TEST := docker compose -p teamflow-test -f docker-compose.base.yml -f docker-com
 TOOL := $(DEV) run --rm --no-deps --build
 FORMAT := $(TOOL) --workdir /project --volume "$(CURDIR):/project" web /workspace/node_modules/.bin/prettier
 
-.PHONY: up down logs build db-generate migrate seed test lint typecheck format format-check shell-web shell-server
+.PHONY: up down logs build db-generate migrate seed test audit lint typecheck format format-check shell-web shell-server
 
 up: build
 	$(DEV) up -d --wait postgres
@@ -36,8 +36,12 @@ test:
 		$(TEST) up -d --wait postgres redis; \
 		$(TEST) run --rm --no-deps server sh -ec 'node dist/database/migrate.js & first=$$!; node dist/database/migrate.js; wait "$$first"'; \
 		$(TEST) --profile test run --rm --no-deps database-test; \
+		$(TEST) --profile test run --rm --no-deps database-test pnpm test:auth-unit; \
 		$(TEST) up -d --no-build --wait; \
 		$(TEST) --profile test run --rm --no-deps smoke
+
+audit:
+	$(TOOL) server pnpm --dir /workspace audit
 
 lint:
 	$(TOOL) web pnpm lint

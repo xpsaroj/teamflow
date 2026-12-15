@@ -4,7 +4,7 @@ set -eu
 ./node_modules/.bin/tsc
 ./node_modules/.bin/tsc --watch --preserveWatchOutput &
 compiler_pid=$!
-node --watch --watch-preserve-output dist/main.js &
+node --watch --watch-preserve-output "${1:-dist/main.js}" &
 server_pid=$!
 
 cleanup() {

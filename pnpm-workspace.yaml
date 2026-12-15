@@ -1,7 +1,12 @@
 packages:
   - apps/*
 
-# The supported Docker architectures use the packages' prebuilt binaries.
+# These packages provide prebuilt binaries or a JavaScript fallback.
 ignoredBuiltDependencies:
   - bcrypt
   - esbuild
+  - msgpackr-extract
+  - sharp
+
+overrides:
+  '@esbuild-kit/core-utils>esbuild': '0.25.12'
