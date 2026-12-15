@@ -5,12 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FormNotice, textLink } from '../../components/ui/auth-button';
 import { errorMessage, renewSession } from './auth-api';
+import { withDestination } from './destinations';
 
-export function RestoreSession({
-  destination,
-}: {
-  destination: '/profile' | '/settings';
-}) {
+export function RestoreSession({ destination }: { destination: string }) {
   const router = useRouter();
   const [failure, setFailure] = useState<string>();
 
@@ -19,7 +16,11 @@ export function RestoreSession({
     void renewSession()
       .then((restored) => {
         if (!cancelled) {
-          router.replace(restored ? destination : '/login?expired=1');
+          router.replace(
+            restored
+              ? destination
+              : withDestination('/login?expired=1', destination),
+          );
           router.refresh();
         }
       })

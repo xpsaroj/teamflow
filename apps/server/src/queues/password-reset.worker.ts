@@ -1,4 +1,3 @@
-import { createServer } from 'node:http';
 import {
   Injectable,
   Logger,
@@ -7,10 +6,7 @@ import {
 } from '@nestjs/common';
 import { Worker, type Job } from 'bullmq';
 import { eq } from 'drizzle-orm';
-import { createTransport, type Transporter } from 'nodemailer';
-import type SMTPTransport from 'nodemailer/lib/smtp-transport';
 import { AuthConfig } from '../config/auth';
-import { smtpConfiguration } from '../config/smtp';
 import { DatabaseService } from '../database/database.service';
 import { passwordResetTokens, users } from '../database/schema';
 import { lockAccount } from '../modules/auth/auth-data';
@@ -21,27 +17,21 @@ import {
   type PasswordResetJob,
 } from './password-reset.queue';
 import { openRecipient } from './reset-recipient';
+import { MailSender } from './mail-sender';
 
 @Injectable()
 export class PasswordResetWorker
   implements OnModuleInit, BeforeApplicationShutdown
 {
   private readonly logger = new Logger(PasswordResetWorker.name);
-  private readonly from: string;
-  private readonly mail: Transporter<
-    SMTPTransport.SentMessageInfo,
-    SMTPTransport.Options
-  >;
   private readonly worker: Worker<PasswordResetJob, void>;
-  private readonly health = createServer();
+  private client?: { status: string };
 
   constructor(
     private readonly config: AuthConfig,
     private readonly database: DatabaseService,
+    private readonly mail: MailSender,
   ) {
-    const mail = smtpConfiguration(config.production);
-    this.from = mail.from;
-    this.mail = createTransport(mail.options);
     this.worker = new Worker<PasswordResetJob, void>(
       passwordResetQueue,
       (job) => this.send(job),
@@ -61,22 +51,15 @@ export class PasswordResetWorker
   }
 
   async onModuleInit(): Promise<void> {
-    const client = await this.worker.waitUntilReady();
-    this.health.on('request', (request, response) => {
-      if (request.url !== '/health') {
-        response.writeHead(404).end();
-        return;
-      }
-      const ready = client.status === 'ready' && this.worker.isRunning();
-      response.writeHead(ready ? 200 : 503).end();
-    });
-    this.health.listen(4001, '127.0.0.1');
+    this.client = await this.worker.waitUntilReady();
+  }
+
+  isReady(): boolean {
+    return this.client?.status === 'ready' && this.worker.isRunning();
   }
 
   async beforeApplicationShutdown(): Promise<void> {
-    this.health.close();
     await this.worker.close();
-    this.mail.close();
   }
 
   private async send({ data }: Job<PasswordResetJob>): Promise<void> {
@@ -114,19 +97,15 @@ export class PasswordResetWorker
 
     const link = new URL('/reset-password', this.config.origin);
     link.hash = new URLSearchParams({ token }).toString();
-    const safeLink = link.href
-      .replaceAll('&', '&amp;')
-      .replaceAll('"', '&quot;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;');
-
-    await this.mail.sendMail({
-      from: this.from,
-      to: { name: '', address: email },
-      messageId: `<password-reset-${resetId}@${link.hostname}>`,
+    await this.mail.send({
+      id: `password-reset-${resetId}`,
+      to: email,
       subject: 'Reset your TeamFlow password',
-      text: `Use this link to reset your TeamFlow password. It expires in 30 minutes.\n\n${link.href}\n\nIf you did not request this, you can ignore this message.`,
-      html: `<!doctype html><html lang="en"><body style="font:16px system-ui,sans-serif;color:#202736"><main style="max-width:520px;margin:32px auto;padding:24px"><h1 style="font-size:24px">Reset your TeamFlow password</h1><p>This link expires in 30 minutes and can be used once.</p><p><a href="${safeLink}" style="display:inline-block;padding:12px 18px;background:#164e63;color:white;border-radius:5px">Reset password</a></p><p>If you did not request this, you can ignore this message.</p></main></body></html>`,
+      description:
+        'Use this link to reset your TeamFlow password. It expires in 30 minutes.',
+      action: 'Reset password',
+      link,
+      footer: 'If you did not request this, you can ignore this message.',
     });
   }
 }

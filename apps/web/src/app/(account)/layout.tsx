@@ -11,6 +11,9 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
           TeamFlow
         </Link>
         <nav aria-label="Account" className="flex flex-wrap items-center gap-4">
+          <Link href="/teams" className={textLink}>
+            Teams
+          </Link>
           <Link href="/profile" className={textLink}>
             Profile
           </Link>

@@ -113,6 +113,29 @@ export const teamInvitations = pgTable(
   ],
 );
 
+export const teamInvitationEmails = pgTable(
+  'team_invitation_emails',
+  {
+    id: id(),
+    invitationId: uuid('invitation_id')
+      .notNull()
+      .unique()
+      .references(() => teamInvitations.id, { onDelete: 'cascade' }),
+    sentAt: timestampWithZone('sent_at'),
+    failedAt: timestampWithZone('failed_at'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('team_invitation_emails_pending_idx')
+      .on(table.createdAt, table.id)
+      .where(sql`${table.sentAt} is null and ${table.failedAt} is null`),
+    check(
+      'team_invitation_emails_single_outcome',
+      sql`${table.sentAt} is null or ${table.failedAt} is null`,
+    ),
+  ],
+);
+
 export const projects = pgTable(
   'projects',
   {

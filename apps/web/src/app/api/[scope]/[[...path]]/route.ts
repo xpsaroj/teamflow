@@ -1,8 +1,11 @@
-type RouteContext = { params: Promise<{ path: string[] }> };
+type RouteContext = { params: Promise<{ scope: string; path?: string[] }> };
 
 async function forward(request: Request, context: RouteContext) {
-  const { path } = await context.params;
-  if (path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment))) {
+  const { scope, path = [] } = await context.params;
+  if (
+    !['auth', 'teams', 'invitations'].includes(scope) ||
+    path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment))
+  ) {
     return new Response(null, { status: 404 });
   }
 
@@ -49,9 +52,10 @@ async function forward(request: Request, context: RouteContext) {
 
   try {
     const api = new URL(
-      '/api/auth/' + path.join('/'),
+      '/api/' + [scope, ...path].join('/'),
       process.env.API_URL ?? 'http://server:4000',
     );
+    api.search = new URL(request.url).search;
     const upstream = await fetch(api, options);
     const responseHeaders = new Headers({ 'Cache-Control': 'no-store' });
     for (const name of [
@@ -71,7 +75,7 @@ async function forward(request: Request, context: RouteContext) {
     });
   } catch {
     return Response.json(
-      { success: false, message: 'Authentication is temporarily unavailable' },
+      { success: false, message: 'The API is temporarily unavailable' },
       { status: 503 },
     );
   }

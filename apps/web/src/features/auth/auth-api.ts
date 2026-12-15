@@ -7,7 +7,10 @@ const apiError = z.object({
 });
 
 export class AuthRequestError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly status = 0,
+  ) {
     super(message);
     this.name = 'AuthRequestError';
   }
@@ -21,7 +24,7 @@ async function request(
   const form = data instanceof FormData;
   const headers = new Headers({ 'X-Teamflow-CSRF': '1' });
   if (data && !form) headers.set('Content-Type', 'application/json');
-  return fetch('/api/auth/' + path, {
+  return fetch(path, {
     method,
     headers,
     body: form ? data : data ? JSON.stringify(data) : undefined,
@@ -35,11 +38,11 @@ export function renewSession(): Promise<boolean> {
   if (pendingRefresh) return pendingRefresh;
 
   const renew = async () => {
-    const current = await request('me', 'GET');
+    const current = await request('/api/auth/me', 'GET');
     if (current.ok) return true;
     if (current.status !== 401)
       throw new AuthRequestError('Authentication is temporarily unavailable');
-    const response = await request('refresh', 'POST');
+    const response = await request('/api/auth/refresh', 'POST');
     if (response.status === 401) return false;
     if (!response.ok)
       throw new AuthRequestError('Authentication is temporarily unavailable');
@@ -56,7 +59,7 @@ export function renewSession(): Promise<boolean> {
   return refreshed;
 }
 
-export async function authRequest<T extends z.ZodType>(
+export async function apiRequest<T extends z.ZodType>(
   path: string,
   method: string,
   schema: T,
@@ -69,7 +72,10 @@ export async function authRequest<T extends z.ZodType>(
     apiError.safeParse(result).data?.code === 'SESSION_REQUIRED'
   ) {
     if (!(await renewSession()))
-      throw new AuthRequestError('Your session expired. Sign in to continue.');
+      throw new AuthRequestError(
+        'Your session expired. Sign in to continue.',
+        401,
+      );
     response = await request(path, method, data);
     result = await response.json();
   }
@@ -79,10 +85,20 @@ export async function authRequest<T extends z.ZodType>(
     throw new AuthRequestError(
       (Array.isArray(message) ? message[0] : message) ??
         'Unable to complete the request',
+      response.status,
     );
   }
 
   return parseEnvelope(result, schema);
+}
+
+export function authRequest<T extends z.ZodType>(
+  path: string,
+  method: string,
+  schema: T,
+  data?: object,
+): Promise<z.infer<T>> {
+  return apiRequest('/api/auth/' + path, method, schema, data);
 }
 
 export function errorMessage(error: unknown): string {

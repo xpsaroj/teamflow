@@ -1,9 +1,10 @@
+import { accountPath } from '../../../features/auth/destinations';
 import { SignInForm } from '../../../features/auth/sign-in-form';
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ expired?: string; password?: string }>;
+  searchParams: Promise<{ expired?: string; password?: string; next?: string }>;
 }) {
   const params = await searchParams;
   const notice =
@@ -15,7 +16,11 @@ export default async function LoginPage({
   return (
     <>
       <h1 className="mb-5 text-xl font-semibold">Sign in</h1>
-      <SignInForm mode="login" notice={notice} />
+      <SignInForm
+        mode="login"
+        notice={notice}
+        destination={accountPath(params.next)}
+      />
     </>
   );
 }

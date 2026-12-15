@@ -13,6 +13,7 @@ import {
 } from '../../components/ui/auth-button';
 import { FormField } from '../../components/ui/form-field';
 import { authRequest, errorMessage } from './auth-api';
+import { withDestination } from './destinations';
 import {
   currentPasswordField,
   emailField,
@@ -30,9 +31,11 @@ const fields = z.object({
 export function SignInForm({
   mode,
   notice,
+  destination = '/profile',
 }: {
   mode: 'login' | 'register';
   notice?: string;
+  destination?: string;
 }) {
   const router = useRouter();
   const registering = mode === 'register';
@@ -69,7 +72,7 @@ export function SignInForm({
         profileSchema,
         registering ? { name, email, password } : { email, password },
       );
-      router.replace('/profile');
+      router.replace(destination);
       router.refresh();
     } catch (error) {
       setFailure(errorMessage(error));
@@ -125,7 +128,13 @@ export function SignInForm({
       </form>
       <p className="mt-5 text-sm text-slate-600">
         {registering ? 'Already have an account? ' : 'New to TeamFlow? '}
-        <Link href={registering ? '/login' : '/register'} className={textLink}>
+        <Link
+          href={withDestination(
+            registering ? '/login' : '/register',
+            destination,
+          )}
+          className={textLink}
+        >
           {registering ? 'Sign in' : 'Create an account'}
         </Link>
       </p>

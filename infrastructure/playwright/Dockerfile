@@ -1,0 +1,6 @@
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
+WORKDIR /home/pwuser
+USER pwuser
+RUN npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.0
+COPY --chown=pwuser:pwuser scripts/test-client.mjs scripts/teams.e2e.mjs ./
+CMD ["node", "--test", "--test-timeout=120000", "teams.e2e.mjs"]

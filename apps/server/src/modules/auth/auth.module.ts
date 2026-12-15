@@ -34,6 +34,6 @@ import { SessionService } from './session.service';
     PasswordResetService,
     SessionService,
   ],
-  exports: [AccessGuard, SessionService],
+  exports: [AccessGuard, AuthConfig, AuthRateLimit, SessionService],
 })
 export class AuthModule {}

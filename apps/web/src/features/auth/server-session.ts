@@ -1,24 +1,16 @@
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import type { z } from 'zod';
+import { notFound, redirect } from 'next/navigation';
+import { withDestination } from './destinations';
+import { z } from 'zod';
 import { parseEnvelope, profileSchema, sessionListSchema } from './contracts';
 
-export function accountPath(
-  value?: string | string[],
-): '/profile' | '/settings' {
-  return value === '/settings' ? '/settings' : '/profile';
-}
-
-async function protectedRequest<T extends z.ZodType>(
-  path: 'me' | 'sessions',
+export async function protectedResponse<T extends z.ZodType>(
+  path: string,
   schema: T,
-  destination: '/profile' | '/settings',
+  destination: string,
 ): Promise<z.infer<T>> {
   const store = await cookies();
-  const api = new URL(
-    '/api/auth/' + path,
-    process.env.API_URL ?? 'http://server:4000',
-  );
+  const api = new URL(path, process.env.API_URL ?? 'http://server:4000');
   const response = await fetch(api, {
     headers: { cookie: store.toString() },
     cache: 'no-store',
@@ -28,17 +20,29 @@ async function protectedRequest<T extends z.ZodType>(
     if (store.has('teamflow-refresh') || store.has('__Host-teamflow-refresh')) {
       redirect('/session?next=' + encodeURIComponent(destination));
     }
-    redirect('/login');
+    redirect(withDestination('/login', destination));
   }
-  if (!response.ok) throw new Error('Account service unavailable');
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error('Account or team service unavailable');
   const result: unknown = await response.json();
-  return parseEnvelope(result, schema);
+  return schema.parse(result);
+}
+
+export async function protectedRequest<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  destination: string,
+): Promise<z.infer<T>> {
+  return parseEnvelope(
+    await protectedResponse(path, z.unknown(), destination),
+    schema,
+  );
 }
 
 export function requireProfile(destination: '/profile' | '/settings') {
-  return protectedRequest('me', profileSchema, destination);
+  return protectedRequest('/api/auth/me', profileSchema, destination);
 }
 
 export function requireSessions() {
-  return protectedRequest('sessions', sessionListSchema, '/settings');
+  return protectedRequest('/api/auth/sessions', sessionListSchema, '/settings');
 }

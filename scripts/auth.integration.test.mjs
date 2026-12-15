@@ -1,72 +1,17 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 
-const web = process.env.WEB_URL ?? 'http://web:3000';
-const api = process.env.API_URL ?? 'http://server:4000';
-const mail = process.env.MAILPIT_URL ?? 'http://mailpit:8025';
+import {
+  api,
+  BrowserSession,
+  email,
+  messageLink,
+  web,
+  webOrigin,
+} from './test-client.mjs';
+
 const password = 'Initial integration password';
 const secondaryPassword = 'Second integration password';
-const email = () => `student-${randomUUID()}@example.test`;
-
-class BrowserSession {
-  cookies = new Map();
-
-  clone() {
-    const session = new BrowserSession();
-    session.cookies = new Map(this.cookies);
-    return session;
-  }
-
-  async request(
-    path,
-    {
-      method = 'GET',
-      body,
-      origin = web,
-      csrf = '1',
-      through = web,
-      ...options
-    } = {},
-  ) {
-    const headers = new Headers(options.headers);
-    if (this.cookies.size)
-      headers.set(
-        'cookie',
-        [...this.cookies].map(([key, value]) => `${key}=${value}`).join('; '),
-      );
-    if (origin) headers.set('origin', origin);
-    if (csrf) headers.set('x-teamflow-csrf', csrf);
-    if (body && !(body instanceof FormData))
-      headers.set('content-type', 'application/json');
-    const response = await fetch(new URL(path, through), {
-      ...options,
-      headers,
-      method,
-      body:
-        body instanceof FormData
-          ? body
-          : body
-            ? JSON.stringify(body)
-            : undefined,
-      signal: AbortSignal.timeout(15_000),
-      redirect: 'manual',
-    });
-    for (const cookie of response.headers.getSetCookie()) {
-      const [pair] = cookie.split(';');
-      const split = pair.indexOf('=');
-      const name = pair.slice(0, split);
-      const value = pair.slice(split + 1);
-      if (value) this.cookies.set(name, value);
-      else this.cookies.delete(name);
-    }
-    return response;
-  }
-
-  auth(path, method = 'GET', body) {
-    return this.request('/api/auth/' + path, { method, body });
-  }
-}
 
 async function register(address) {
   const browser = new BrowserSession();
@@ -305,25 +250,8 @@ test('Mailpit receives a single-use password reset link with generic request res
   assert.equal(unknown.status, 202);
   assert.deepEqual(await accepted.json(), await unknown.json());
 
-  let message;
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const { messages } = await (await fetch(mail + '/api/v1/messages')).json();
-    message = messages.find((item) =>
-      item.To.some(({ Address }) => Address === address),
-    );
-    if (message) break;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  assert.ok(message, 'Password reset mail arrived');
-  const detail = await (
-    await fetch(mail + '/api/v1/message/' + message.ID)
-  ).json();
-  const link = detail.Text.match(
-    /https?:\/\/\S+\/reset-password#token=\S+/,
-  )?.[0];
-  assert.ok(link);
-  const url = new URL(link);
-  assert.equal(url.origin, web);
+  const url = await messageLink(address, '/reset-password');
+  assert.equal(url.origin, webOrigin);
   assert.equal(url.search, '');
   const token = new URLSearchParams(url.hash.slice(1)).get('token');
   assert.ok(token);

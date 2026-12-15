@@ -3,7 +3,7 @@ TEST := docker compose -p teamflow-test -f docker-compose.base.yml -f docker-com
 TOOL := $(DEV) run --rm --no-deps --build
 FORMAT := $(TOOL) --workdir /project --volume "$(CURDIR):/project" web /workspace/node_modules/.bin/prettier
 
-.PHONY: up down logs build db-generate migrate seed test audit lint typecheck format format-check shell-web shell-server
+.PHONY: up down logs build db-generate migrate seed test test-e2e audit lint typecheck format format-check shell-web shell-server
 
 up: build
 	$(DEV) up -d --wait postgres
@@ -37,8 +37,13 @@ test:
 		$(TEST) run --rm --no-deps server sh -ec 'node dist/database/migrate.js & first=$$!; node dist/database/migrate.js; wait "$$first"'; \
 		$(TEST) --profile test run --rm --no-deps database-test; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:auth-unit; \
+		$(TEST) --profile test run --rm --no-deps database-test pnpm test:invitations; \
 		$(TEST) up -d --no-build --wait; \
-		$(TEST) --profile test run --rm --no-deps smoke
+		$(TEST) --profile test run --rm --no-deps smoke; \
+		if [ "$(RUN_BROWSER)" = 1 ]; then $(TEST) --profile browser run --build --rm --no-deps browser; fi
+
+test-e2e: RUN_BROWSER := 1
+test-e2e: test
 
 audit:
 	$(TOOL) server pnpm --dir /workspace audit

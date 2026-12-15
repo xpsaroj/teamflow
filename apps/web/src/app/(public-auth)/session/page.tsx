@@ -1,5 +1,5 @@
 import { RestoreSession } from '../../../features/auth/restore-session';
-import { accountPath } from '../../../features/auth/server-session';
+import { accountPath } from '../../../features/auth/destinations';
 
 export default async function SessionPage({
   searchParams,

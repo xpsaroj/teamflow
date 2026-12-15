@@ -1,7 +1,7 @@
 x-test-auth-environment: &test-auth
   NODE_ENV: test
-  WEB_URL: http://web:3000
-  CORS_ORIGIN: http://web:3000
+  WEB_URL: http://localhost:3000
+  CORS_ORIGIN: http://localhost:3000
   DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
   REDIS_HOST: redis
   REDIS_PORT: '6379'
@@ -58,7 +58,7 @@ services:
   web:
     environment:
       API_URL: http://server:4000
-      WEB_URL: http://web:3000
+      WEB_URL: http://localhost:3000
 
   database-test:
     build:
@@ -79,8 +79,12 @@ services:
     volumes:
       - ./scripts/smoke.test.mjs:/tests/smoke.test.mjs:ro
       - ./scripts/auth.integration.test.mjs:/tests/auth.integration.test.mjs:ro
+      - ./scripts/teams.integration.test.mjs:/tests/teams.integration.test.mjs:ro
+      - ./scripts/test-client.mjs:/tests/test-client.mjs:ro
     environment:
       WEB_URL: http://web:3000
+      WEB_ORIGIN: http://localhost:3000
+      CORS_TEST_ORIGIN: http://localhost:3000
       API_URL: http://server:4000
       MAILPIT_URL: http://mailpit:8025
     command:
@@ -89,6 +93,7 @@ services:
         '--test',
         '/tests/smoke.test.mjs',
         '/tests/auth.integration.test.mjs',
+        '/tests/teams.integration.test.mjs',
       ]
     depends_on:
       web:
@@ -97,3 +102,16 @@ services:
         condition: service_healthy
       worker:
         condition: service_healthy
+
+  browser:
+    build:
+      context: .
+      dockerfile: infrastructure/playwright/Dockerfile
+    profiles: [browser]
+    init: true
+    network_mode: service:web
+    shm_size: 128mb
+    environment:
+      WEB_URL: http://localhost:3000
+      API_URL: http://server:4000
+      MAILPIT_URL: http://mailpit:8025

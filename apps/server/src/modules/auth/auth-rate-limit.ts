@@ -21,6 +21,8 @@ const perIdentity = {
   reset: 10,
   change: 10,
   avatar: 15,
+  invite: 25,
+  invitationDecision: 30,
 };
 
 @Injectable()
