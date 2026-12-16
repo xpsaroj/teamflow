@@ -11,7 +11,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { createdAt, id, timestampWithZone, updatedAt } from './columns';
+import { bytea, createdAt, id, timestampWithZone, updatedAt } from './columns';
 import { users } from './identity';
 import { projectMembers, projects } from './workspaces';
 
@@ -243,5 +243,21 @@ export const taskAttachments = pgTable(
     index('task_attachments_task_idx').on(table.taskId),
     index('task_attachments_uploader_idx').on(table.uploadedById),
     check('task_attachments_size_positive', sql`${table.sizeBytes} > 0`),
+  ],
+);
+
+export const taskAttachmentContents = pgTable(
+  'task_attachment_contents',
+  {
+    attachmentId: uuid('attachment_id')
+      .primaryKey()
+      .references(() => taskAttachments.id, { onDelete: 'cascade' }),
+    content: bytea('content').notNull(),
+  },
+  (table) => [
+    check(
+      'task_attachment_content_size',
+      sql`octet_length(${table.content}) between 1 and 5242880`,
+    ),
   ],
 );

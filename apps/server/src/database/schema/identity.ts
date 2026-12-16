@@ -1,14 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
-  customType,
   index,
   pgTable,
   text,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { createdAt, id, timestampWithZone, updatedAt } from './columns';
+import { bytea, createdAt, id, timestampWithZone, updatedAt } from './columns';
 
 export const users = pgTable(
   'users',
@@ -29,8 +28,6 @@ export const users = pgTable(
     check('users_name_present', sql`length(btrim(${table.name})) > 0`),
   ],
 );
-
-const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
 export const userAvatars = pgTable(
   'user_avatars',

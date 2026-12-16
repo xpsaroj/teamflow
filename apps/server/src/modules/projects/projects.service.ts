@@ -11,13 +11,13 @@ import {
   count,
   desc,
   eq,
-  exists,
   ilike,
   inArray,
   ne,
   notExists,
   or,
 } from 'drizzle-orm';
+import { calendarDate } from '../../common/calendar-date';
 import { paginated, type PaginationDto } from '../../common/pagination';
 import { DatabaseService } from '../../database/database.service';
 import {
@@ -43,9 +43,9 @@ import type {
   ProjectInputDto,
   ProjectListDto,
 } from './projects.dto';
+import { projectVisibility, requireProjectAccess } from './project-access';
 
 type Project = typeof projects.$inferSelect;
-type Database = DatabaseService['db'];
 type TaskStatus = (typeof taskStatus.enumValues)[number];
 
 function canManage(project: Project, role: TeamRole, actor: string): boolean {
@@ -55,30 +55,9 @@ function canManage(project: Project, role: TeamRole, actor: string): boolean {
   );
 }
 
-function dateValue(
-  input: string | null | undefined,
-  current: Date | null,
-): Date | null {
-  if (input === undefined) {
-    return current
-      ? new Date(current.toISOString().slice(0, 10) + 'T00:00:00.000Z')
-      : null;
-  }
-  if (input === null) return null;
-  const date = new Date(input + 'T00:00:00.000Z');
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.getUTCFullYear() < 1 ||
-    date.toISOString().slice(0, 10) !== input
-  ) {
-    throw new BadRequestException('Choose a valid calendar date');
-  }
-  return date;
-}
-
 function projectDates(input: ProjectInputDto, current?: Project) {
-  const startAt = dateValue(input.startDate, current?.startAt ?? null);
-  const dueAt = dateValue(input.dueDate, current?.dueAt ?? null);
+  const startAt = calendarDate(input.startDate, current?.startAt ?? null);
+  const dueAt = calendarDate(input.dueDate, current?.dueAt ?? null);
   if (startAt && dueAt && startAt > dueAt) {
     throw new BadRequestException(
       'Deadline must be on or after the start date',
@@ -139,12 +118,7 @@ export class ProjectsService {
           query.view === 'archived'
             ? eq(projects.status, 'ARCHIVED')
             : ne(projects.status, 'ARCHIVED'),
-          role === 'ADMIN'
-            ? undefined
-            : or(
-                eq(projects.createdById, actor),
-                exists(this.membershipQuery(tx, actor)),
-              ),
+          projectVisibility(tx, role, actor),
         );
         const rows = await tx
           .select()
@@ -225,7 +199,7 @@ export class ProjectsService {
   async get(teamId: string, projectId: string, actor: string) {
     return this.database.db.transaction(
       async (tx) => {
-        const { project, role } = await this.requireRead(
+        const { project, role } = await requireProjectAccess(
           tx,
           teamId,
           projectId,
@@ -315,7 +289,7 @@ export class ProjectsService {
   ) {
     return this.database.db.transaction(
       async (tx) => {
-        await this.requireRead(tx, teamId, projectId, actor);
+        await requireProjectAccess(tx, teamId, projectId, actor);
         const filter = eq(projectMembers.projectId, projectId);
         const rows = await tx
           .select({
@@ -351,7 +325,7 @@ export class ProjectsService {
   ) {
     return this.database.db.transaction(
       async (tx) => {
-        const { project, role } = await this.requireRead(
+        const { project, role } = await requireProjectAccess(
           tx,
           teamId,
           projectId,
@@ -448,39 +422,6 @@ export class ProjectsService {
           ),
         );
     });
-  }
-
-  private membershipQuery(db: Database | Transaction, actor: string) {
-    return db
-      .select({ id: projectMembers.id })
-      .from(projectMembers)
-      .where(
-        and(
-          eq(projectMembers.projectId, projects.id),
-          eq(projectMembers.userId, actor),
-        ),
-      );
-  }
-
-  private async requireRead(
-    db: Transaction,
-    teamId: string,
-    projectId: string,
-    actor: string,
-  ) {
-    const role = await requireMembership(db, teamId, actor);
-    const project = await this.findProject(
-      db,
-      teamId,
-      projectId,
-      role === 'ADMIN'
-        ? undefined
-        : or(
-            eq(projects.createdById, actor),
-            exists(this.membershipQuery(db, actor)),
-          ),
-    );
-    return { project, role };
   }
 
   private async requireWrite(

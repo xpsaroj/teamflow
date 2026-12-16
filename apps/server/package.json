@@ -13,6 +13,7 @@
     "test:auth-unit": "tsx --test scripts/auth.test.ts",
     "test:invitations": "tsx --test scripts/invitations.test.ts",
     "test:projects": "tsx --test scripts/projects.test.ts",
+    "test:tasks": "tsx --test scripts/tasks.test.ts",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.tools.json"
   },

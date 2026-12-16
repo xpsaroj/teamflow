@@ -21,7 +21,15 @@ async function forward(request: Request, context: RouteContext) {
       { status: 403 },
     );
   }
-  if (Number(request.headers.get('content-length')) > 1_100_000) {
+  const taskAttachmentUpload =
+    scope === 'teams' &&
+    request.method === 'POST' &&
+    path.length === 6 &&
+    path[1] === 'projects' &&
+    path[3] === 'tasks' &&
+    path[5] === 'attachments';
+  const maxBytes = taskAttachmentUpload ? 5 * 1024 * 1024 + 16_384 : 1_100_000;
+  if (Number(request.headers.get('content-length')) > maxBytes) {
     return Response.json(
       { success: false, message: 'File or request is too large' },
       { status: 413 },
@@ -60,6 +68,7 @@ async function forward(request: Request, context: RouteContext) {
     const responseHeaders = new Headers({ 'Cache-Control': 'no-store' });
     for (const name of [
       'content-type',
+      'content-disposition',
       'retry-after',
       'x-content-type-options',
     ]) {

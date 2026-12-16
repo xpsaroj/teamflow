@@ -14,4 +14,6 @@ TeamFlow uses PostgreSQL with UUID primary keys and time-zone-aware timestamps. 
 
 Deleting a team cascades to its projects and memberships. Removing a team member removes that user's project memberships, task assignments, and mentions in the team. Deleting a task cascades to subtasks and dependent records. User deletion preserves content such as comments and activity entries by clearing the actor or author reference.
 
+Task attachment bytes live in a one-to-one content table. The API writes the metadata and content in one transaction. Deleting the metadata also deletes its content.
+
 Migrations are stored as versioned SQL and Drizzle metadata in `apps/server/drizzle`. Apply the SQL before starting the API. The liveness endpoint checks the HTTP process and the readiness endpoint queries the migrated users table to verify that PostgreSQL is reachable. Development data is inserted in a transaction and is separate from the versioned migrations.

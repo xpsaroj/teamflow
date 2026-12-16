@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   FolderKanban,
   LayoutDashboard,
+  ListChecks,
   Settings2,
   UsersRound,
 } from 'lucide-react';
@@ -16,13 +17,14 @@ export function ProjectPage({
   children,
 }: {
   project: Project;
-  tab: 'overview' | 'members' | 'settings';
+  tab: 'overview' | 'tasks' | 'members' | 'settings';
   children: ReactNode;
 }) {
   const parent = projectPath(project.teamId);
   const path = projectPath(project.teamId, project.id);
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, href: path },
+    { id: 'tasks', label: 'Tasks', icon: ListChecks, href: path + '/tasks' },
     {
       id: 'members',
       label: 'Members',
