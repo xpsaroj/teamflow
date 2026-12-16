@@ -27,6 +27,9 @@ export function TeamHeading({
           <Link className={textLink} href={path}>
             Overview
           </Link>
+          <Link className={textLink} href={path + '/projects'}>
+            Projects
+          </Link>
           <Link className={textLink} href={path + '/members'}>
             Members
           </Link>
@@ -47,27 +50,35 @@ export function TeamHeading({
   );
 }
 
-export function Pager({ path, page }: { path: string; page: PageMeta }) {
+export function Pager({
+  path,
+  page,
+  parameter = 'page',
+  search = {},
+}: {
+  path: string;
+  page: PageMeta;
+  parameter?: string;
+  search?: Record<string, string>;
+}) {
   if (!page.hasNextPage && !page.hasPreviousPage) return null;
+  const href = (number: number) =>
+    path +
+    '?' +
+    new URLSearchParams({ ...search, [parameter]: String(number) }).toString();
   return (
     <nav
       aria-label="Pagination"
       className="mt-4 flex flex-wrap items-center gap-4 text-sm"
     >
       {page.hasPreviousPage && (
-        <Link
-          className={textLink}
-          href={path + '?page=' + String(page.page - 1)}
-        >
+        <Link className={textLink} href={href(page.page - 1)}>
           Previous
         </Link>
       )}
       <span className="text-slate-600">Page {page.page}</span>
       {page.hasNextPage && (
-        <Link
-          className={textLink}
-          href={path + '?page=' + String(page.page + 1)}
-        >
+        <Link className={textLink} href={href(page.page + 1)}>
           Next
         </Link>
       )}

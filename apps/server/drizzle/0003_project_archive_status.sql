@@ -1,0 +1,2 @@
+ALTER TABLE "projects" ADD COLUMN "status_before_archive" "project_status";--> statement-breakpoint
+ALTER TABLE "projects" ADD CONSTRAINT "projects_archive_status_valid" CHECK ("projects"."status_before_archive" is null or ("projects"."status" = 'ARCHIVED' and "projects"."status_before_archive" <> 'ARCHIVED'));

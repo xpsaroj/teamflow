@@ -80,6 +80,7 @@ services:
       - ./scripts/smoke.test.mjs:/tests/smoke.test.mjs:ro
       - ./scripts/auth.integration.test.mjs:/tests/auth.integration.test.mjs:ro
       - ./scripts/teams.integration.test.mjs:/tests/teams.integration.test.mjs:ro
+      - ./scripts/projects.integration.test.mjs:/tests/projects.integration.test.mjs:ro
       - ./scripts/test-client.mjs:/tests/test-client.mjs:ro
     environment:
       WEB_URL: http://web:3000
@@ -94,6 +95,7 @@ services:
         '/tests/smoke.test.mjs',
         '/tests/auth.integration.test.mjs',
         '/tests/teams.integration.test.mjs',
+        '/tests/projects.integration.test.mjs',
       ]
     depends_on:
       web:

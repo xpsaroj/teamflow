@@ -149,6 +149,7 @@ export const projects = pgTable(
     name: text('name').notNull(),
     description: text('description'),
     status: projectStatus('status').default('PLANNING').notNull(),
+    statusBeforeArchive: projectStatus('status_before_archive'),
     startAt: timestampWithZone('start_at'),
     dueAt: timestampWithZone('due_at'),
     createdAt: createdAt(),
@@ -160,6 +161,10 @@ export const projects = pgTable(
     index('projects_creator_idx').on(table.createdById),
     check('projects_name_present', sql`length(btrim(${table.name})) > 0`),
     check('projects_date_order', sql`${table.startAt} <= ${table.dueAt}`),
+    check(
+      'projects_archive_status_valid',
+      sql`${table.statusBeforeArchive} is null or (${table.status} = 'ARCHIVED' and ${table.statusBeforeArchive} <> 'ARCHIVED')`,
+    ),
   ],
 );
 

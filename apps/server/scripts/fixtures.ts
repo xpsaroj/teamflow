@@ -1,6 +1,7 @@
 import { hash } from 'bcrypt';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import * as schema from '../src/database/schema';
+import { defaultBoardColumns } from '../src/modules/boards/default-columns';
 
 export const developmentPassword = 'Teamflow-Demo-2026!';
 
@@ -140,25 +141,9 @@ export async function seedDevelopment(db: NodePgDatabase<typeof schema>) {
     ];
     await tx.insert(schema.boards).values(boards).onConflictDoNothing();
 
-    const columnNames = {
-      BACKLOG: 'Backlog',
-      TODO: 'To do',
-      IN_PROGRESS: 'In progress',
-      IN_REVIEW: 'In review',
-      DONE: 'Done',
-    };
     await tx
       .insert(schema.boardColumns)
-      .values(
-        boards.flatMap(({ id: boardId }) =>
-          schema.taskStatus.enumValues.map((status, position) => ({
-            boardId,
-            status,
-            position,
-            name: columnNames[status],
-          })),
-        ),
-      )
+      .values(boards.flatMap(({ id }) => defaultBoardColumns(id)))
       .onConflictDoNothing();
 
     await tx

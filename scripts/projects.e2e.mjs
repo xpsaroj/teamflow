@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium } from 'playwright';
+import { web } from './test-client.mjs';
+
+test('project cards, progress, member assignment and archive controls work in the browser', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage({
+      baseURL: web,
+      viewport: { width: 1200, height: 900 },
+    });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/login?next=%2Fteams', { waitUntil: 'networkidle' });
+    await page.getByLabel('Email', { exact: true }).fill('sahana@example.test');
+    await page
+      .getByLabel('Password', { exact: true })
+      .fill('Teamflow-Demo-2026!');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page
+      .getByRole('link', { name: 'Campus Design Lab', exact: true })
+      .click();
+    await page
+      .getByRole('navigation', { name: 'Team', exact: true })
+      .getByRole('link', { name: 'Projects', exact: true })
+      .click();
+    await page
+      .getByRole('link', { name: 'Library Wayfinding', exact: true })
+      .click();
+    const progress = page
+      .getByRole('region', { name: 'Project task progress' })
+      .getByRole('progressbar', { name: 'Task completion' });
+    await progress.waitFor();
+    assert.equal(await progress.getAttribute('aria-valuenow'), '20');
+    assert.equal(
+      await progress.getAttribute('aria-valuetext'),
+      '1 of 5 tasks complete',
+    );
+
+    if (process.env.PROJECT_SCREENSHOT)
+      await page.screenshot({
+        path: process.env.PROJECT_SCREENSHOT,
+        fullPage: true,
+      });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+      true,
+      'the project overview fits a mobile viewport',
+    );
+    await page.getByRole('link', { name: 'All projects', exact: true }).click();
+    await page.getByRole('link', { name: 'New project', exact: true }).click();
+    await page
+      .getByRole('heading', { name: 'New project', exact: true })
+      .waitFor();
+    await page.getByLabel('Project name').fill('Browser study group');
+    await page
+      .getByLabel('Description')
+      .fill('Coordinate peer review and deliver the final report.');
+    await page.getByLabel('Start date').fill('2027-01-01');
+    await page.getByLabel('Deadline').fill('2027-01-30');
+    await page.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
+    await page
+      .getByRole('button', { name: 'Create project', exact: true })
+      .click();
+    await page
+      .getByRole('heading', { name: 'Browser study group', exact: true })
+      .waitFor();
+    await page.getByRole('link', { name: 'View members', exact: true }).click();
+    await page
+      .getByRole('heading', { name: 'Add team members', exact: true })
+      .waitFor();
+    await page.getByLabel('Find a team member').fill('Tashi');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('search') === 'Tashi');
+    await page.getByRole('button', { name: 'Add Tashi Lama' }).click();
+    await page
+      .getByRole('heading', { name: 'Project members (2)', exact: true })
+      .waitFor();
+
+    await page
+      .getByRole('link', { name: 'Project settings', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Archive project', exact: true })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Restore project', exact: true })
+      .waitFor();
+    await page.getByRole('link', { name: 'All projects', exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('view') === 'archived');
+    await page
+      .getByRole('link', { name: 'Browser study group', exact: true })
+      .click();
+    await page
+      .getByRole('link', { name: 'Project settings', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Restore project', exact: true })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
+    await page
+      .getByRole('heading', { name: 'Edit project', exact: true })
+      .waitFor();
+    assert.equal(
+      await page.getByLabel('Status', { exact: true }).inputValue(),
+      'ACTIVE',
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

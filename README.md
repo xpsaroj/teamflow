@@ -19,7 +19,7 @@ make up
 - API database readiness at http://localhost:4000/api/health/ready
 - Development email inbox at http://localhost:8025
 
-Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Use the Mailpit inbox to open invitation and password reset links. The email worker runs in a separate container from the API and uses the same backend image.
+Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Use the Mailpit inbox to open invitation and password reset links. The email worker runs in a separate container from the API and uses the same backend image.
 
 Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
@@ -35,24 +35,24 @@ dev run --rm --no-deps server pnpm db:migrate
 dev up -d --no-build --wait
 ```
 
-| Command                             | What it does                                                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `make up`                           | Builds the development images, applies migrations, and waits for health checks     |
-| `make down`                         | Stops the development stack and preserves volumes                                  |
-| `make logs`                         | Follows development container logs                                                 |
-| `make build`                        | Builds the development images                                                      |
-| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                              |
-| `make migrate`                      | Applies pending migrations to the development database                             |
-| `make seed`                         | Loads repeatable sample data into the migrated development database                |
-| `make test`                         | Runs database, account, and team integration tests with isolated test storage      |
-| `make test-e2e`                     | Runs the same suite plus the Playwright invitation workflow in Docker              |
-| `make audit`                        | Checks the locked production and development npm dependencies for known advisories |
-| `make lint`                         | Runs ESLint in the development images                                              |
-| `make typecheck`                    | Checks TypeScript in both development images                                       |
-| `make format-check`                 | Checks formatting inside Docker                                                    |
-| `make format`                       | Applies formatting inside Docker                                                   |
-| `make shell-web`                    | Opens a shell in the running web container                                         |
-| `make shell-server`                 | Opens a shell in the running API container                                         |
+| Command                             | What it does                                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `make up`                           | Builds the development images, applies migrations, and waits for health checks         |
+| `make down`                         | Stops the development stack and preserves volumes                                      |
+| `make logs`                         | Follows development container logs                                                     |
+| `make build`                        | Builds the development images                                                          |
+| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                                  |
+| `make migrate`                      | Applies pending migrations to the development database                                 |
+| `make seed`                         | Loads repeatable sample data into the migrated development database                    |
+| `make test`                         | Runs database, account, team, and project integration tests with isolated test storage |
+| `make test-e2e`                     | Runs the same suite plus Playwright invitation and project workflows in Docker         |
+| `make audit`                        | Checks the locked production and development npm dependencies for known advisories     |
+| `make lint`                         | Runs ESLint in the development images                                                  |
+| `make typecheck`                    | Checks TypeScript in both development images                                           |
+| `make format-check`                 | Checks formatting inside Docker                                                        |
+| `make format`                       | Applies formatting inside Docker                                                       |
+| `make shell-web`                    | Opens a shell in the running web container                                             |
+| `make shell-server`                 | Opens a shell in the running API container                                             |
 
 ## Database migrations and sample data
 
@@ -69,7 +69,7 @@ Run `make seed` after migrating. The seed creates two teams, three projects with
 
 See the [database design](docs/database.md) for the ownership and membership relationships.
 
-See [teams and invitations](docs/teams.md) for team permissions, invitation expiry, and email delivery.
+See [teams and invitations](docs/teams.md) for team permissions, invitation expiry, and email delivery. See [projects](docs/projects.md) for project access, progress, and archival.
 
 ## Production containers
 
