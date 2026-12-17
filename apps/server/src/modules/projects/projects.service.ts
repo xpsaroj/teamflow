@@ -43,17 +43,14 @@ import type {
   ProjectInputDto,
   ProjectListDto,
 } from './projects.dto';
-import { projectVisibility, requireProjectAccess } from './project-access';
+import {
+  canManageProject,
+  projectVisibility,
+  requireProjectAccess,
+} from './project-access';
 
 type Project = typeof projects.$inferSelect;
 type TaskStatus = (typeof taskStatus.enumValues)[number];
-
-function canManage(project: Project, role: TeamRole, actor: string): boolean {
-  return (
-    role === 'ADMIN' ||
-    (role === 'PROJECT_MANAGER' && project.createdById === actor)
-  );
-}
 
 function projectDates(input: ProjectInputDto, current?: Project) {
   const startAt = calendarDate(input.startDate, current?.startAt ?? null);
@@ -93,7 +90,7 @@ function projectView(
     status: project.status,
     startDate: project.startAt?.toISOString().slice(0, 10) ?? null,
     dueDate: project.dueAt?.toISOString().slice(0, 10) ?? null,
-    canManage: canManage(project, role, actor),
+    canManage: canManageProject(project, role, actor),
     progress: {
       counts,
       total,
@@ -331,7 +328,7 @@ export class ProjectsService {
           projectId,
           actor,
         );
-        if (!canManage(project, role, actor))
+        if (!canManageProject(project, role, actor))
           throw new ForbiddenException(
             'Only the project manager or a team admin can manage project members',
           );
@@ -432,7 +429,7 @@ export class ProjectsService {
   ) {
     const role = await lockTeamForMember(tx, teamId, actor);
     const project = await this.findProject(tx, teamId, projectId);
-    if (!canManage(project, role, actor)) {
+    if (!canManageProject(project, role, actor)) {
       if (
         project.createdById !== actor &&
         !(await tx.$count(

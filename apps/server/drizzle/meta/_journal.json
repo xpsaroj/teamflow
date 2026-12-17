@@ -36,6 +36,13 @@
       "when": 1797443560373,
       "tag": "0004_task_attachment_contents",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797445129163,
+      "tag": "0005_backfill_project_boards",
+      "breakpoints": true
     }
   ]
 }

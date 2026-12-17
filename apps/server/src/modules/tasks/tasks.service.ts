@@ -97,6 +97,60 @@ function taskView(task: Task, assignees: Assignee[] = [], tags: Label[] = []) {
   };
 }
 
+export function taskFilter(
+  tx: Transaction,
+  projectId: string,
+  query: Pick<
+    TaskListDto,
+    'search' | 'status' | 'priority' | 'overdue' | 'assignee' | 'label'
+  >,
+) {
+  const term = query.search?.replace(/[\\%_]/g, '\\$&');
+  return and(
+    eq(tasks.projectId, projectId),
+    term
+      ? or(
+          ilike(tasks.title, '%' + term + '%'),
+          ilike(tasks.description, '%' + term + '%'),
+        )
+      : undefined,
+    query.status ? eq(tasks.status, query.status) : undefined,
+    query.priority ? eq(tasks.priority, query.priority) : undefined,
+    query.overdue
+      ? and(
+          ne(tasks.status, 'DONE'),
+          lt(tasks.dueAt, new Date(utcDate(new Date()) + 'T00:00:00Z')),
+        )
+      : undefined,
+    query.assignee
+      ? exists(
+          tx
+            .select({ id: taskAssignees.id })
+            .from(taskAssignees)
+            .where(
+              and(
+                eq(taskAssignees.taskId, tasks.id),
+                eq(taskAssignees.userId, query.assignee),
+              ),
+            ),
+        )
+      : undefined,
+    query.label
+      ? exists(
+          tx
+            .select({ id: taskLabels.id })
+            .from(taskLabels)
+            .where(
+              and(
+                eq(taskLabels.taskId, tasks.id),
+                eq(taskLabels.labelId, query.label),
+              ),
+            ),
+        )
+      : undefined,
+  );
+}
+
 @Injectable()
 export class TasksService {
   constructor(private readonly database: DatabaseService) {}
@@ -109,50 +163,7 @@ export class TasksService {
         context.projectId,
         context.actor,
       );
-      const term = query.search?.replace(/[\\%_]/g, '\\$&');
-      const filter = and(
-        eq(tasks.projectId, context.projectId),
-        term
-          ? or(
-              ilike(tasks.title, '%' + term + '%'),
-              ilike(tasks.description, '%' + term + '%'),
-            )
-          : undefined,
-        query.status ? eq(tasks.status, query.status) : undefined,
-        query.priority ? eq(tasks.priority, query.priority) : undefined,
-        query.overdue
-          ? and(
-              ne(tasks.status, 'DONE'),
-              lt(tasks.dueAt, new Date(utcDate(new Date()) + 'T00:00:00Z')),
-            )
-          : undefined,
-        query.assignee
-          ? exists(
-              tx
-                .select({ id: taskAssignees.id })
-                .from(taskAssignees)
-                .where(
-                  and(
-                    eq(taskAssignees.taskId, tasks.id),
-                    eq(taskAssignees.userId, query.assignee),
-                  ),
-                ),
-            )
-          : undefined,
-        query.label
-          ? exists(
-              tx
-                .select({ id: taskLabels.id })
-                .from(taskLabels)
-                .where(
-                  and(
-                    eq(taskLabels.taskId, tasks.id),
-                    eq(taskLabels.labelId, query.label),
-                  ),
-                ),
-            )
-          : undefined,
-      );
+      const filter = taskFilter(tx, context.projectId, query);
       const sorts = {
         updated: desc(tasks.updatedAt),
         due: sql`${tasks.dueAt} asc nulls last`,
@@ -166,18 +177,22 @@ export class TasksService {
         .orderBy(sorts[query.sort], asc(tasks.id))
         .limit(query.limit)
         .offset(query.offset);
-      const { assignees, tags } = await this.relations(
-        tx,
-        rows.map(({ id }) => id),
-      );
       return paginated(
-        rows.map((row) =>
-          taskView(row, assignees.get(row.id), tags.get(row.id)),
-        ),
+        await this.cardViews(tx, rows),
         query,
         await tx.$count(tasks, filter),
       );
     }, readSnapshot);
+  }
+
+  async cardViews(tx: Transaction, rows: Task[]) {
+    const { assignees, tags } = await this.relations(
+      tx,
+      rows.map(({ id }) => id),
+    );
+    return rows.map((task) =>
+      taskView(task, assignees.get(task.id), tags.get(task.id)),
+    );
   }
 
   async get(context: Context & TaskParams) {
@@ -331,28 +346,14 @@ export class TasksService {
       const assigned = await this.setAssignees(tx, task, input.assigneeIds);
       const tags = await this.setLabels(tx, task, input.labelIds);
       await this.assignmentEvent(tx, context, updated, assigned);
-      if (statusChanged) {
-        const event = await this.record(
+      if (statusChanged)
+        await this.recordStatusChange(
           tx,
           context,
-          task.id,
-          'TASK_STATUS_CHANGED',
-          {
-            from: task.status,
-            to: updated.status,
-          },
-        );
-        await this.notify(
-          tx,
-          context,
+          task.status,
           updated,
-          event,
-          'TASK_STATUS_CHANGED',
           assigned.current.map(({ id }) => id),
         );
-        if (updated.status === 'DONE')
-          await this.record(tx, context, task.id, 'TASK_COMPLETED');
-      }
       if (task.priority !== updated.priority)
         await this.record(tx, context, task.id, 'TASK_PRIORITY_CHANGED', {
           from: task.priority,
@@ -660,6 +661,44 @@ export class TasksService {
         })),
       );
     return current;
+  }
+
+  async recordStatusChange(
+    tx: Transaction,
+    context: Context,
+    from: Status,
+    task: Task,
+    recipients?: string[],
+  ) {
+    if (from === task.status) return;
+    const event = await this.record(
+      tx,
+      context,
+      task.id,
+      'TASK_STATUS_CHANGED',
+      {
+        from,
+        to: task.status,
+      },
+    );
+    const assignees =
+      recipients ??
+      (
+        await tx
+          .select({ id: taskAssignees.userId })
+          .from(taskAssignees)
+          .where(eq(taskAssignees.taskId, task.id))
+      ).map(({ id }) => id);
+    await this.notify(
+      tx,
+      context,
+      task,
+      event,
+      'TASK_STATUS_CHANGED',
+      assignees,
+    );
+    if (task.status === 'DONE')
+      await this.record(tx, context, task.id, 'TASK_COMPLETED');
   }
 
   private async assignmentEvent(

@@ -7,6 +7,17 @@ import {
   type Transaction,
 } from '../teams/team-access';
 
+export function canManageProject(
+  project: { createdById: string | null },
+  role: TeamRole,
+  actor: string,
+): boolean {
+  return (
+    role === 'ADMIN' ||
+    (role === 'PROJECT_MANAGER' && project.createdById === actor)
+  );
+}
+
 export function projectVisibility(
   tx: Transaction,
   role: TeamRole,

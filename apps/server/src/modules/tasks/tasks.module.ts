@@ -12,6 +12,7 @@ import { TasksService } from './tasks.service';
 
 @Module({
   imports: [DatabaseModule, AuthModule],
+  exports: [TasksService],
   controllers: [TasksController, TaskResourcesController],
   providers: [
     TasksService,

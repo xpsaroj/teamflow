@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   FolderKanban,
   LayoutDashboard,
+  Kanban,
   ListChecks,
   Settings2,
   UsersRound,
@@ -17,13 +18,14 @@ export function ProjectPage({
   children,
 }: {
   project: Project;
-  tab: 'overview' | 'tasks' | 'members' | 'settings';
+  tab: 'overview' | 'tasks' | 'board' | 'members' | 'settings';
   children: ReactNode;
 }) {
   const parent = projectPath(project.teamId);
   const path = projectPath(project.teamId, project.id);
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, href: path },
+    { id: 'board', label: 'Board', icon: Kanban, href: path + '/board' },
     { id: 'tasks', label: 'Tasks', icon: ListChecks, href: path + '/tasks' },
     {
       id: 'members',

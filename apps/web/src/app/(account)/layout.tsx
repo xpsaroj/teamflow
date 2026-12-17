@@ -5,7 +5,7 @@ import { SignOutButton } from '../../features/auth/sessions-panel';
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto grid max-w-3xl gap-6 px-5 py-8 sm:py-12">
+    <main className="mx-auto grid max-w-3xl gap-6 px-5 py-8 has-[[data-board-page]]:max-w-[94rem] sm:py-12">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/" className="text-lg font-semibold tracking-tight">
           TeamFlow

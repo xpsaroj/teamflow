@@ -1,0 +1,268 @@
+'use client';
+
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import { useRouter } from 'next/navigation';
+import { useId, useRef, useState } from 'react';
+import { z } from 'zod';
+import { AuthButton, FormNotice } from '../../components/ui/auth-button';
+import { apiRequest, errorMessage } from '../auth/auth-api';
+import { taskStatus, type Task } from '../tasks/contracts';
+import { BoardCardPreview } from './board-card';
+import { BoardLane, ColumnControls } from './board-columns';
+import { boardSchema, type Board, type DropLocation } from './contracts';
+
+const dropData = z.object({
+  targetStatus: taskStatus,
+  anchorId: z.uuid().optional(),
+  placement: z.enum(['before', 'after']).optional(),
+  card: z.boolean().optional(),
+});
+
+function moveCard(board: Board, task: Task, drop: DropLocation): Board {
+  return {
+    ...board,
+    columns: board.columns.map((column) => {
+      const source = column.status === task.status;
+      const target = column.status === drop.targetStatus;
+      if (!source && !target) return column;
+      const cards = column.tasks.filter(({ id }) => id !== task.id);
+      if (target) {
+        const anchor = cards.findIndex(({ id }) => id === drop.anchorId);
+        const index =
+          anchor < 0
+            ? cards.length
+            : anchor + (drop.placement === 'after' ? 1 : 0);
+        if (anchor >= 0 || column.page === column.lastPage)
+          cards.splice(index, 0, {
+            ...task,
+            status: column.status,
+            overdue: column.status !== 'DONE' && task.overdue,
+          });
+      }
+      const change = Number(target) - Number(source);
+      return {
+        ...column,
+        total: column.total + change,
+        matching: column.matching + change,
+        tasks: cards.slice(0, board.limit),
+      };
+    }),
+  };
+}
+
+function reorder(board: Board, ids: string[]): Board {
+  const positions = new Map(ids.map((id, index) => [id, index]));
+  return {
+    ...board,
+    columns: [...board.columns].sort(
+      (left, right) =>
+        (positions.get(left.id) ?? 0) - (positions.get(right.id) ?? 0),
+    ),
+  };
+}
+
+export function ProjectBoard({
+  initial,
+  path,
+  taskPath,
+  query,
+}: {
+  initial: Board;
+  path: string;
+  taskPath: string;
+  query: string;
+}) {
+  const router = useRouter();
+  const contextId = useId();
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [dragging, setDragging] = useState<Task>();
+  const [local, setLocal] = useState<{ source: Board; value: Board }>();
+  const board = local?.source === initial ? local.value : initial;
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
+
+  async function save(
+    suffix: string,
+    data: object,
+    optimistic: Board,
+    confirmation: string,
+  ) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    setLocal({ source: initial, value: optimistic });
+    try {
+      const persisted = await apiRequest(
+        '/api' + path + suffix + (query ? '?' + query : ''),
+        'PATCH',
+        boardSchema,
+        data,
+      );
+      setLocal({ source: initial, value: persisted });
+      setMessage(confirmation);
+    } catch (failure) {
+      setLocal({ source: initial, value: board });
+      setError(errorMessage(failure));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  function onMove(task: Task, drop: DropLocation) {
+    const target = board.columns.find(
+      ({ status }) => status === drop.targetStatus,
+    );
+    if (!board.canEdit || !target || drop.anchorId === task.id) return;
+    void save(
+      '/tasks/' + task.id,
+      { sourceStatus: task.status, ...drop },
+      moveCard(board, task, drop),
+      'Moved ' + task.title + ' in ' + target.name + '.',
+    );
+  }
+
+  function onDragStart(event: DragStartEvent) {
+    setDragging(
+      board.columns
+        .flatMap(({ tasks }) => tasks)
+        .find(({ id }) => id === event.active.id),
+    );
+  }
+
+  function onDragEnd({ active, activatorEvent, over }: DragEndEvent) {
+    const task = dragging;
+    setDragging(undefined);
+    if (!task || !over) return;
+    const data = dropData.safeParse(over.data.current);
+    if (!data.success || data.data.anchorId === task.id) return;
+    const { card, ...location } = data.data;
+    const { initial: start, translated } = active.rect.current;
+    if (card && start && translated && activatorEvent instanceof PointerEvent) {
+      const pointer = translated.top + activatorEvent.clientY - start.top;
+      if (pointer > over.rect.top + over.rect.height / 2)
+        location.placement = 'after';
+    }
+    onMove(task, location);
+  }
+
+  return (
+    <div className="grid min-w-0 gap-4">
+      {board.canManage && (
+        <ColumnControls
+          columns={board.columns}
+          busy={busy}
+          onRename={(id, name) => {
+            const nameChanged = board.columns.some(
+              (column) => column.id === id && column.name !== name,
+            );
+            if (nameChanged)
+              void save(
+                '/columns/' + id,
+                { name },
+                {
+                  ...board,
+                  columns: board.columns.map((column) =>
+                    column.id === id ? { ...column, name } : column,
+                  ),
+                },
+                'Column renamed.',
+              );
+          }}
+          onReorder={(ids) => {
+            void save(
+              '/columns/order',
+              { columnIds: ids },
+              reorder(board, ids),
+              'Columns reordered.',
+            );
+          }}
+        />
+      )}
+      <div
+        role="status"
+        className={
+          busy || message ? 'text-sm font-medium text-slate-700' : 'sr-only'
+        }
+      >
+        {busy ? 'Saving board…' : message}
+      </div>
+      {error && (
+        <div className="flex flex-wrap items-center gap-3">
+          <FormNotice error={error} />
+          <AuthButton
+            type="button"
+            onClick={() => {
+              setError('');
+              setLocal(undefined);
+              router.refresh();
+            }}
+          >
+            Refresh board
+          </AuthButton>
+        </div>
+      )}
+      {!board.canEdit && (
+        <p className="rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">
+          This archived board is read-only.
+        </p>
+      )}
+      <DndContext
+        id={contextId}
+        sensors={sensors}
+        collisionDetection={pointerWithin}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setDragging(undefined);
+        }}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              'Use the Move control on a card to reorder it or change columns with the keyboard.',
+          },
+        }}
+      >
+        <div
+          aria-label="Board columns"
+          role="region"
+          tabIndex={0}
+          className="grid min-w-0 auto-cols-[minmax(14rem,1fr)] grid-flow-col items-stretch gap-3 overflow-x-auto rounded-xl pb-4 focus-visible:outline-2 focus-visible:outline-cyan-800"
+        >
+          {board.columns.map((column) => (
+            <BoardLane
+              key={column.id}
+              columns={board.columns}
+              column={column}
+              taskPath={taskPath}
+              path={path}
+              query={query}
+              editable={board.canEdit}
+              busy={busy}
+              dragging={Boolean(dragging)}
+              onMove={onMove}
+            />
+          ))}
+        </div>
+        <DragOverlay dropAnimation={null}>
+          {dragging && <BoardCardPreview task={dragging} />}
+        </DragOverlay>
+      </DndContext>
+    </div>
+  );
+}

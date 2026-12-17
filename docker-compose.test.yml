@@ -82,6 +82,7 @@ services:
       - ./scripts/teams.integration.test.mjs:/tests/teams.integration.test.mjs:ro
       - ./scripts/projects.integration.test.mjs:/tests/projects.integration.test.mjs:ro
       - ./scripts/tasks.integration.test.mjs:/tests/tasks.integration.test.mjs:ro
+      - ./scripts/boards.integration.test.mjs:/tests/boards.integration.test.mjs:ro
       - ./scripts/test-client.mjs:/tests/test-client.mjs:ro
     environment:
       WEB_URL: http://web:3000
@@ -98,6 +99,7 @@ services:
         '/tests/teams.integration.test.mjs',
         '/tests/projects.integration.test.mjs',
         '/tests/tasks.integration.test.mjs',
+        '/tests/boards.integration.test.mjs',
       ]
     depends_on:
       web:
