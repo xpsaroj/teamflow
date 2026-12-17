@@ -72,6 +72,27 @@ export class AuthTokens {
     return { accessToken, refreshToken, expiresAt };
   }
 
+  readAccess(token: string): (Principal & { expiresAt: number }) | null {
+    try {
+      const payload = this.jwt.verify<{ exp?: unknown }>(token, {
+        secret: this.config.accessSecret,
+        algorithms: ['HS256'],
+        issuer: tokenIssuer,
+        audience: tokenAudience,
+      });
+      const principal = tokenClaims(payload, 'access');
+      if (
+        !principal ||
+        typeof payload.exp !== 'number' ||
+        !Number.isFinite(payload.exp)
+      )
+        return null;
+      return { ...principal, expiresAt: payload.exp * 1000 };
+    } catch {
+      return null;
+    }
+  }
+
   readRefresh(token: string): Principal | null {
     try {
       const payload = this.jwt.verify<object>(token, {

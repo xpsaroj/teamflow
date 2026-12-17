@@ -6,6 +6,14 @@ export default {
   output: 'standalone',
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
   poweredByHeader: false,
+  async rewrites() {
+    return [
+      {
+        source: '/realtime/socket',
+        destination: 'http://server:4000/realtime/socket',
+      },
+    ];
+  },
   async headers() {
     return [
       {

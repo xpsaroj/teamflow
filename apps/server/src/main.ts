@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AuthConfig } from './config/auth';
+import { RealtimeAdapter } from './realtime/realtime.adapter';
 
 async function bootstrap() {
   const port = Number(process.env.PORT ?? '4000');
@@ -17,6 +18,7 @@ async function bootstrap() {
     logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
   });
   const { origin } = app.get(AuthConfig);
+  app.useWebSocketAdapter(new RealtimeAdapter(app, origin));
   app.use(helmet());
   app.enableCors({
     origin,

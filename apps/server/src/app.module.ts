@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { RealtimeModule } from './realtime/realtime.module';
 import { HealthModule } from './health/health.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { CommentsModule } from './modules/comments/comments.module';
@@ -22,6 +23,7 @@ import { TeamsModule } from './modules/teams/teams.module';
     ActivityModule,
     CommentsModule,
     NotificationsModule,
+    RealtimeModule,
   ],
 })
 export class AppModule {}

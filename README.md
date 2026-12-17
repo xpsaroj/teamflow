@@ -35,24 +35,24 @@ dev run --rm --no-deps server pnpm db:migrate
 dev up -d --no-build --wait
 ```
 
-| Command                             | What it does                                                                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `make up`                           | Builds the development images, applies migrations, and waits for health checks                                     |
-| `make down`                         | Stops the development stack and preserves volumes                                                                  |
-| `make logs`                         | Follows development container logs                                                                                 |
-| `make build`                        | Builds the development images                                                                                      |
-| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                                                              |
-| `make migrate`                      | Applies pending migrations to the development database                                                             |
-| `make seed`                         | Loads repeatable sample data into the migrated development database                                                |
-| `make test`                         | Runs database, account, team, project, task, board, and collaboration integration tests with isolated test storage |
-| `make test-e2e`                     | Runs the same suite plus Playwright invitation, project, task, board, and discussion workflows in Docker           |
-| `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                 |
-| `make lint`                         | Runs ESLint in the development images                                                                              |
-| `make typecheck`                    | Checks TypeScript in both development images                                                                       |
-| `make format-check`                 | Checks formatting inside Docker                                                                                    |
-| `make format`                       | Applies formatting inside Docker                                                                                   |
-| `make shell-web`                    | Opens a shell in the running web container                                                                         |
-| `make shell-server`                 | Opens a shell in the running API container                                                                         |
+| Command                             | What it does                                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `make up`                           | Builds the development images, applies migrations, and waits for health checks                                                |
+| `make down`                         | Stops the development stack and preserves volumes                                                                             |
+| `make logs`                         | Follows development container logs                                                                                            |
+| `make build`                        | Builds the development images                                                                                                 |
+| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                                                                         |
+| `make migrate`                      | Applies pending migrations to the development database                                                                        |
+| `make seed`                         | Loads repeatable sample data into the migrated development database                                                           |
+| `make test`                         | Runs database, account, team, project, task, board, collaboration, and real-time integration tests with isolated test storage |
+| `make test-e2e`                     | Runs the same suite plus Playwright invitation, project, task, board, discussion, and real-time workflows in Docker           |
+| `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                            |
+| `make lint`                         | Runs ESLint in the development images                                                                                         |
+| `make typecheck`                    | Checks TypeScript in both development images                                                                                  |
+| `make format-check`                 | Checks formatting inside Docker                                                                                               |
+| `make format`                       | Applies formatting inside Docker                                                                                              |
+| `make shell-web`                    | Opens a shell in the running web container                                                                                    |
+| `make shell-server`                 | Opens a shell in the running API container                                                                                    |
 
 ## Database migrations and sample data
 
@@ -69,7 +69,7 @@ Run `make seed` after migrating. The seed creates two teams, three projects with
 
 See the [database design](docs/database.md) for the ownership and membership relationships.
 
-See [teams and invitations](docs/teams.md) for team permissions, invitation expiry, and email delivery. See [projects](docs/projects.md) for project access, progress, and archival. See [project tasks](docs/tasks.md) for task permissions, deadlines, and attachment limits. See [Kanban boards](docs/boards.md) for moving cards and managing columns. See [collaboration](docs/collaboration.md) for discussion, notification delivery, and activity permissions.
+See [teams and invitations](docs/teams.md) for team permissions, invitation expiry, and email delivery. See [projects](docs/projects.md) for project access, progress, and archival. See [project tasks](docs/tasks.md) for task permissions, deadlines, and attachment limits. See [Kanban boards](docs/boards.md) for moving cards and managing columns. See [collaboration](docs/collaboration.md) for discussion, notification delivery, and activity permissions. See [real-time collaboration](docs/realtime.md) for connection security and production proxy configuration.
 
 ## Production containers
 

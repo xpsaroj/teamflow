@@ -50,6 +50,13 @@
       "when": 1797499070128,
       "tag": "0006_discussion_and_inbox_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797500422014,
+      "tag": "0007_realtime_signals",
+      "breakpoints": true
     }
   ]
 }

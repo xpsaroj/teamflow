@@ -7,8 +7,7 @@ async function drag(page, handle, target, fraction = 0.5) {
   await handle.scrollIntoViewIfNeeded();
   await target.scrollIntoViewIfNeeded();
   const from = await handle.boundingBox();
-  const to = await target.boundingBox();
-  assert.ok(from && to);
+  assert.ok(from);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(
@@ -16,9 +15,18 @@ async function drag(page, handle, target, fraction = 0.5) {
     from.y + from.height / 2 + 4,
     { steps: 3 },
   );
+  const to = await target.boundingBox();
+  assert.ok(to);
   await page.mouse.move(to.x + to.width / 2, to.y + to.height * fraction, {
     steps: 14,
   });
+  // The board can auto-scroll while dragging near the window edge.
+  const current = await target.boundingBox();
+  assert.ok(current);
+  await page.mouse.move(
+    current.x + current.width / 2,
+    current.y + current.height * fraction,
+  );
   await page.mouse.up();
 }
 
@@ -36,7 +44,7 @@ test('Kanban dragging persists order, rejected moves roll back, and keyboard con
   try {
     const page = await browser.newPage({
       baseURL: web,
-      viewport: { width: 1320, height: 900 },
+      viewport: { width: 1320, height: 1160 },
     });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -93,7 +101,18 @@ test('Kanban dragging persists order, rejected moves roll back, and keyboard con
         path: process.env.BOARD_SCREENSHOT,
         fullPage: true,
       });
+    const firstMove = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        response.url().endsWith('/board/tasks/' + brief.id),
+    );
     await drag(page, dragBrief, checklistCard, 0.25);
+    assert.deepEqual((await firstMove).request().postDataJSON(), {
+      sourceStatus: 'TODO',
+      targetStatus: 'TODO',
+      anchorId: checklist.id,
+      placement: 'before',
+    });
     await page
       .getByText('Moved Write the brief in To do.', { exact: true })
       .waitFor();

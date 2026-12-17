@@ -42,6 +42,7 @@ test:
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:tasks; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:boards; \
 		$(TEST) up -d --no-build --wait; \
+		$(TEST) --profile test run --rm --no-deps database-test pnpm test:realtime; \
 		$(TEST) --profile test run --rm --no-deps smoke; \
 		if [ "$(RUN_BROWSER)" = 1 ]; then $(TEST) --profile browser run --build --rm --no-deps browser; fi
 

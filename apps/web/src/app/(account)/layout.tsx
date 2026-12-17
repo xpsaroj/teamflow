@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { textLink } from '../../components/ui/auth-button';
+import { LiveUpdates } from '../../features/realtime/live-updates';
 import { NotificationBell } from '../../features/notifications/notification-bell';
 import { SignOutButton } from '../../features/auth/sessions-panel';
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-5 py-8 has-[[data-board-page]]:max-w-[94rem] sm:py-12">
+      <LiveUpdates />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/" className="text-lg font-semibold tracking-tight">
           TeamFlow

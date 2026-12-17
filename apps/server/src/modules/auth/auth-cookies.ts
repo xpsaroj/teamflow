@@ -8,7 +8,10 @@ import type { IssuedTokens } from './auth-tokens';
 export class AuthCookies {
   constructor(private readonly config: AuthConfig) {}
 
-  read(request: Request, token: 'access' | 'refresh'): string | undefined {
+  read(
+    request: Pick<Request, 'headers'>,
+    token: 'access' | 'refresh',
+  ): string | undefined {
     const value = parse(request.headers.cookie ?? '')[this.name(token)];
     return value && value.length <= 2048 ? value : undefined;
   }

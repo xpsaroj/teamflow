@@ -11,10 +11,11 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
-import { apiRequest, errorMessage } from '../auth/auth-api';
+import { apiRequest, AuthRequestError, errorMessage } from '../auth/auth-api';
+import { boardChangedEvent } from '../realtime/live-updates';
 import { taskStatus, type Task } from '../tasks/contracts';
 import { BoardCardPreview } from './board-card';
 import { BoardLane, ColumnControls } from './board-columns';
@@ -26,7 +27,6 @@ const dropData = z.object({
   placement: z.enum(['before', 'after']).optional(),
   card: z.boolean().optional(),
 });
-
 function moveCard(board: Board, task: Task, drop: DropLocation): Board {
   return {
     ...board,
@@ -84,11 +84,54 @@ export function ProjectBoard({
   const router = useRouter();
   const contextId = useId();
   const busyRef = useRef(false);
+  const dropPointer = useRef<{ x: number; y: number }>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState<Task>();
   const [local, setLocal] = useState<{ source: Board; value: Board }>();
+  const [remoteVersion, setRemoteVersion] = useState(0);
+  const refreshedVersion = useRef(0);
+  useEffect(() => {
+    function markDirty() {
+      setRemoteVersion((version) => version + 1);
+    }
+    function locateDrop(event: PointerEvent) {
+      dropPointer.current = { x: event.clientX, y: event.clientY };
+    }
+    window.addEventListener(boardChangedEvent, markDirty);
+    window.addEventListener('pointerup', locateDrop, true);
+    return () => {
+      window.removeEventListener(boardChangedEvent, markDirty);
+      window.removeEventListener('pointerup', locateDrop, true);
+    };
+  }, []);
+  useEffect(() => {
+    if (busy || dragging || remoteVersion === refreshedVersion.current) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const endpoint = '/api' + path + (query ? '?' + query : '');
+      void apiRequest(endpoint, 'GET', boardSchema)
+        .then((latest) => {
+          if (cancelled) return;
+          refreshedVersion.current = remoteVersion;
+          setLocal({ source: initial, value: latest });
+        })
+        .catch((failure: unknown) => {
+          if (cancelled) return;
+          if (
+            failure instanceof AuthRequestError &&
+            [401, 403, 404].includes(failure.status)
+          )
+            router.refresh();
+          else setError(errorMessage(failure));
+        });
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [busy, dragging, initial, path, query, remoteVersion, router]);
   const board = local?.source === initial ? local.value : initial;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -138,6 +181,7 @@ export function ProjectBoard({
   }
 
   function onDragStart(event: DragStartEvent) {
+    dropPointer.current = null;
     setDragging(
       board.columns
         .flatMap(({ tasks }) => tasks)
@@ -145,18 +189,23 @@ export function ProjectBoard({
     );
   }
 
-  function onDragEnd({ active, activatorEvent, over }: DragEndEvent) {
+  function onDragEnd({ over }: DragEndEvent) {
     const task = dragging;
     setDragging(undefined);
     if (!task || !over) return;
     const data = dropData.safeParse(over.data.current);
     if (!data.success || data.data.anchorId === task.id) return;
     const { card, ...location } = data.data;
-    const { initial: start, translated } = active.rect.current;
-    if (card && start && translated && activatorEvent instanceof PointerEvent) {
-      const pointer = translated.top + activatorEvent.clientY - start.top;
-      if (pointer > over.rect.top + over.rect.height / 2)
-        location.placement = 'after';
+    const pointer = dropPointer.current;
+    if (card && pointer) {
+      const target = document
+        .elementsFromPoint(pointer.x, pointer.y)
+        .find(
+          (node) => node.getAttribute('data-task-id') === location.anchorId,
+        );
+      const rect = target?.getBoundingClientRect() ?? over.rect;
+      location.placement =
+        pointer.y > rect.top + rect.height / 2 ? 'after' : 'before';
     }
     onMove(task, location);
   }
