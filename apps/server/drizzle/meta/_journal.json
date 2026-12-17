@@ -43,6 +43,13 @@
       "when": 1797445129163,
       "tag": "0005_backfill_project_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797499070128,
+      "tag": "0006_discussion_and_inbox_indexes",
+      "breakpoints": true
     }
   ]
 }

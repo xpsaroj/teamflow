@@ -25,7 +25,6 @@ import { DatabaseService } from '../../database/database.service';
 import {
   activities,
   labels,
-  notifications,
   projectMembers,
   taskAssignees,
   taskAttachments,
@@ -36,6 +35,9 @@ import {
   taskAttachmentContents,
   users,
 } from '../../database/schema';
+import { activityPage } from '../activity/activity.service';
+import { recordActivity } from '../activity/activity-events';
+import { notifyUsers } from '../notifications/notification-events';
 import { requireProjectAccess } from '../projects/project-access';
 import {
   lockTeamForMember,
@@ -425,26 +427,23 @@ export class TasksService {
 
   async activity(context: Context & TaskParams, query: PaginationDto) {
     return this.readTask(context, async (tx, task) => {
-      const filter = and(
-        eq(activities.projectId, context.projectId),
-        eq(activities.resourceType, 'task'),
-        eq(activities.resourceId, task.id),
+      return activityPage(
+        tx,
+        query,
+        and(
+          eq(activities.projectId, context.projectId),
+          or(
+            and(
+              eq(activities.resourceType, 'task'),
+              eq(activities.resourceId, task.id),
+            ),
+            and(
+              eq(activities.resourceType, 'comment'),
+              eq(sql<string>`${activities.metadata} ->> 'taskId'`, task.id),
+            ),
+          ),
+        ),
       );
-      const rows = await tx
-        .select({
-          id: activities.id,
-          action: activities.action,
-          actor: users.name,
-          metadata: activities.metadata,
-          createdAt: activities.createdAt,
-        })
-        .from(activities)
-        .leftJoin(users, eq(activities.actorId, users.id))
-        .where(filter)
-        .orderBy(desc(activities.createdAt), desc(activities.id))
-        .limit(query.limit)
-        .offset(query.offset);
-      return paginated(rows, query, await tx.$count(activities, filter));
     });
   }
 
@@ -726,21 +725,15 @@ export class TasksService {
     action: string,
     metadata: Record<string, unknown> = {},
   ) {
-    const [activity] = await tx
-      .insert(activities)
-      .values({
-        teamId: context.teamId,
-        projectId: context.projectId,
-        actorId: context.actor,
-        action,
-        resourceType: 'task',
-        resourceId: taskId,
-        metadata,
-        createdAt: sql`clock_timestamp()`,
-      })
-      .returning({ id: activities.id });
-    if (!activity) throw new Error('Activity insert returned no row');
-    return activity.id;
+    return recordActivity(tx, {
+      teamId: context.teamId,
+      projectId: context.projectId,
+      actorId: context.actor,
+      action,
+      resourceType: 'task',
+      resourceId: taskId,
+      metadata,
+    });
   }
 
   private async notify(
@@ -751,28 +744,23 @@ export class TasksService {
     type: 'TASK_ASSIGNED' | 'TASK_REASSIGNED' | 'TASK_STATUS_CHANGED',
     recipients: string[],
   ) {
-    const recipientsOtherThanActor = recipients.filter(
-      (id) => id !== context.actor,
-    );
-    if (!recipientsOtherThanActor.length) return;
     const titles = {
       TASK_ASSIGNED: 'You were assigned a task',
       TASK_REASSIGNED: 'You were removed from a task',
       TASK_STATUS_CHANGED: 'An assigned task changed status',
     };
-    await tx
-      .insert(notifications)
-      .values(
-        recipientsOtherThanActor.map((recipientId) => ({
-          recipientId,
-          type,
-          title: titles[type],
-          body: task.title,
-          resourceType: 'task',
-          resourceId: task.id,
-          dedupeKey: type + ':' + event,
-        })),
-      )
-      .onConflictDoNothing();
+    await notifyUsers(
+      tx,
+      {
+        type,
+        title: titles[type],
+        body: task.title,
+        resourceType: 'task',
+        resourceId: task.id,
+        dedupeKey: type + ':' + event,
+      },
+      recipients,
+      context.actor,
+    );
   }
 }

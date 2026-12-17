@@ -21,7 +21,6 @@ import { calendarDate } from '../../common/calendar-date';
 import { paginated, type PaginationDto } from '../../common/pagination';
 import { DatabaseService } from '../../database/database.service';
 import {
-  activities,
   boardColumns,
   boards,
   projectMembers,
@@ -31,6 +30,8 @@ import {
   teamMembers,
   users,
 } from '../../database/schema';
+import { recordActivity } from '../activity/activity-events';
+import { recordProjectMembership } from './project-membership-events';
 import { defaultBoardColumns } from '../boards/default-columns';
 import {
   lockTeamForMember,
@@ -181,7 +182,7 @@ export class ProjectsService {
         .returning({ id: boards.id });
       if (!board) throw new Error('Board insert returned no row');
       await tx.insert(boardColumns).values(defaultBoardColumns(board.id));
-      await tx.insert(activities).values({
+      await recordActivity(tx, {
         teamId,
         projectId: project.id,
         actorId: actor,
@@ -392,10 +393,13 @@ export class ProjectsService {
       );
       if (!member)
         throw new BadRequestException('Choose a member of this team');
-      await tx
+      const [added] = await tx
         .insert(projectMembers)
         .values({ projectId, teamId, userId })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ userId: projectMembers.userId });
+      if (added)
+        await recordProjectMembership(tx, project, actor, added.userId, true);
     });
   }
 
@@ -410,13 +414,22 @@ export class ProjectsService {
       this.requireCurrent(project);
       if (project.createdById === userId)
         throw new ConflictException('The project owner cannot be removed here');
-      await tx
+      const [removed] = await tx
         .delete(projectMembers)
         .where(
           and(
             eq(projectMembers.projectId, projectId),
             eq(projectMembers.userId, userId),
           ),
+        )
+        .returning({ userId: projectMembers.userId });
+      if (removed)
+        await recordProjectMembership(
+          tx,
+          project,
+          actor,
+          removed.userId,
+          false,
         );
     });
   }

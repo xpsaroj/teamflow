@@ -9,6 +9,17 @@ import {
 } from './contracts';
 
 const actionLabels: Record<string, string> = {
+  COMMENT_CREATED: 'posted a comment',
+  COMMENT_UPDATED: 'edited a comment',
+  COMMENT_DELETED: 'deleted a comment',
+  PROJECT_CREATED: 'created the project',
+  PROJECT_MEMBER_ADDED: 'added a project member',
+  PROJECT_MEMBER_REMOVED: 'removed a project member',
+  INVITATION_CREATED: 'sent a team invitation',
+  INVITATION_ACCEPTED: 'accepted a team invitation',
+  INVITATION_REJECTED: 'declined a team invitation',
+  INVITATION_REVOKED: 'revoked a team invitation',
+  TASK_DELETED: 'deleted a task',
   TASK_CREATED: 'created the task',
   TASK_UPDATED: 'edited the task',
   TASK_ASSIGNMENT_CHANGED: 'changed assignments',
@@ -41,9 +52,13 @@ function details(action: string, metadata: Record<string, unknown>) {
 export function TaskActivity({
   result,
   path,
+  query,
+  parameter = 'activity',
 }: {
   result: ActivityPage;
   path: string;
+  query?: Record<string, string>;
+  parameter?: string;
 }) {
   return (
     <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
@@ -64,7 +79,7 @@ export function TaskActivity({
                   <span className="font-medium">
                     {event.actor ?? 'Former member'}
                   </span>{' '}
-                  {actionLabels[event.action] ?? 'updated the task'}
+                  {actionLabels[event.action] ?? 'recorded an update'}
                   {note && (
                     <span className="ml-2 text-xs font-medium text-cyan-900">
                       {note}
@@ -86,7 +101,12 @@ export function TaskActivity({
           No activity recorded on this page.
         </p>
       )}
-      <Pager path={path} page={result.meta} parameter="activity" />
+      <Pager
+        path={path}
+        page={result.meta}
+        parameter={parameter}
+        search={query}
+      />
     </section>
   );
 }

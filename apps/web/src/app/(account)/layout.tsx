@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { textLink } from '../../components/ui/auth-button';
+import { NotificationBell } from '../../features/notifications/notification-bell';
 import { SignOutButton } from '../../features/auth/sessions-panel';
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
@@ -20,6 +21,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
           <Link href="/settings" className={textLink}>
             Settings
           </Link>
+          <NotificationBell />
           <SignOutButton />
         </nav>
       </header>

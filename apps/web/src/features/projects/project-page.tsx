@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   FolderKanban,
+  History,
   LayoutDashboard,
   Kanban,
   ListChecks,
@@ -18,7 +19,7 @@ export function ProjectPage({
   children,
 }: {
   project: Project;
-  tab: 'overview' | 'tasks' | 'board' | 'members' | 'settings';
+  tab: 'overview' | 'tasks' | 'board' | 'members' | 'settings' | 'activity';
   children: ReactNode;
 }) {
   const parent = projectPath(project.teamId);
@@ -32,6 +33,12 @@ export function ProjectPage({
       label: 'Members',
       icon: UsersRound,
       href: path + '/members',
+    },
+    {
+      id: 'activity',
+      label: 'Activity',
+      icon: History,
+      href: path + '/activity',
     },
     ...(project.canManage
       ? [

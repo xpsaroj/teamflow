@@ -95,6 +95,9 @@ export const teamInvitations = pgTable(
       .where(sql`${table.status} = 'PENDING'`),
     index('team_invitations_team_status_idx').on(table.teamId, table.status),
     index('team_invitations_inviter_idx').on(table.invitedById),
+    index('team_invitations_pending_email_idx')
+      .on(table.email)
+      .where(sql`${table.status} = 'PENDING'`),
     index('team_invitations_expiry_idx')
       .on(table.expiresAt)
       .where(sql`${table.status} = 'PENDING'`),

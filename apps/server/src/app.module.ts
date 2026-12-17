@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { HealthModule } from './health/health.module';
+import { ActivityModule } from './modules/activity/activity.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { BoardsModule } from './modules/boards/boards.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
@@ -16,6 +19,9 @@ import { TeamsModule } from './modules/teams/teams.module';
     ProjectsModule,
     TasksModule,
     BoardsModule,
+    ActivityModule,
+    CommentsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

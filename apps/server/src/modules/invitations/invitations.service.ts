@@ -16,6 +16,11 @@ import {
   teams,
   users,
 } from '../../database/schema';
+import { recordActivity } from '../activity/activity-events';
+import {
+  lockInvitationInbox,
+  notifyInvitation,
+} from './invitation-notifications';
 import { tokenDigest } from '../auth/auth-tokens';
 import {
   lockTeam,
@@ -51,6 +56,7 @@ export class InvitationsService {
     return this.database.db.transaction(async (tx) => {
       const role = await lockTeamForMember(tx, teamId, userId);
       requireInvitePermission(role, input.role);
+      await lockInvitationInbox(tx, input.email);
       const [member] = await tx
         .select({ id: teamMembers.id })
         .from(teamMembers)
@@ -95,6 +101,19 @@ export class InvitationsService {
       await tx
         .insert(teamInvitationEmails)
         .values({ invitationId: invitation.id });
+      await recordActivity(tx, {
+        teamId,
+        actorId: userId,
+        action: 'INVITATION_CREATED',
+        resourceType: 'invitation',
+        resourceId: invitation.id,
+        metadata: { role: invitation.role },
+      });
+      const [recipient] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, input.email));
+      if (recipient) await notifyInvitation(tx, recipient.id, invitation.id);
       return { ...invitation, delivery: 'queued' as const };
     });
   }
@@ -168,6 +187,14 @@ export class InvitationsService {
         .update(teamInvitations)
         .set({ status: 'REVOKED', resolvedAt: new Date() })
         .where(eq(teamInvitations.id, invitationId));
+      await recordActivity(tx, {
+        teamId,
+        actorId: userId,
+        action: 'INVITATION_REVOKED',
+        resourceType: 'invitation',
+        resourceId: invitation.id,
+        metadata: { role: invitation.role },
+      });
     });
   }
 
@@ -206,6 +233,14 @@ export class InvitationsService {
         .update(teamInvitations)
         .set({ status: input.decision, resolvedAt: new Date() })
         .where(eq(teamInvitations.id, invitation.id));
+      await recordActivity(tx, {
+        teamId: invitation.teamId,
+        actorId: userId,
+        action: 'INVITATION_' + input.decision,
+        resourceType: 'invitation',
+        resourceId: invitation.id,
+        metadata: { role: invitation.role },
+      });
       return { teamId: invitation.teamId, status: input.decision };
     });
   }

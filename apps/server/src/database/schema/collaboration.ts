@@ -157,6 +157,13 @@ export const activities = pgTable(
       table.resourceId,
       table.createdAt,
     ),
+    index('activities_comment_task_idx')
+      .on(
+        table.projectId,
+        sql`(${table.metadata} ->> 'taskId')`,
+        table.createdAt,
+      )
+      .where(sql`${table.resourceType} = 'comment'`),
     index('activities_actor_idx').on(table.actorId),
     foreignKey({
       name: 'activities_project_team_fk',

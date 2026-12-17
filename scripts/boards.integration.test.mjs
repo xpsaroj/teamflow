@@ -189,9 +189,11 @@ test('board changes persist relative ordering, enforce project scope, and serial
     }),
   ]);
   assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 409]);
-  const winner = await responses.find(({ status }) => status === 200).json();
+  const winnerIndex = responses.findIndex(({ status }) => status === 200);
+  const winner = await responses[winnerIndex].json();
   current = (await json(admin.call(board))).data;
-  assert.deepEqual(current, winner.data);
+  assert.equal(winner.data.canManage, winnerIndex === 0);
+  assert.deepEqual(current.columns, winner.data.columns);
   assert.deepEqual(ids(current, 'IN_PROGRESS'), [three.id]);
   const activity = (
     await json(admin.call(path + '/tasks/' + one.id + '/activity'))

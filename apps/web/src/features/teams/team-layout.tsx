@@ -39,6 +39,11 @@ export function TeamHeading({
             </Link>
           )}
           {team.role === 'ADMIN' && (
+            <Link className={textLink} href={path + '/activity'}>
+              Activity
+            </Link>
+          )}
+          {team.role === 'ADMIN' && (
             <Link className={textLink} href={path + '/settings'}>
               Team settings
             </Link>

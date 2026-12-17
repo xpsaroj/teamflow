@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   ArrowLeft,
   CalendarDays,
@@ -12,6 +13,9 @@ import {
   primaryLink,
   textLink,
 } from '../../../../../../../../components/ui/auth-button';
+import { protectedResponse } from '../../../../../../../../features/auth/server-session';
+import { commentPageSchema } from '../../../../../../../../features/comments/contracts';
+import { TaskDiscussion } from '../../../../../../../../features/comments/task-discussion';
 import { ProjectPage } from '../../../../../../../../features/projects/project-page';
 import { projectDetail } from '../../../../../../../../features/projects/queries';
 import { taskPath } from '../../../../../../../../features/tasks/contracts';
@@ -38,17 +42,33 @@ export default async function TaskDetails({
   searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string; taskId: string }>;
-  searchParams: Promise<{ activity?: string }>;
+  searchParams: Promise<{
+    activity?: string;
+    discussion?: string;
+    comment?: string;
+  }>;
 }) {
   const { teamId, projectId, taskId } = await params;
-  const { activity } = await searchParams;
+  const { activity, discussion, comment } = await searchParams;
   const listPath = taskPath(teamId, projectId);
   const path = listPath + '/' + taskId;
   const [project, task] = await Promise.all([
     projectDetail(teamId, projectId, '/tasks/' + taskId),
     taskDetail(teamId, projectId, taskId),
   ]);
-  const history = await taskActivity(path, pageNumber(activity));
+  const focus = z.uuid().safeParse(comment).data;
+  const commentQuery = new URLSearchParams({
+    page: String(pageNumber(discussion)),
+  });
+  if (focus) commentQuery.set('focus', focus);
+  const [history, discussionPage] = await Promise.all([
+    taskActivity(path, pageNumber(activity)),
+    protectedResponse(
+      '/api' + path + '/comments?' + commentQuery.toString(),
+      commentPageSchema,
+      path,
+    ),
+  ]);
   return (
     <ProjectPage project={project} tab="tasks">
       <article className="grid min-w-0 gap-4">
@@ -194,7 +214,21 @@ export default async function TaskDetails({
             )}
           </aside>
         </div>
-        <TaskActivity result={history} path={path} />
+        <TaskDiscussion
+          path={path}
+          page={discussionPage}
+          editable={task.canEdit}
+          query={activity ? { activity } : undefined}
+        />
+        <TaskActivity
+          result={history}
+          path={path}
+          query={
+            discussionPage.meta.page > 1
+              ? { discussion: String(discussionPage.meta.page) }
+              : undefined
+          }
+        />
       </article>
     </ProjectPage>
   );

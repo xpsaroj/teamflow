@@ -9,6 +9,10 @@ import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { DatabaseService } from '../../database/database.service';
 import { userAvatars, users } from '../../database/schema';
+import {
+  lockInvitationInbox,
+  notifyPendingInvitations,
+} from '../invitations/invitation-notifications';
 import { lockAccount, publicUser } from './auth-data';
 import {
   type ChangePasswordDto,
@@ -39,6 +43,7 @@ export class AccountService {
   async register(input: RegisterDto, userAgent?: string) {
     const passwordHash = await hashPassword(input.password);
     return this.database.db.transaction(async (tx) => {
+      await lockInvitationInbox(tx, input.email);
       const [user] = await tx
         .insert(users)
         .values({
@@ -50,6 +55,7 @@ export class AccountService {
         .returning(publicUser);
       if (!user)
         throw new ConflictException('Registration could not be completed');
+      await notifyPendingInvitations(tx, user);
       const tokens = await this.sessions.issue(tx, user.id, userAgent);
       return { user, tokens };
     });

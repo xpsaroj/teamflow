@@ -338,6 +338,7 @@ export async function seedDevelopment(db: NodePgDatabase<typeof schema>) {
           action: 'COMMENT_CREATED',
           resourceType: 'comment',
           resourceId: demo.interviewComment,
+          metadata: { taskId: demo.interviews },
         },
       ])
       .onConflictDoNothing();

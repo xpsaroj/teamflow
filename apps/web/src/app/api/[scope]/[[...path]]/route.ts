@@ -3,7 +3,7 @@ type RouteContext = { params: Promise<{ scope: string; path?: string[] }> };
 async function forward(request: Request, context: RouteContext) {
   const { scope, path = [] } = await context.params;
   if (
-    !['auth', 'teams', 'invitations'].includes(scope) ||
+    !['auth', 'teams', 'invitations', 'notifications'].includes(scope) ||
     path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment))
   ) {
     return new Response(null, { status: 404 });

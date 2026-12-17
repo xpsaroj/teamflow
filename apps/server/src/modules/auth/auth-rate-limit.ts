@@ -25,6 +25,7 @@ const perIdentity = {
   invitationDecision: 30,
   attachmentUpload: 30,
   attachmentDownload: 90,
+  commentWrite: 75,
 };
 
 @Injectable()

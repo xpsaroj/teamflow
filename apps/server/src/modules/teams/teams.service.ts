@@ -6,7 +6,14 @@ import {
 import { and, asc, count, eq } from 'drizzle-orm';
 import { paginated, type PaginationDto } from '../../common/pagination';
 import { DatabaseService } from '../../database/database.service';
-import { teamMembers, teams, users } from '../../database/schema';
+import {
+  projectMembers,
+  projects,
+  teamMembers,
+  teams,
+  users,
+} from '../../database/schema';
+import { recordProjectMembership } from '../projects/project-membership-events';
 import {
   lockTeamForMember,
   requireAdmin,
@@ -152,7 +159,29 @@ export class TeamsService {
     await this.database.db.transaction(async (tx) => {
       const member = await this.adminTarget(tx, teamId, actorId, memberId);
       if (member.role === 'ADMIN') await this.requireAnotherAdmin(tx, teamId);
+      const memberships = await tx
+        .select({
+          id: projects.id,
+          teamId: projects.teamId,
+          name: projects.name,
+        })
+        .from(projectMembers)
+        .innerJoin(projects, eq(projects.id, projectMembers.projectId))
+        .where(
+          and(
+            eq(projectMembers.teamId, teamId),
+            eq(projectMembers.userId, member.userId),
+          ),
+        );
       await tx.delete(teamMembers).where(eq(teamMembers.id, member.id));
+      for (const project of memberships)
+        await recordProjectMembership(
+          tx,
+          project,
+          actorId,
+          member.userId,
+          false,
+        );
     });
   }
 
@@ -164,7 +193,11 @@ export class TeamsService {
   ) {
     requireAdmin(await lockTeamForMember(tx, teamId, actorId));
     const [member] = await tx
-      .select({ id: teamMembers.id, role: teamMembers.role })
+      .select({
+        id: teamMembers.id,
+        role: teamMembers.role,
+        userId: teamMembers.userId,
+      })
       .from(teamMembers)
       .where(and(eq(teamMembers.id, memberId), eq(teamMembers.teamId, teamId)));
     if (!member) throw new NotFoundException('Team member not found');
