@@ -31,7 +31,7 @@ const fields = z.object({
 export function SignInForm({
   mode,
   notice,
-  destination = '/profile',
+  destination = '/dashboard',
 }: {
   mode: 'login' | 'register';
   notice?: string;

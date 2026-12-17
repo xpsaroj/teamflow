@@ -40,7 +40,7 @@ test('team admins and invitees complete invitation workflows from the browser th
     await admin.goto('/register', { waitUntil: 'networkidle' });
     await register(admin, email(), 'Studio Admin');
     await admin
-      .getByRole('heading', { name: 'Profile', exact: true })
+      .getByRole('heading', { name: 'Dashboard', exact: true })
       .waitFor();
     await go(admin, 'Teams', 'Teams');
     await admin.getByLabel('Team name').fill('Campus Research Lab');
@@ -102,7 +102,7 @@ test('team admins and invitees complete invitation workflows from the browser th
     await existing.goto('/register', { waitUntil: 'networkidle' });
     await register(existing, secondAddress, 'Existing Student');
     await existing
-      .getByRole('heading', { name: 'Profile', exact: true })
+      .getByRole('heading', { name: 'Dashboard', exact: true })
       .waitFor();
     await send(admin, secondAddress, 'TEAM_MEMBER');
     const secondLink = await messageLink(secondAddress, '/invitations');

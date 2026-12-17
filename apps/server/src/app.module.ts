@@ -1,3 +1,5 @@
+import { CalendarModule } from './modules/calendar/calendar.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { Module } from '@nestjs/common';
 import { RealtimeModule } from './realtime/realtime.module';
 import { HealthModule } from './health/health.module';
@@ -24,6 +26,8 @@ import { TeamsModule } from './modules/teams/teams.module';
     CommentsModule,
     NotificationsModule,
     RealtimeModule,
+    DashboardModule,
+    CalendarModule,
   ],
 })
 export class AppModule {}

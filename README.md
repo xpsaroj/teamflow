@@ -21,6 +21,8 @@ make up
 
 Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The email worker runs in a separate container from the API and uses the same backend image.
 
+Sign in to see the dashboard or open Calendar for task deadlines. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
+
 Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
 The development containers watch source files through read-only bind mounts. Run `make up` again after changing dependency manifests or build configuration. It applies pending migrations before starting the application. To start without Make, run:
@@ -35,24 +37,24 @@ dev run --rm --no-deps server pnpm db:migrate
 dev up -d --no-build --wait
 ```
 
-| Command                             | What it does                                                                                                                  |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `make up`                           | Builds the development images, applies migrations, and waits for health checks                                                |
-| `make down`                         | Stops the development stack and preserves volumes                                                                             |
-| `make logs`                         | Follows development container logs                                                                                            |
-| `make build`                        | Builds the development images                                                                                                 |
-| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                                                                         |
-| `make migrate`                      | Applies pending migrations to the development database                                                                        |
-| `make seed`                         | Loads repeatable sample data into the migrated development database                                                           |
-| `make test`                         | Runs database, account, team, project, task, board, collaboration, and real-time integration tests with isolated test storage |
-| `make test-e2e`                     | Runs the same suite plus Playwright invitation, project, task, board, discussion, and real-time workflows in Docker           |
-| `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                            |
-| `make lint`                         | Runs ESLint in the development images                                                                                         |
-| `make typecheck`                    | Checks TypeScript in both development images                                                                                  |
-| `make format-check`                 | Checks formatting inside Docker                                                                                               |
-| `make format`                       | Applies formatting inside Docker                                                                                              |
-| `make shell-web`                    | Opens a shell in the running web container                                                                                    |
-| `make shell-server`                 | Opens a shell in the running API container                                                                                    |
+| Command                             | What it does                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `make up`                           | Builds the development images, applies migrations, and waits for health checks                                                          |
+| `make down`                         | Stops the development stack and preserves volumes                                                                                       |
+| `make logs`                         | Follows development container logs                                                                                                      |
+| `make build`                        | Builds the development images                                                                                                           |
+| `make db-generate NAME=description` | Generates a migration from the current Drizzle schema                                                                                   |
+| `make migrate`                      | Applies pending migrations to the development database                                                                                  |
+| `make seed`                         | Loads repeatable sample data into the migrated development database                                                                     |
+| `make test`                         | Runs database, account, team, project, task, board, collaboration, real-time, and planning integration tests with isolated test storage |
+| `make test-e2e`                     | Runs the same suite plus Playwright invitation, project, task, board, discussion, real-time, and planning workflows in Docker           |
+| `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                                      |
+| `make lint`                         | Runs ESLint in the development images                                                                                                   |
+| `make typecheck`                    | Checks TypeScript in both development images                                                                                            |
+| `make format-check`                 | Checks formatting inside Docker                                                                                                         |
+| `make format`                       | Applies formatting inside Docker                                                                                                        |
+| `make shell-web`                    | Opens a shell in the running web container                                                                                              |
+| `make shell-server`                 | Opens a shell in the running API container                                                                                              |
 
 ## Database migrations and sample data
 

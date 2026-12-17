@@ -27,6 +27,9 @@ const actionLabels: Record<string, string> = {
   TASK_PRIORITY_CHANGED: 'changed the priority',
   TASK_COMPLETED: 'completed the task',
 };
+export function activityLabel(action: string) {
+  return actionLabels[action] ?? 'recorded an update';
+}
 const formatter = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -79,7 +82,7 @@ export function TaskActivity({
                   <span className="font-medium">
                     {event.actor ?? 'Former member'}
                   </span>{' '}
-                  {actionLabels[event.action] ?? 'recorded an update'}
+                  {activityLabel(event.action)}
                   {note && (
                     <span className="ml-2 text-xs font-medium text-cyan-900">
                       {note}

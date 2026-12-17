@@ -2,20 +2,25 @@ const teamRoute =
   /^\/teams(?:\/[0-9a-f-]{36}(?:\/(?:members|settings|invitations|activity|projects(?:\/(?:new|[0-9a-f-]{36}(?:\/(?:members|settings|activity|board|tasks(?:\/(?:new|[0-9a-f-]{36}(?:\/edit)?))?))?))?))?)?$/;
 
 export function accountPath(value?: string | string[]): string {
-  if (typeof value !== 'string') return '/profile';
+  if (typeof value !== 'string') return '/dashboard';
   if (
-    ['/profile', '/settings', '/invitations', '/notifications'].includes(
-      value,
-    ) ||
+    [
+      '/dashboard',
+      '/calendar',
+      '/profile',
+      '/settings',
+      '/invitations',
+      '/notifications',
+    ].includes(value) ||
     teamRoute.test(value)
   ) {
     return value;
   }
-  return '/profile';
+  return '/dashboard';
 }
 
 export function withDestination(path: string, destination: string): string {
-  return destination === '/profile'
+  return destination === '/dashboard'
     ? path
     : path +
         (path.includes('?') ? '&' : '?') +
