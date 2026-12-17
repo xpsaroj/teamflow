@@ -1,0 +1,155 @@
+{
+  "uid": "teamflow-app",
+  "title": "Application overview",
+  "tags": ["teamflow"],
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "API scrape health",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "teamflow-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "teamflow-prometheus"
+          },
+          "expr": "up{job=\"teamflow-api\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Workers reporting",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "teamflow-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "teamflow-prometheus"
+          },
+          "expr": "sum(up{job=\"teamflow-worker\"}) or vector(0)",
+          "legendFormat": "Healthy workers",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "API memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "teamflow-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "teamflow-prometheus"
+          },
+          "expr": "process_resident_memory_bytes{job=\"teamflow-api\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "API event loop lag",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "teamflow-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "teamflow-prometheus"
+          },
+          "expr": "nodejs_eventloop_lag_p99_seconds{job=\"teamflow-api\"}",
+          "legendFormat": "{{instance}} P99",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 5s
+
+storage:
+  tsdb:
+    retention:
+      time: 7d
+      size: 1GB
+
+scrape_configs:
+  - job_name: teamflow-api
+    metrics_path: /api/metrics
+    static_configs:
+      - targets: ['server:4000']
+  - job_name: teamflow-worker
+    dns_sd_configs:
+      - names: [worker]
+        type: A
+        port: 4001
+        refresh_interval: 15s

@@ -7,6 +7,7 @@ import {
 import { Queue, UnrecoverableError, Worker } from 'bullmq';
 import { reminderConfiguration } from '../config/reminders';
 import { DatabaseService } from '../database/database.service';
+import { observeWorker } from '../metrics/worker-metrics';
 import { redisConnection } from '../redis/redis.service';
 import {
   createDeadlineNotifications,
@@ -66,6 +67,7 @@ export class DeadlineWorker implements OnModuleInit, BeforeApplicationShutdown {
     this.queue.on('error', () => {
       this.logger.warn('Deadline queue connection unavailable');
     });
+    observeWorker(this.worker);
     this.worker.on('error', () => {
       this.logger.warn('Deadline worker connection unavailable');
     });

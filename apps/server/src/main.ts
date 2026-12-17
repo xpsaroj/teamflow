@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AuthConfig } from './config/auth';
+import { observeHttp } from './metrics/api-metrics';
 import { RealtimeAdapter } from './realtime/realtime.adapter';
 
 async function bootstrap() {
@@ -19,6 +20,7 @@ async function bootstrap() {
   });
   const { origin } = app.get(AuthConfig);
   app.useWebSocketAdapter(new RealtimeAdapter(app, origin));
+  app.use(observeHttp);
   app.use(helmet());
   app.enableCors({
     origin,

@@ -11,6 +11,7 @@ import { DatabaseService } from '../database/database.service';
 import { passwordResetTokens, users } from '../database/schema';
 import { lockAccount } from '../modules/auth/auth-data';
 import { resetToken, tokenDigest } from '../modules/auth/auth-tokens';
+import { observeWorker } from '../metrics/worker-metrics';
 import { redisConnection } from '../redis/redis.service';
 import {
   passwordResetQueue,
@@ -48,6 +49,7 @@ export class PasswordResetWorker
         concurrency: 2,
       },
     );
+    observeWorker(this.worker);
     this.worker.on('error', () => {
       this.logger.warn('Password reset worker connection unavailable');
     });

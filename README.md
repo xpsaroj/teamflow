@@ -18,12 +18,17 @@ make up
 - API health at http://localhost:4000/api/health
 - API database readiness at http://localhost:4000/api/health/ready
 - Development email inbox at http://localhost:8025
+- API metrics at http://localhost:4000/api/metrics
+- Prometheus at http://localhost:9090
+- Grafana at http://localhost:3001
 
 Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
 Sign in to see the dashboard or open Calendar for task deadlines. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
 
 Project views and dashboards use Redis to cache frequently requested data. See [workspace caching](docs/caching.md) for expiration, access changes, and Redis outage behavior.
+
+Prometheus collects API, Redis, and worker metrics. Grafana provisions four dashboards in the TeamFlow folder. See [operational monitoring](docs/monitoring.md) for credentials, ports, and metric definitions.
 
 Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
@@ -89,7 +94,7 @@ docker run --rm node:24-bookworm-slim node -e '
 '
 ```
 
-Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the password reset worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
+Set `GRAFANA_ADMIN_PASSWORD` to a unique password before first start. Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
 
 ```sh
 prod() {

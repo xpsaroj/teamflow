@@ -32,3 +32,11 @@ services:
     ports:
       - '127.0.0.1:${WEB_PORT:-3000}:3000'
     restart: unless-stopped
+
+  prometheus:
+    restart: unless-stopped
+
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Configure GRAFANA_ADMIN_PASSWORD in the production environment file}
+    restart: unless-stopped

@@ -17,6 +17,7 @@ import {
   teams,
   users,
 } from '../src/database/schema';
+import { apiRegistry } from '../src/metrics/api-metrics';
 import { DashboardService } from '../src/modules/dashboard/dashboard.service';
 import {
   ProjectInputDto,
@@ -55,6 +56,17 @@ after(async () => {
 });
 
 void test('cache-aside reuses values, sets expiration, replaces invalid entries and falls back on a Redis timeout', async () => {
+  const count = (metrics: string, result: string) => {
+    const line = metrics
+      .split('\n')
+      .find((sample) =>
+        sample.startsWith(
+          `teamflow_cache_operations_total{result="${result}"} `,
+        ),
+      );
+    return Number(line?.split(' ').at(-1));
+  };
+  const before = await apiRegistry.metrics();
   const key = cacheKey('project', [randomUUID()]);
   let loads = 0;
   const load = () => Promise.resolve({ sequence: ++loads });
@@ -72,6 +84,10 @@ void test('cache-aside reuses values, sets expiration, replaces invalid entries 
   await delay(650);
   assert.deepEqual(await cache.remember(key, 60, load), { sequence: 2 });
   await redis.client.del(key);
+  const metrics = await apiRegistry.metrics();
+  assert.equal(count(metrics, 'hit') - count(before, 'hit'), 2);
+  assert.equal(count(metrics, 'miss') - count(before, 'miss'), 3);
+  assert.equal(count(metrics, 'error') - count(before, 'error'), 2);
 });
 
 void test('workspace revisions invalidate warmed results across task, name, project and access changes', async () => {

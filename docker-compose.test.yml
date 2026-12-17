@@ -62,6 +62,22 @@ services:
       API_URL: http://server:4000
       WEB_URL: http://localhost:3000
 
+  prometheus:
+    volumes:
+      - type: tmpfs
+        target: /prometheus
+        tmpfs:
+          mode: 1023
+
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: teamflow_metrics_test
+    volumes:
+      - type: tmpfs
+        target: /var/lib/grafana
+        tmpfs:
+          mode: 1023
+
   database-test:
     build:
       context: .
@@ -79,6 +95,7 @@ services:
     profiles: [test]
     volumes:
       - ./scripts/smoke.test.mjs:/tests/smoke.test.mjs:ro
+      - ./scripts/metrics.integration.test.mjs:/tests/metrics.integration.test.mjs:ro
       - ./scripts/auth.integration.test.mjs:/tests/auth.integration.test.mjs:ro
       - ./scripts/teams.integration.test.mjs:/tests/teams.integration.test.mjs:ro
       - ./scripts/projects.integration.test.mjs:/tests/projects.integration.test.mjs:ro
@@ -99,6 +116,7 @@ services:
         '--test',
         '--test-concurrency=3',
         '/tests/smoke.test.mjs',
+        '/tests/metrics.integration.test.mjs',
         '/tests/auth.integration.test.mjs',
         '/tests/teams.integration.test.mjs',
         '/tests/projects.integration.test.mjs',

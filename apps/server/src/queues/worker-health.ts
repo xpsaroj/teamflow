@@ -1,9 +1,14 @@
-import { createServer } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from 'node:http';
 import {
   Injectable,
   type BeforeApplicationShutdown,
   type OnApplicationBootstrap,
 } from '@nestjs/common';
+import { workerRegistry } from '../metrics/worker-metrics';
 import { DeadlineWorker } from './deadline.worker';
 import { InvitationEmailWorker } from './invitation-email.worker';
 import { PasswordResetWorker } from './password-reset.worker';
@@ -22,6 +27,10 @@ export class WorkerHealth
 
   onApplicationBootstrap(): void {
     this.server.on('request', (request, response) => {
+      if (request.url === '/metrics') {
+        this.serveMetrics(request, response);
+        return;
+      }
       if (request.url !== '/health') {
         response.writeHead(404).end();
         return;
@@ -32,7 +41,30 @@ export class WorkerHealth
         this.deadlines.isReady();
       response.writeHead(ready ? 200 : 503).end();
     });
-    this.server.listen(4001, '127.0.0.1');
+    this.server.listen(4001, '0.0.0.0');
+  }
+
+  private serveMetrics(
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): void {
+    if (request.method !== 'GET') {
+      response.writeHead(405, { Allow: 'GET' }).end();
+      return;
+    }
+    void workerRegistry.metrics().then(
+      (body) => {
+        response
+          .writeHead(200, {
+            'Content-Type': workerRegistry.contentType,
+            'Cache-Control': 'no-store',
+          })
+          .end(body);
+      },
+      () => {
+        response.writeHead(503).end();
+      },
+    );
   }
 
   beforeApplicationShutdown(): void {

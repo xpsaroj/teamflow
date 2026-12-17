@@ -15,6 +15,7 @@ import {
 } from '../database/schema';
 import { tokenDigest } from '../modules/auth/auth-tokens';
 import { invitationToken } from '../modules/invitations/invitation-token';
+import { observeWorker } from '../metrics/worker-metrics';
 import { redisConnection } from '../redis/redis.service';
 import { jobPolicy, logJobFailure } from './job-policy';
 import { MailSender } from './mail-sender';
@@ -65,6 +66,7 @@ export class InvitationEmailWorker
     this.queue.on('error', () => {
       this.logger.warn('Invitation email queue unavailable');
     });
+    observeWorker(this.worker);
     this.worker.on('error', () => {
       this.logger.warn('Invitation email worker connection unavailable');
     });
