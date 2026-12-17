@@ -16,11 +16,11 @@ import {
 import { tokenDigest } from '../modules/auth/auth-tokens';
 import { invitationToken } from '../modules/invitations/invitation-token';
 import { redisConnection } from '../redis/redis.service';
+import { jobPolicy, logJobFailure } from './job-policy';
 import { MailSender } from './mail-sender';
 
 type InvitationJob = { invitationId?: string };
 const queueName = 'team-invitation-email';
-const attempts = 4;
 const roles = {
   ADMIN: 'admin',
   PROJECT_MANAGER: 'project manager',
@@ -38,7 +38,7 @@ export class InvitationEmailWorker
       maxRetriesPerRequest: 1,
       commandTimeout: 3_000,
     },
-    defaultJobOptions: { removeOnComplete: true, removeOnFail: true },
+    defaultJobOptions: jobPolicy,
   });
   private readonly worker: Worker<InvitationJob, void>;
   private client?: { status: string };
@@ -50,7 +50,13 @@ export class InvitationEmailWorker
   ) {
     this.worker = new Worker<InvitationJob, void>(
       queueName,
-      (job) => this.process(job),
+      async (job) => {
+        try {
+          await this.process(job);
+        } catch {
+          throw new Error('Invitation email processing failed');
+        }
+      },
       {
         connection: { ...redisConnection(), maxRetriesPerRequest: null },
         concurrency: 2,
@@ -63,9 +69,7 @@ export class InvitationEmailWorker
       this.logger.warn('Invitation email worker connection unavailable');
     });
     this.worker.on('failed', (job) => {
-      this.logger.warn(
-        `Invitation email job failed: ${job?.name ?? 'unknown'}`,
-      );
+      logJobFailure(this.logger, queueName, job);
     });
   }
 
@@ -77,7 +81,7 @@ export class InvitationEmailWorker
       {
         name: 'dispatch',
         data: {},
-        opts: { removeOnComplete: true, removeOnFail: true },
+        opts: jobPolicy,
       },
     );
     this.client = client;
@@ -102,7 +106,7 @@ export class InvitationEmailWorker
     try {
       await this.send(invitationId);
     } catch (error) {
-      if (job.attemptsMade + 1 >= attempts) {
+      if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
         await this.finish(invitationId, 'failedAt');
       }
       throw error;
@@ -130,11 +134,7 @@ export class InvitationEmailWorker
       pending.map(({ invitationId }) => ({
         name: 'send',
         data: { invitationId },
-        opts: {
-          jobId: invitationId,
-          attempts,
-          backoff: { type: 'exponential', delay: 2_000 },
-        },
+        opts: { jobId: invitationId },
       })),
     );
   }

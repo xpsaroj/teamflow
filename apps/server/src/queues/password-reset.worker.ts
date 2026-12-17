@@ -5,7 +5,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { Worker, type Job } from 'bullmq';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { AuthConfig } from '../config/auth';
 import { DatabaseService } from '../database/database.service';
 import { passwordResetTokens, users } from '../database/schema';
@@ -17,6 +17,7 @@ import {
   type PasswordResetJob,
 } from './password-reset.queue';
 import { openRecipient } from './reset-recipient';
+import { logJobFailure } from './job-policy';
 import { MailSender } from './mail-sender';
 
 @Injectable()
@@ -34,7 +35,14 @@ export class PasswordResetWorker
   ) {
     this.worker = new Worker<PasswordResetJob, void>(
       passwordResetQueue,
-      (job) => this.send(job),
+      async (job) => {
+        try {
+          await this.send(job);
+        } catch {
+          // BullMQ retains errors in Redis. Keep job failures free of query parameters.
+          throw new Error('Password reset email processing failed');
+        }
+      },
       {
         connection: { ...redisConnection(), maxRetriesPerRequest: null },
         concurrency: 2,
@@ -44,9 +52,7 @@ export class PasswordResetWorker
       this.logger.warn('Password reset worker connection unavailable');
     });
     this.worker.on('failed', (job) => {
-      this.logger.warn(
-        `Password reset delivery failed for job ${job?.id ?? 'unknown'}`,
-      );
+      logJobFailure(this.logger, passwordResetQueue, job);
     });
   }
 
@@ -90,6 +96,7 @@ export class PasswordResetWorker
         record &&
         record.userId === match.id &&
         !record.consumedAt &&
+        !record.emailSentAt &&
         record.expiresAt > new Date(),
       );
     });
@@ -107,5 +114,14 @@ export class PasswordResetWorker
       link,
       footer: 'If you did not request this, you can ignore this message.',
     });
+    await this.database.db
+      .update(passwordResetTokens)
+      .set({ emailSentAt: new Date() })
+      .where(
+        and(
+          eq(passwordResetTokens.id, resetId),
+          isNull(passwordResetTokens.emailSentAt),
+        ),
+      );
   }
 }

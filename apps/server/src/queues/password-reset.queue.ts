@@ -8,6 +8,7 @@ import {
 import { Queue } from 'bullmq';
 import { AuthConfig } from '../config/auth';
 import { redisConnection } from '../redis/redis.service';
+import { jobPolicy } from './job-policy';
 import { sealRecipient } from './reset-recipient';
 
 export const passwordResetQueue = 'password-reset-email';
@@ -22,12 +23,7 @@ export class PasswordResetQueue implements OnApplicationShutdown {
       maxRetriesPerRequest: 1,
       commandTimeout: 3_000,
     },
-    defaultJobOptions: {
-      attempts: 4,
-      backoff: { type: 'exponential', delay: 2_000 },
-      removeOnComplete: true,
-      removeOnFail: { age: 3_600, count: 200 },
-    },
+    defaultJobOptions: jobPolicy,
   });
 
   constructor(private readonly config: AuthConfig) {

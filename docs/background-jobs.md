@@ -1,0 +1,19 @@
+# Background jobs
+
+The Compose worker uses the backend image and processes three BullMQ queues. The default concurrency is two jobs per replica for each email queue and one for deadline notifications. The worker health check requires all three consumers to be running.
+
+| Queue                         | Work                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `team-invitation-email`       | Polls the PostgreSQL invitation outbox every five seconds and sends eligible invitations over SMTP. |
+| `password-reset-email`        | Creates a reset token and sends its link over SMTP. The recipient is encrypted in Redis.            |
+| `task-deadline-notifications` | Runs separate recurring jobs for upcoming and overdue tasks and writes notifications to the inbox.  |
+
+`TASK_REMINDER_INTERVAL_SECONDS` defaults to 300 and accepts 1–3600. `TASK_REMINDER_LEAD_DAYS` defaults to 2 and accepts 0–30. The upcoming window includes today and the configured number of following UTC calendar days. A task becomes overdue at the start of the UTC day after its due date. Only current assignees of unfinished tasks in projects that are not archived receive reminders. Each job writes up to 500 new notifications. The next scan can pick up the remaining work.
+
+Each schedule uses a shared BullMQ scheduler ID across replicas. PostgreSQL prevents duplicate notifications for the same recipient, task, due date, and reminder type. Changing the date can generate fresh reminders. The inbox and its real-time updates use the existing database notification path. [BullMQ Job Schedulers](https://docs.bullmq.io/guide/job-schedulers/)
+
+Jobs have up to four attempts with exponential backoff starting at two seconds. Successful jobs are removed. BullMQ applies the failure retention limits of one day and 200 jobs per queue when another job fails. Worker logs record the queue, job name, and attempt without including email addresses, tokens, or job payloads. The invitation outbox also records terminal delivery failures. [BullMQ retry policy](https://docs.bullmq.io/guide/retrying-failing-jobs)
+
+Successful email deliveries are recorded in PostgreSQL. If the process stops after the SMTP server accepts an email and before PostgreSQL records delivery, a retry can send the same message again. Retries reuse its Message-ID and action token.
+
+`make test` starts two worker replicas against isolated PostgreSQL, Redis, and Mailpit containers. The suite checks scheduled delivery, duplicate prevention, retries, and email replay.

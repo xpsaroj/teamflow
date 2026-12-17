@@ -2,6 +2,7 @@ import { ConsoleLogger, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AuthConfig } from './config/auth';
 import { DatabaseModule } from './database/database.module';
+import { DeadlineWorker } from './queues/deadline.worker';
 import { InvitationEmailWorker } from './queues/invitation-email.worker';
 import { MailSender } from './queues/mail-sender';
 import { PasswordResetWorker } from './queues/password-reset.worker';
@@ -14,6 +15,7 @@ import { WorkerHealth } from './queues/worker-health';
     MailSender,
     PasswordResetWorker,
     InvitationEmailWorker,
+    DeadlineWorker,
     WorkerHealth,
   ],
 })

@@ -87,6 +87,7 @@ export const passwordResetTokens = pgTable(
     tokenHash: text('token_hash').notNull().unique(),
     expiresAt: timestampWithZone('expires_at').notNull(),
     consumedAt: timestampWithZone('consumed_at'),
+    emailSentAt: timestampWithZone('email_sent_at'),
     createdAt: createdAt(),
   },
   (table) => [

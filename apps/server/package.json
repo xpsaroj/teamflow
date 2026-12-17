@@ -16,6 +16,7 @@
     "test:cache": "tsx --test scripts/cache.test.ts",
     "test:tasks": "tsx --test scripts/tasks.test.ts",
     "test:boards": "tsx --test scripts/boards.test.ts",
+    "test:jobs": "tsx --test scripts/jobs.test.ts",
     "test:realtime": "tsx --test scripts/realtime.test.ts",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.tools.json"

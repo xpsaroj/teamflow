@@ -4,6 +4,7 @@ import {
   type BeforeApplicationShutdown,
   type OnApplicationBootstrap,
 } from '@nestjs/common';
+import { DeadlineWorker } from './deadline.worker';
 import { InvitationEmailWorker } from './invitation-email.worker';
 import { PasswordResetWorker } from './password-reset.worker';
 
@@ -16,6 +17,7 @@ export class WorkerHealth
   constructor(
     private readonly reset: PasswordResetWorker,
     private readonly invitations: InvitationEmailWorker,
+    private readonly deadlines: DeadlineWorker,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -24,7 +26,10 @@ export class WorkerHealth
         response.writeHead(404).end();
         return;
       }
-      const ready = this.reset.isReady() && this.invitations.isReady();
+      const ready =
+        this.reset.isReady() &&
+        this.invitations.isReady() &&
+        this.deadlines.isReady();
       response.writeHead(ready ? 200 : 503).end();
     });
     this.server.listen(4001, '127.0.0.1');
