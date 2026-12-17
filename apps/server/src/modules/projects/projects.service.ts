@@ -19,6 +19,7 @@ import {
 } from 'drizzle-orm';
 import { calendarDate } from '../../common/calendar-date';
 import { paginated, type PaginationDto } from '../../common/pagination';
+import { teamCacheRevision } from '../../database/cache-revisions';
 import { DatabaseService } from '../../database/database.service';
 import {
   boardColumns,
@@ -30,6 +31,7 @@ import {
   teamMembers,
   users,
 } from '../../database/schema';
+import { CacheService, cacheKey } from '../../redis/cache.service';
 import { recordActivity } from '../activity/activity-events';
 import { recordProjectMembership } from './project-membership-events';
 import { defaultBoardColumns } from '../boards/default-columns';
@@ -49,6 +51,7 @@ import {
   projectVisibility,
   requireProjectAccess,
 } from './project-access';
+import { workspaceSnapshot } from './visible-projects';
 
 type Project = typeof projects.$inferSelect;
 type TaskStatus = (typeof taskStatus.enumValues)[number];
@@ -105,50 +108,77 @@ type TaskCount = { projectId: string; status: TaskStatus; total: number };
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly cache: CacheService,
+  ) {}
 
   async list(teamId: string, actor: string, query: ProjectListDto) {
-    return this.database.db.transaction(
-      async (tx) => {
-        const role = await requireMembership(tx, teamId, actor);
-        const filter = and(
-          eq(projects.teamId, teamId),
-          query.view === 'archived'
-            ? eq(projects.status, 'ARCHIVED')
-            : ne(projects.status, 'ARCHIVED'),
-          projectVisibility(tx, role, actor),
-        );
-        const rows = await tx
-          .select()
-          .from(projects)
-          .where(filter)
-          .orderBy(desc(projects.updatedAt), asc(projects.id))
-          .limit(query.limit)
-          .offset(query.offset);
-        const total = await tx.$count(projects, filter);
-        const progress = await this.taskCounts(
-          tx,
-          rows.map(({ id }) => id),
-        );
-        const byProject = new Map<string, TaskCount[]>();
-        for (const row of progress) {
-          const grouped = byProject.get(row.projectId);
-          if (grouped) grouped.push(row);
-          else byProject.set(row.projectId, [row]);
-        }
-        return {
-          ...paginated(
-            rows.map((project) =>
-              projectView(project, role, actor, byProject.get(project.id)),
-            ),
-            query,
-            total,
-          ),
-          permissions: { canCreate: role !== 'TEAM_MEMBER' },
-        };
-      },
-      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    return this.database.db.transaction(async (tx) => {
+      const role = await requireMembership(tx, teamId, actor);
+      const revision =
+        query.page <= 5 && query.limit <= 25
+          ? await teamCacheRevision(tx, teamId)
+          : undefined;
+      const key =
+        revision &&
+        cacheKey('project-list', [
+          teamId.toLowerCase(),
+          actor,
+          role,
+          query.view,
+          query.page,
+          query.limit,
+          revision,
+        ]);
+      return this.cache.remember(key, 60, () =>
+        this.listProjects(tx, teamId, actor, role, query),
+      );
+    }, workspaceSnapshot);
+  }
+
+  private async listProjects(
+    tx: Transaction,
+    teamId: string,
+    actor: string,
+    role: TeamRole,
+    query: ProjectListDto,
+  ) {
+    const filter = and(
+      eq(projects.teamId, teamId),
+      query.view === 'archived'
+        ? eq(projects.status, 'ARCHIVED')
+        : ne(projects.status, 'ARCHIVED'),
+      projectVisibility(tx, role, actor),
     );
+    const rows = await tx
+      .select()
+      .from(projects)
+      .where(filter)
+      .orderBy(desc(projects.updatedAt), asc(projects.id))
+      .limit(query.limit)
+      .offset(query.offset);
+    const total = await tx.$count(projects, filter);
+    const progress = await this.taskCounts(
+      tx,
+      rows.map(({ id }) => id),
+    );
+    const byProject = new Map<string, TaskCount[]>();
+    for (const row of progress) {
+      const grouped = byProject.get(row.projectId);
+      if (grouped) grouped.push(row);
+      else byProject.set(row.projectId, [row]);
+    }
+    return {
+      ...paginated(
+        rows.map((project) =>
+          projectView(project, role, actor, byProject.get(project.id)),
+        ),
+        query,
+        total,
+      ),
+      permissions: { canCreate: role !== 'TEAM_MEMBER' },
+    };
   }
 
   async create(teamId: string, actor: string, input: ProjectInputDto) {
@@ -195,23 +225,32 @@ export class ProjectsService {
   }
 
   async get(teamId: string, projectId: string, actor: string) {
-    return this.database.db.transaction(
-      async (tx) => {
-        const { project, role } = await requireProjectAccess(
-          tx,
-          teamId,
-          projectId,
+    return this.database.db.transaction(async (tx) => {
+      const { project, role } = await requireProjectAccess(
+        tx,
+        teamId,
+        projectId,
+        actor,
+      );
+      const revision = await teamCacheRevision(tx, project.teamId);
+      const key =
+        revision &&
+        cacheKey('project', [
+          project.teamId,
+          project.id,
           actor,
-        );
-        return projectView(
+          role,
+          revision,
+        ]);
+      return this.cache.remember(key, 60, async () =>
+        projectView(
           project,
           role,
           actor,
-          await this.taskCounts(tx, [projectId]),
-        );
-      },
-      { isolationLevel: 'repeatable read', accessMode: 'read only' },
-    );
+          await this.taskCounts(tx, [project.id]),
+        ),
+      );
+    }, workspaceSnapshot);
   }
 
   async update(

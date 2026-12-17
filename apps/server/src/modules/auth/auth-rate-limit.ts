@@ -5,7 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { RedisService } from '../../redis/redis.module';
+import { RedisService } from '../../redis/redis.service';
 import { tokenDigest } from './auth-tokens';
 
 const increment = `

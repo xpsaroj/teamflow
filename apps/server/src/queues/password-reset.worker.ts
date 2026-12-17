@@ -11,7 +11,7 @@ import { DatabaseService } from '../database/database.service';
 import { passwordResetTokens, users } from '../database/schema';
 import { lockAccount } from '../modules/auth/auth-data';
 import { resetToken, tokenDigest } from '../modules/auth/auth-tokens';
-import { redisConnection } from '../redis/redis.module';
+import { redisConnection } from '../redis/redis.service';
 import {
   passwordResetQueue,
   type PasswordResetJob,

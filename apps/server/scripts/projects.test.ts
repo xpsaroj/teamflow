@@ -16,13 +16,19 @@ import {
 } from '../src/database/schema';
 import { ProjectInputDto } from '../src/modules/projects/projects.dto';
 import { ProjectsService } from '../src/modules/projects/projects.service';
+import { CacheService } from '../src/redis/cache.service';
+import { RedisService } from '../src/redis/redis.service';
 
 if (process.env.NODE_ENV !== 'test')
   throw new Error('Project tests require the isolated test environment');
 
 const database = new DatabaseService();
-const service = new ProjectsService(database);
+const redis = new RedisService();
+const cache = new CacheService(redis);
+const service = new ProjectsService(database, cache);
 after(async () => {
+  cache.onApplicationShutdown();
+  redis.onApplicationShutdown();
   await database.onApplicationShutdown();
 });
 

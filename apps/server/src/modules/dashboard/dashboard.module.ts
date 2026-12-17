@@ -1,5 +1,6 @@
 import { Controller, Get, Module, UseGuards } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
+import { RedisModule } from '../../redis/redis.module';
 import { AccessGuard, CurrentPrincipal } from '../auth/access.strategy';
 import { AuthModule } from '../auth/auth.module';
 import type { Principal } from '../auth/auth-tokens';
@@ -17,7 +18,7 @@ class DashboardController {
 }
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuthModule, DatabaseModule, RedisModule],
   controllers: [DashboardController],
   providers: [DashboardService],
 })

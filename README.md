@@ -23,6 +23,8 @@ Open the web app to register or sign in. Create or manage teams at http://localh
 
 Sign in to see the dashboard or open Calendar for task deadlines. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
 
+Project views and dashboards use Redis to cache frequently requested data. See [workspace caching](docs/caching.md) for expiration, access changes, and Redis outage behavior.
+
 Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
 The development containers watch source files through read-only bind mounts. Run `make up` again after changing dependency manifests or build configuration. It applies pending migrations before starting the application. To start without Make, run:

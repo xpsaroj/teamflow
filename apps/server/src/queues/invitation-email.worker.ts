@@ -15,7 +15,7 @@ import {
 } from '../database/schema';
 import { tokenDigest } from '../modules/auth/auth-tokens';
 import { invitationToken } from '../modules/invitations/invitation-token';
-import { redisConnection } from '../redis/redis.module';
+import { redisConnection } from '../redis/redis.service';
 import { MailSender } from './mail-sender';
 
 type InvitationJob = { invitationId?: string };

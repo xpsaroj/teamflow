@@ -68,8 +68,7 @@ services:
     init: true
     profiles: [test]
     environment:
-      NODE_ENV: test
-      DATABASE_URL: postgresql://teamflow_test:teamflow_test@postgres:5432/teamflow_test
+      <<: *test-auth
     command: ['pnpm', 'test:db']
 
   smoke:
@@ -96,6 +95,7 @@ services:
       [
         'node',
         '--test',
+        '--test-concurrency=3',
         '/tests/smoke.test.mjs',
         '/tests/auth.integration.test.mjs',
         '/tests/teams.integration.test.mjs',

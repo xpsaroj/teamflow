@@ -39,6 +39,7 @@ test:
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:auth-unit; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:invitations; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:projects; \
+		$(TEST) --profile test run --rm --no-deps database-test pnpm test:cache; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:tasks; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:boards; \
 		$(TEST) up -d --no-build --wait; \

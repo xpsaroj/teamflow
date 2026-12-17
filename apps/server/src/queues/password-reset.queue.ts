@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { AuthConfig } from '../config/auth';
-import { redisConnection } from '../redis/redis.module';
+import { redisConnection } from '../redis/redis.service';
 import { sealRecipient } from './reset-recipient';
 
 export const passwordResetQueue = 'password-reset-email';
