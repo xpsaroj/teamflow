@@ -12,13 +12,13 @@ export default async function TeamSettingsPage({
   const team = await teamDetail(teamId, '/settings');
   if (team.role !== 'ADMIN') notFound();
   return (
-    <TeamHeading team={team}>
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5">
+    <TeamHeading team={team} tab="settings">
+      <section className="grid gap-4 rounded-lg border border-line bg-surface p-5">
         <h2 className="text-base font-semibold">Team settings</h2>
         <TeamForm initial={team} />
       </section>
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-5">
-        <p className="text-sm text-slate-600">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-5">
+        <p className="text-sm text-quiet">
           Permanently remove this team and its data.
         </p>
         <DeleteTeam team={team} />

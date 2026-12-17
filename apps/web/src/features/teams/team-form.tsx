@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { FormField } from '../../components/ui/form-field';
+import { FormField, controlStyle } from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import { teamInput, teamSchema, type Team } from './contracts';
 
@@ -60,8 +60,7 @@ export function TeamForm({ initial }: { initial?: Team }) {
       />
       <div className="grid gap-1.5">
         <label htmlFor="team-description" className="text-sm font-medium">
-          Description{' '}
-          <span className="font-normal text-slate-600">(optional)</span>
+          Description <span className="font-normal text-quiet">(optional)</span>
         </label>
         <textarea
           id="team-description"
@@ -72,10 +71,10 @@ export function TeamForm({ initial }: { initial?: Team }) {
           aria-describedby={
             errors.description ? 'team-description-error' : undefined
           }
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-cyan-800"
+          className={controlStyle}
         />
         {errors.description && (
-          <p id="team-description-error" className="text-sm text-red-800">
+          <p id="team-description-error" className="text-sm text-danger">
             {errors.description.message}
           </p>
         )}

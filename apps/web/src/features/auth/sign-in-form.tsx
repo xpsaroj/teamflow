@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -37,7 +36,6 @@ export function SignInForm({
   notice?: string;
   destination?: string;
 }) {
-  const router = useRouter();
   const registering = mode === 'register';
   const schema = fields.superRefine(({ name, password }, ctx) => {
     if (!registering) return;
@@ -72,8 +70,7 @@ export function SignInForm({
         profileSchema,
         registering ? { name, email, password } : { email, password },
       );
-      router.replace(destination);
-      router.refresh();
+      window.location.replace(destination);
     } catch (error) {
       setFailure(errorMessage(error));
     }
@@ -126,7 +123,7 @@ export function SignInForm({
               : 'Sign in'}
         </AuthButton>
       </form>
-      <p className="mt-5 text-sm text-slate-600">
+      <p className="mt-5 text-sm text-quiet">
         {registering ? 'Already have an account? ' : 'New to TeamFlow? '}
         <Link
           href={withDestination(

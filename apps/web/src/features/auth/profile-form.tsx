@@ -91,9 +91,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
         />
         <dl>
           <dt className="text-sm font-medium">Email</dt>
-          <dd className="mt-1 text-sm break-all text-slate-600">
-            {profile.email}
-          </dd>
+          <dd className="mt-1 text-sm break-all text-quiet">{profile.email}</dd>
         </dl>
         <AuthButton
           disabled={isSubmitting || updatingPhoto}
@@ -102,7 +100,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           {isSubmitting ? 'Saving…' : 'Save profile'}
         </AuthButton>
       </form>
-      <section className="border-t border-slate-200 pt-5">
+      <section className="border-t border-line pt-5">
         <h2 className="mb-3 text-base font-semibold">Profile picture</h2>
         <div className="flex flex-wrap items-start gap-4">
           {profile.avatarUrl ? (
@@ -117,7 +115,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           ) : (
             <span
               aria-hidden="true"
-              className="grid size-18 place-items-center rounded-full bg-slate-200 text-xl font-semibold"
+              className="grid size-18 place-items-center rounded-full bg-strong text-xl font-semibold"
             >
               {profile.name[0]?.toUpperCase()}
             </span>
@@ -134,7 +132,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
               className="w-full max-w-72 text-sm"
               required
             />
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-quiet">
               JPEG, PNG, or WebP, up to 1 MB.
             </p>
             <div className="flex flex-wrap items-center gap-3">

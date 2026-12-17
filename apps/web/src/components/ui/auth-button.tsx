@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react';
 
 export const primaryLink =
-  'inline-flex min-h-10 items-center justify-center rounded-md bg-cyan-900 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-900';
+  'inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 export const textLink =
-  'text-sm font-medium text-cyan-900 underline decoration-slate-400 underline-offset-3 hover:decoration-current';
+  'text-sm font-medium text-accent underline decoration-control underline-offset-3 hover:decoration-current';
 
 export function AuthButton({
   className = '',
@@ -30,7 +30,7 @@ export function FormNotice({
     return (
       <p
         role="alert"
-        className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-900"
+        className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
       >
         {error}
       </p>
@@ -39,7 +39,7 @@ export function FormNotice({
     return (
       <p
         role="status"
-        className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900"
+        className="rounded-md bg-success-soft px-3 py-2 text-sm text-success"
       >
         {success}
       </p>

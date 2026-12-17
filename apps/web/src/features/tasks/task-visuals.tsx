@@ -21,20 +21,18 @@ import {
 } from './contracts';
 
 const statusStyles = {
-  BACKLOG: { icon: CircleDashed, color: 'bg-slate-100 text-slate-700' },
-  TODO: { icon: ListTodo, color: 'bg-sky-100 text-sky-900' },
-  IN_PROGRESS: { icon: Timer, color: 'bg-cyan-100 text-cyan-900' },
-  IN_REVIEW: { icon: Eye, color: 'bg-violet-100 text-violet-900' },
-  DONE: { icon: CheckCircle2, color: 'bg-emerald-100 text-emerald-900' },
+  BACKLOG: { icon: CircleDashed, color: 'bg-muted text-secondary' },
+  TODO: { icon: ListTodo, color: 'bg-info-soft text-info' },
+  IN_PROGRESS: { icon: Timer, color: 'bg-accent-soft text-accent' },
+  IN_REVIEW: { icon: Eye, color: 'bg-violet-soft text-violet-ink' },
+  DONE: { icon: CheckCircle2, color: 'bg-success-soft text-success' },
 };
 const priorityColor: Record<Task['priority'], string> = {
-  LOW: 'text-slate-600',
-  MEDIUM: 'text-sky-800',
-  HIGH: 'text-amber-800',
-  URGENT: 'text-red-800',
+  LOW: 'text-quiet',
+  MEDIUM: 'text-info',
+  HIGH: 'text-warning',
+  URGENT: 'text-danger',
 };
-export const controlStyle =
-  'min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-cyan-800';
 
 export function TaskStatusPill({ status }: { status: Task['status'] }) {
   const { icon: Icon, color } = statusStyles[status];
@@ -65,10 +63,10 @@ export function TaskPriorityPill({ priority }: { priority: Task['priority'] }) {
 
 export function TaskTag({ label }: { label: TaskLabel }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium break-words text-slate-700">
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-line bg-subtle px-2 py-1 text-xs font-medium break-words text-secondary">
       <span
         aria-hidden="true"
-        className="size-2.5 shrink-0 rounded-sm ring-1 ring-slate-900/20"
+        className="size-2.5 shrink-0 rounded-sm ring-1 ring-control/20"
         style={{ backgroundColor: label.color }}
       />
       <span className="min-w-0 break-words">{label.name}</span>
@@ -87,7 +85,7 @@ export function TaskAvatar({ person }: { person: TaskPerson }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-8 shrink-0 place-items-center rounded-full border border-white bg-cyan-100 text-xs font-semibold text-cyan-950"
+      className="grid size-8 shrink-0 place-items-center rounded-full border border-surface bg-accent-soft text-xs font-semibold text-accent"
     >
       {initials}
     </span>
@@ -102,7 +100,7 @@ export function TaskDue({
     <span
       className={
         'inline-flex items-center gap-1.5 text-xs ' +
-        (overdue ? 'font-semibold text-red-800' : 'text-slate-600')
+        (overdue ? 'font-semibold text-danger' : 'text-quiet')
       }
     >
       <CalendarDays aria-hidden="true" size={15} />
@@ -115,9 +113,9 @@ export function TaskDue({
 
 export function TaskRow({ task, href }: { task: Task; href: string }) {
   return (
-    <li className="grid gap-3 px-4 py-4 hover:bg-slate-50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:px-5">
+    <li className="grid gap-3 px-4 py-4 hover:bg-subtle sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:px-5">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-700">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-secondary">
           {task.parentTaskId ? (
             <GitBranch aria-hidden="true" size={17} />
           ) : (
@@ -127,17 +125,17 @@ export function TaskRow({ task, href }: { task: Task; href: string }) {
         <div className="grid min-w-0 gap-1.5">
           <Link
             href={href}
-            className="group inline-flex items-start gap-1.5 rounded-sm text-sm font-semibold break-words text-slate-950 hover:text-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-800"
+            className="group inline-flex items-start gap-1.5 rounded-sm text-sm font-semibold break-words text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span className="min-w-0 break-words">{task.title}</span>
             <ArrowUpRight
               aria-hidden="true"
               size={14}
-              className="mt-0.5 shrink-0 text-slate-500 group-hover:text-cyan-900"
+              className="mt-0.5 shrink-0 text-quiet group-hover:text-accent"
             />
           </Link>
           {task.description && (
-            <p className="line-clamp-1 text-xs break-words text-slate-600">
+            <p className="line-clamp-1 text-xs break-words text-quiet">
               {task.description}
             </p>
           )}
@@ -167,7 +165,7 @@ export function TaskRow({ task, href }: { task: Task; href: string }) {
                 <TaskAvatar key={person.id} person={person} />
               ))}
               {task.assignees.length > 3 && (
-                <span className="grid size-8 place-items-center rounded-full border border-white bg-slate-100 text-xs text-slate-700">
+                <span className="grid size-8 place-items-center rounded-full border border-surface bg-muted text-xs text-secondary">
                   +{task.assignees.length - 3}
                 </span>
               )}

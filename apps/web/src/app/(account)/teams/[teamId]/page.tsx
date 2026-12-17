@@ -11,14 +11,14 @@ export default async function TeamPage({
   const team = await teamDetail(teamId);
   return (
     <TeamHeading team={team}>
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-line bg-surface p-5">
         <h2 className="mb-3 text-base font-semibold">Overview</h2>
         {team.description && (
-          <p className="text-sm whitespace-pre-wrap break-words text-slate-700">
+          <p className="text-sm whitespace-pre-wrap break-words text-secondary">
             {team.description}
           </p>
         )}
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-quiet">
           Created {formatDate(team.createdAt)}
         </p>
       </section>

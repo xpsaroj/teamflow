@@ -9,7 +9,15 @@ async function login(page, name, next = '/teams') {
   await page
     .getByLabel('Password', { exact: true })
     .fill('Teamflow-Demo-2026!');
+  const signIn = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/auth/login' &&
+      response.request().method() === 'POST',
+  );
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const response = await signIn;
+  assert.equal(response.status(), 200, 'Sign in failed for ' + name);
+  await page.waitForURL((url) => url.pathname === next);
 }
 
 function update(page, path, method, data) {
@@ -52,6 +60,9 @@ test('two signed-in browsers see committed board, discussion and inbox changes w
     await writer
       .getByRole('heading', { name: 'Live collaboration demo', exact: true })
       .waitFor();
+    await writer.waitForURL((url) =>
+      /^\/teams\/[0-9a-f-]+\/projects\/[0-9a-f-]+$/.test(url.pathname),
+    );
     const project = new URL(writer.url()).pathname;
     await writer
       .getByRole('link', { name: 'View members', exact: true })

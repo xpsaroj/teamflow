@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { PasswordForm } from '../../../features/auth/password-forms';
 
-export const metadata: Metadata = { referrer: 'no-referrer' };
+export const metadata: Metadata = {
+  title: 'Reset password',
+  referrer: 'no-referrer',
+};
 
 export default function ResetPasswordPage() {
   return (

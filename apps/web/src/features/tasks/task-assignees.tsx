@@ -1,11 +1,12 @@
 'use client';
 
+import { controlStyle } from '../../components/ui/form-field';
 import { useState } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import { projectMemberSchema } from '../projects/contracts';
-import { TaskAvatar, controlStyle } from './task-visuals';
+import { TaskAvatar } from './task-visuals';
 import type { TaskPerson } from './contracts';
 
 const payload = z.array(projectMemberSchema);
@@ -121,7 +122,7 @@ export function AssigneePicker({
     <fieldset className="grid min-w-0 gap-3">
       <legend className="mb-2 text-sm font-semibold">
         Assignees{' '}
-        <span className="ml-1 font-normal text-slate-600">
+        <span className="ml-1 font-normal text-quiet">
           {selected.length} selected
         </span>
       </legend>
@@ -135,11 +136,11 @@ export function AssigneePicker({
         }}
         className={controlStyle}
       />
-      <div className="grid max-h-44 gap-1 overflow-auto rounded-md border border-slate-200 bg-white p-2">
+      <div className="grid max-h-44 gap-1 overflow-auto rounded-md border border-line bg-surface p-2">
         {visible.map((person) => (
           <label
             key={person.id}
-            className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50"
+            className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-subtle"
           >
             <input
               type="checkbox"
@@ -147,16 +148,14 @@ export function AssigneePicker({
               onChange={(event) => {
                 onChange(person, event.target.checked);
               }}
-              className="size-4 shrink-0 accent-cyan-800"
+              className="size-4 shrink-0 accent-primary"
             />
             <TaskAvatar person={person} />
             <span className="min-w-0 break-words">{person.name}</span>
           </label>
         ))}
         {visible.length === 0 && (
-          <p className="p-2 text-sm text-slate-600">
-            No matching members loaded.
-          </p>
+          <p className="p-2 text-sm text-quiet">No matching members loaded.</p>
         )}
       </div>
       {data.more && <LoadMembers busy={data.busy} load={data.load} />}

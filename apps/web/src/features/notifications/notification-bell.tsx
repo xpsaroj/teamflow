@@ -47,14 +47,14 @@ export function NotificationBell() {
           : 'Notifications'
       }
       aria-current={pathname === '/notifications' ? 'page' : undefined}
-      className="relative inline-flex min-h-9 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-cyan-950 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-800"
+      className="relative inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-secondary hover:bg-muted aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent focus-visible:outline-2 focus-visible:outline-focus"
     >
       <Bell aria-hidden="true" size={18} />
       <span className="hidden sm:inline">Notifications</span>
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="min-w-5 rounded-full bg-cyan-800 px-1 py-0.5 text-center text-[10px] font-semibold tabular-nums text-white"
+          className="min-w-5 rounded-full bg-primary-hover px-1 py-0.5 text-center text-[10px] font-semibold tabular-nums text-on-primary"
         >
           {unread > 99 ? '99+' : unread}
         </span>

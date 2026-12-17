@@ -1,16 +1,29 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { themeCookie, themePreference } from '../features/theme/preference';
+import { ThemeProvider } from '../features/theme/theme-control';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TeamFlow',
+  title: { default: 'TeamFlow', template: '%s · TeamFlow' },
   description: 'Project and task management for student teams.',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const theme = themePreference((await cookies()).get(themeCookie)?.value);
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" data-theme={theme}>
+      <body>
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <ThemeProvider initialTheme={theme}>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

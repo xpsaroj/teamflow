@@ -1,5 +1,6 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Brand } from '../../components/layout/brand';
+import { ThemeControl } from '../../features/theme/theme-control';
 
 export default function AuthenticationLayout({
   children,
@@ -7,16 +8,20 @@ export default function AuthenticationLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-5 py-10">
-      <Link
-        href="/"
-        className="mb-6 w-fit text-lg font-semibold tracking-tight text-slate-800"
+    <div className="mx-auto grid min-h-dvh max-w-5xl grid-rows-[auto_1fr] px-5 sm:px-8">
+      <header className="flex items-center justify-between gap-3 py-4 sm:py-6">
+        <Brand />
+        <ThemeControl compact />
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto grid w-full max-w-md content-center py-8 sm:py-14"
       >
-        TeamFlow
-      </Link>
-      <section className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
-        {children}
-      </section>
-    </main>
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+          {children}
+        </section>
+      </main>
+    </div>
   );
 }

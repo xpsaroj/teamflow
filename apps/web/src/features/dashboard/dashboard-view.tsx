@@ -27,64 +27,64 @@ const stats = [
     key: 'totalProjects',
     label: 'Total projects',
     icon: FolderKanban,
-    color: 'bg-slate-100 text-slate-700',
+    color: 'bg-muted text-secondary',
   },
   {
     key: 'activeProjects',
     label: 'Active projects',
     icon: Activity,
-    color: 'bg-cyan-100 text-cyan-900',
+    color: 'bg-accent-soft text-accent',
   },
   {
     key: 'assignedTasks',
     label: 'Assigned to me',
     icon: ClipboardList,
-    color: 'bg-sky-100 text-sky-900',
+    color: 'bg-info-soft text-info',
   },
   {
     key: 'completedTasks',
     label: 'Completed',
     icon: CircleCheck,
-    color: 'bg-emerald-100 text-emerald-900',
+    color: 'bg-success-soft text-success',
   },
   {
     key: 'pendingTasks',
     label: 'Pending',
     icon: ListTodo,
-    color: 'bg-indigo-100 text-indigo-900',
+    color: 'bg-indigo-soft text-indigo-ink',
   },
   {
     key: 'overdueTasks',
     label: 'Overdue',
     icon: Clock3,
-    color: 'bg-red-100 text-red-900',
+    color: 'bg-danger-soft text-danger',
   },
   {
     key: 'upcomingDeadlines',
     label: 'Due in 7 days',
     icon: CalendarClock,
-    color: 'bg-amber-100 text-amber-900',
+    color: 'bg-warning-soft text-warning',
   },
 ] as const;
 
 export function DashboardView({ data }: { data: Dashboard }) {
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-cyan-950 p-5 text-white sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white/10">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/10">
             <LayoutDashboard aria-hidden="true" size={22} />
           </span>
           <div>
             <h1 className="text-2xl font-semibold">Dashboard</h1>
-            <p className="mt-1 text-sm text-cyan-100">
+            <p className="mt-1 text-sm text-brand-muted">
               Your work and team progress
             </p>
           </div>
         </div>
         <Link
           href="/calendar"
-          className={primaryLink + ' gap-2 ring-1 ring-white/35'}
+          className={primaryLink + ' gap-2 ring-1 ring-brand-ink/35'}
         >
           <CalendarDays aria-hidden="true" size={17} /> Open calendar
         </Link>
@@ -96,14 +96,14 @@ export function DashboardView({ data }: { data: Dashboard }) {
         {stats.map(({ key, label, icon: Icon, color }) => (
           <div
             key={key}
-            className="grid min-w-0 gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+            className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface p-3 sm:p-4"
           >
             <span
               className={'grid size-8 place-items-center rounded-md ' + color}
             >
               <Icon size={17} aria-hidden="true" />
             </span>
-            <dt className="text-xs font-medium text-slate-600">{label}</dt>
+            <dt className="text-xs font-medium text-quiet">{label}</dt>
             <dd
               className="text-2xl leading-none font-semibold tabular-nums"
               data-stat={key}
@@ -120,7 +120,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
             name: taskStatusNames[key],
             count,
           }))}
-          color="#0e7490"
+          color="var(--ui-chart-teal)"
         />
         <DistributionChart
           title="Tasks by priority"
@@ -128,16 +128,16 @@ export function DashboardView({ data }: { data: Dashboard }) {
             name: taskPriorityNames[key],
             count,
           }))}
-          color="#6d5ba0"
+          color="var(--ui-chart-purple)"
         />
       </div>
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
-        <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
             <ClipboardList
               aria-hidden="true"
               size={18}
-              className="text-cyan-800"
+              className="text-accent"
             />{' '}
             My tasks
           </h2>
@@ -146,12 +146,12 @@ export function DashboardView({ data }: { data: Dashboard }) {
             empty="You have no open assigned tasks."
           />
         </section>
-        <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
             <CalendarClock
               aria-hidden="true"
               size={18}
-              className="text-cyan-800"
+              className="text-accent"
             />{' '}
             Upcoming deadlines
           </h2>
@@ -162,12 +162,12 @@ export function DashboardView({ data }: { data: Dashboard }) {
         </section>
       </div>
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
-        <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
             <FolderKanban
               aria-hidden="true"
               size={18}
-              className="text-cyan-800"
+              className="text-accent"
             />{' '}
             Project progress
           </h2>
@@ -176,7 +176,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
               {data.projectProgress.map((project) => (
                 <li
                   key={project.id}
-                  className="grid min-w-0 gap-2 rounded-lg bg-slate-50 p-3"
+                  className="grid min-w-0 gap-2 rounded-lg bg-subtle p-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
@@ -196,9 +196,9 @@ export function DashboardView({ data }: { data: Dashboard }) {
                     aria-label={project.name + ' task progress'}
                     max={100}
                     value={project.percent}
-                    className="h-2 w-full overflow-hidden rounded-full accent-cyan-800"
+                    className="h-2 w-full overflow-hidden rounded-full accent-primary"
                   />
-                  <p className="text-xs tabular-nums text-slate-700">
+                  <p className="text-xs tabular-nums text-secondary">
                     {project.completed} of {project.total} tasks complete ·{' '}
                     {project.percent}%
                   </p>
@@ -206,18 +206,18 @@ export function DashboardView({ data }: { data: Dashboard }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               Project progress will appear here when you join a project.
             </p>
           )}
         </section>
-        <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
-            <Activity aria-hidden="true" size={18} className="text-cyan-800" />{' '}
+            <Activity aria-hidden="true" size={18} className="text-accent" />{' '}
             Recent activity
           </h2>
           {data.recent.length ? (
-            <ol className="grid divide-y divide-slate-100">
+            <ol className="grid divide-y divide-line">
               {data.recent.map((event) => (
                 <li
                   key={event.id}
@@ -227,7 +227,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
                     <strong>{event.actor ?? 'Former member'}</strong>{' '}
                     {activityLabel(event.action)}
                   </span>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-quiet">
                     <Link
                       href={
                         projectPath(event.teamId, event.projectId) + '/activity'
@@ -242,24 +242,22 @@ export function DashboardView({ data }: { data: Dashboard }) {
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               There’s no project activity yet.
             </p>
           )}
         </section>
       </div>
-      <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
         <h2 className="flex flex-wrap items-center gap-2 font-semibold">
-          <UsersRound size={18} aria-hidden="true" className="text-cyan-800" />{' '}
+          <UsersRound size={18} aria-hidden="true" className="text-accent" />{' '}
           Team contributions{' '}
-          <span className="text-xs font-normal text-slate-600">
-            Last 30 days
-          </span>
+          <span className="text-xs font-normal text-quiet">Last 30 days</span>
         </h2>
         {data.contributions.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-96 border-collapse text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-600">
+              <thead className="bg-subtle text-xs text-quiet">
                 <tr>
                   <th scope="col" className="p-2">
                     Member / team
@@ -275,7 +273,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {data.contributions.map((row) => (
                   <tr key={row.teamId + row.userId}>
                     <th
@@ -283,7 +281,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
                       className="min-w-28 p-2 text-left font-medium break-words"
                     >
                       {row.name}
-                      <span className="block text-xs font-normal text-slate-600">
+                      <span className="block text-xs font-normal text-quiet">
                         {row.team}
                       </span>
                     </th>
@@ -298,7 +296,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-quiet">
             No contributions recorded in the last 30 days.
           </p>
         )}

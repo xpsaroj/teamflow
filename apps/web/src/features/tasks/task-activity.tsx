@@ -64,19 +64,19 @@ export function TaskActivity({
   parameter?: string;
 }) {
   return (
-    <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <h3 className="flex items-center gap-2 font-semibold">
-        <History size={18} aria-hidden="true" className="text-cyan-800" />{' '}
+        <History size={18} aria-hidden="true" className="text-accent" />{' '}
         Activity
       </h3>
       {result.data.length ? (
-        <ol className="grid divide-y divide-slate-100">
+        <ol className="grid divide-y divide-line">
           {result.data.map((event) => {
             const note = details(event.action, event.metadata);
             return (
               <li
                 key={event.id}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm text-slate-700"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm text-secondary"
               >
                 <p>
                   <span className="font-medium">
@@ -84,15 +84,12 @@ export function TaskActivity({
                   </span>{' '}
                   {activityLabel(event.action)}
                   {note && (
-                    <span className="ml-2 text-xs font-medium text-cyan-900">
+                    <span className="ml-2 text-xs font-medium text-accent">
                       {note}
                     </span>
                   )}
                 </p>
-                <time
-                  dateTime={event.createdAt}
-                  className="text-xs text-slate-600"
-                >
+                <time dateTime={event.createdAt} className="text-xs text-quiet">
                   {formatter.format(new Date(event.createdAt))} UTC
                 </time>
               </li>
@@ -100,9 +97,7 @@ export function TaskActivity({
           })}
         </ol>
       ) : (
-        <p className="text-sm text-slate-600">
-          No activity recorded on this page.
-        </p>
+        <p className="text-sm text-quiet">No activity recorded on this page.</p>
       )}
       <Pager
         path={path}

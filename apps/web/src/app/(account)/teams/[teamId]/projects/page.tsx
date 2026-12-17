@@ -37,13 +37,13 @@ export default async function ProjectsPage({
   ] as const;
 
   return (
-    <TeamHeading team={team}>
+    <TeamHeading team={team} tab="projects">
       <section className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-semibold">Projects</h2>
             <span
-              className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-700"
+              className="rounded-full bg-strong px-2.5 py-0.5 text-xs font-medium tabular-nums text-secondary"
               aria-label={String(result.meta.totalItems) + ' projects'}
             >
               {result.meta.totalItems}
@@ -57,7 +57,7 @@ export default async function ProjectsPage({
         </div>
         <nav
           aria-label="Project status filter"
-          className="flex w-fit flex-wrap gap-1 rounded-lg border border-slate-200 bg-white p-1"
+          className="flex w-fit flex-wrap gap-1 rounded-lg border border-line bg-surface p-1"
         >
           {tabs.map(({ view: tab, label, href, icon: Icon }) => (
             <Link
@@ -65,10 +65,10 @@ export default async function ProjectsPage({
               href={href}
               aria-current={tab === view ? 'page' : undefined}
               className={
-                'inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-cyan-800 ' +
+                'inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-focus ' +
                 (tab === view
-                  ? 'bg-cyan-100 text-cyan-950'
-                  : 'text-slate-600 hover:bg-slate-50')
+                  ? 'bg-accent-soft text-accent'
+                  : 'text-quiet hover:bg-subtle')
               }
             >
               <Icon aria-hidden="true" size={16} /> {label}

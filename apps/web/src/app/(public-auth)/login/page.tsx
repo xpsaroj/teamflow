@@ -1,6 +1,8 @@
 import { accountPath } from '../../../features/auth/destinations';
 import { SignInForm } from '../../../features/auth/sign-in-form';
 
+export const metadata = { title: 'Sign in' };
+
 export default async function LoginPage({
   searchParams,
 }: {

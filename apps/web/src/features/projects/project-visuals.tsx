@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { EmptyState } from '../../components/ui/empty-state';
 import { formatDate } from '../teams/contracts';
 import {
   statusLabels,
@@ -20,18 +21,18 @@ import {
 } from './contracts';
 
 const statusStyles = {
-  PLANNING: { icon: CircleDashed, color: 'bg-violet-100 text-violet-800' },
-  ACTIVE: { icon: Play, color: 'bg-cyan-100 text-cyan-900' },
-  ON_HOLD: { icon: Pause, color: 'bg-amber-100 text-amber-900' },
-  COMPLETED: { icon: CircleCheck, color: 'bg-emerald-100 text-emerald-900' },
-  ARCHIVED: { icon: Archive, color: 'bg-slate-200 text-slate-700' },
+  PLANNING: { icon: CircleDashed, color: 'bg-violet-soft text-violet-ink' },
+  ACTIVE: { icon: Play, color: 'bg-accent-soft text-accent' },
+  ON_HOLD: { icon: Pause, color: 'bg-warning-soft text-warning' },
+  COMPLETED: { icon: CircleCheck, color: 'bg-success-soft text-success' },
+  ARCHIVED: { icon: Archive, color: 'bg-strong text-secondary' },
 };
 const taskSegments = [
-  { status: 'DONE', label: 'Done', color: 'bg-emerald-600' },
-  { status: 'IN_REVIEW', label: 'In review', color: 'bg-violet-500' },
-  { status: 'IN_PROGRESS', label: 'In progress', color: 'bg-cyan-600' },
-  { status: 'TODO', label: 'To do', color: 'bg-sky-300' },
-  { status: 'BACKLOG', label: 'Backlog', color: 'bg-slate-300' },
+  { status: 'DONE', label: 'Done', color: 'bg-success' },
+  { status: 'IN_REVIEW', label: 'In review', color: 'bg-chart-purple' },
+  { status: 'IN_PROGRESS', label: 'In progress', color: 'bg-chart-teal' },
+  { status: 'TODO', label: 'To do', color: 'bg-info' },
+  { status: 'BACKLOG', label: 'Backlog', color: 'bg-control' },
 ] as const;
 
 export function ProjectStatus({ status }: { status: Project['status'] }) {
@@ -58,10 +59,10 @@ export function ProjectProgress({
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-medium text-slate-700">
+        <span className="text-sm font-medium text-secondary">
           Task progress
         </span>
-        <span className="text-sm font-semibold tabular-nums text-slate-950">
+        <span className="text-sm font-semibold tabular-nums text-ink">
           {progress.percent}%
         </span>
       </div>
@@ -78,7 +79,7 @@ export function ProjectProgress({
           ' tasks complete'
         }
         className={
-          'flex overflow-hidden rounded-full bg-slate-100 ' +
+          'flex overflow-hidden rounded-full bg-muted ' +
           (breakdown ? 'h-3' : 'h-2')
         }
       >
@@ -94,12 +95,12 @@ export function ProjectProgress({
             ))
         ) : (
           <span
-            className="rounded-full bg-emerald-600"
+            className="rounded-full bg-success"
             style={{ width: String(progress.percent) + '%' }}
           />
         )}
       </div>
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-quiet">
         {progress.total ? (
           <>
             {' '}
@@ -114,14 +115,14 @@ export function ProjectProgress({
           {taskSegments.map(({ status, color, label }) => (
             <li
               key={status}
-              className="flex items-center gap-2 text-sm text-slate-700"
+              className="flex items-center gap-2 text-sm text-secondary"
             >
               <span
                 className={'size-2.5 shrink-0 rounded-sm ' + color}
                 aria-hidden="true"
               />
               <span>{label}</span>
-              <strong className="tabular-nums text-slate-900">
+              <strong className="tabular-nums text-ink">
                 {progress.counts[status]}
               </strong>
             </li>
@@ -140,9 +141,9 @@ export function ProjectCard({
   path: string;
 }) {
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4">
-        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-cyan-100 text-cyan-900">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex items-start justify-between gap-3 border-b border-line bg-subtle/80 px-5 py-4">
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
           <FolderKanban aria-hidden="true" size={21} />
         </div>
         <ProjectStatus status={project.status} />
@@ -151,23 +152,23 @@ export function ProjectCard({
         <div className="flex-1">
           <Link
             href={path}
-            className="group flex items-start justify-between gap-2 rounded-sm text-base font-semibold text-slate-950 hover:text-cyan-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-800"
+            className="group flex items-start justify-between gap-2 rounded-sm text-base font-semibold text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             <span className="break-words">{project.name}</span>
             <ArrowUpRight
               aria-hidden="true"
               size={18}
-              className="mt-1 shrink-0 text-slate-500 group-hover:text-cyan-900"
+              className="mt-1 shrink-0 text-quiet group-hover:text-accent"
             />
           </Link>
           {project.description && (
-            <p className="mt-2 line-clamp-2 break-words text-sm leading-5 text-slate-600">
+            <p className="mt-2 line-clamp-2 break-words text-sm leading-5 text-quiet">
               {project.description}
             </p>
           )}
         </div>
         <ProjectProgress progress={project.progress} />
-        <p className="flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+        <p className="flex items-center gap-2 border-t border-line pt-3 text-xs text-quiet">
           <CalendarDays aria-hidden="true" size={15} />
           {project.dueDate
             ? 'Due ' + formatDate(project.dueDate)
@@ -179,18 +180,16 @@ export function ProjectCard({
 }
 
 export function EmptyProjects({ archived }: { archived: boolean }) {
-  const Icon = archived ? Archive : FolderKanban;
   return (
-    <div className="grid min-h-48 place-items-center rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-      <div className="grid justify-items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-600">
-          <Icon aria-hidden="true" size={24} />
-        </span>
-        <p className="font-medium text-slate-700">
-          {archived ? 'No archived projects' : 'No projects on this page'}
-        </p>
-      </div>
-    </div>
+    <EmptyState
+      icon={archived ? Archive : FolderKanban}
+      title={archived ? 'No archived projects' : 'No projects on this page'}
+      description={
+        archived
+          ? undefined
+          : 'Projects appear here when you create or join them.'
+      }
+    />
   );
 }
 
@@ -205,7 +204,7 @@ export function ProjectAvatar({ member }: { member: ProjectMember }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-9 shrink-0 place-items-center rounded-full bg-cyan-100 text-xs font-semibold text-cyan-900"
+      className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
     >
       {initials}
     </span>

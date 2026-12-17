@@ -1,5 +1,6 @@
 'use client';
 
+import { controlStyle } from '../../components/ui/form-field';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import {
   ArrowDown,
@@ -17,7 +18,6 @@ import {
   TaskDue,
   TaskPriorityPill,
   TaskTag,
-  controlStyle,
 } from '../tasks/task-visuals';
 import type { BoardColumn, ColumnStatus, DropLocation } from './contracts';
 
@@ -59,17 +59,17 @@ export function BoardCard({
         ref={setNodeRef}
         data-task-id={task.id}
         className={
-          'grid min-w-0 gap-2 rounded-lg border bg-white p-3 shadow-xs ' +
+          'grid min-w-0 gap-2 rounded-lg border bg-surface p-3 shadow-xs ' +
           (isOver && !isDragging
-            ? 'border-cyan-600 ring-2 ring-cyan-200'
-            : 'border-slate-200') +
+            ? 'border-focus ring-2 ring-focus'
+            : 'border-line') +
           (isDragging ? ' opacity-35' : '')
         }
       >
         <div className="flex min-w-0 items-start gap-2">
           <Link
             href={path + '/' + task.id}
-            className="min-w-0 flex-1 rounded-sm text-sm font-semibold break-words text-slate-950 hover:text-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-800"
+            className="min-w-0 flex-1 rounded-sm text-sm font-semibold break-words text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
           >
             {task.title}
           </Link>
@@ -81,7 +81,7 @@ export function BoardCard({
               aria-label={'Drag ' + task.title}
               tabIndex={-1}
               disabled={busy}
-              className="grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-cyan-800 active:cursor-grabbing disabled:opacity-50"
+              className="grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-quiet hover:bg-muted hover:text-accent active:cursor-grabbing disabled:opacity-50"
             >
               <GripVertical aria-hidden="true" size={18} />
             </button>
@@ -106,7 +106,7 @@ export function BoardCard({
 
 export function BoardCardPreview({ task }: { task: Task }) {
   return (
-    <div className="pointer-events-none grid gap-2 rounded-lg border border-cyan-500 bg-white p-3 text-slate-950 shadow-lg">
+    <div className="pointer-events-none grid gap-2 rounded-lg border border-focus bg-surface p-3 text-ink shadow-lg">
       <span className="text-sm font-semibold break-words">{task.title}</span>
       <BoardCardFacts task={task} />
     </div>
@@ -119,7 +119,7 @@ function BoardCardFacts({ task }: { task: Task }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <TaskPriorityPill priority={task.priority} />
         {task.parentTaskId && (
-          <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1 text-xs text-quiet">
             <GitBranch size={13} aria-hidden="true" /> Subtask
           </span>
         )}
@@ -143,7 +143,7 @@ function BoardCardFacts({ task }: { task: Task }) {
               <TaskAvatar key={person.id} person={person} />
             ))}
             {task.assignees.length > 2 && (
-              <span className="grid size-8 place-items-center rounded-full border border-white bg-slate-100 text-xs text-slate-700">
+              <span className="grid size-8 place-items-center rounded-full border border-surface bg-muted text-xs text-secondary">
                 +{task.assignees.length - 2}
               </span>
             )}
@@ -172,10 +172,10 @@ function MoveMenu({
   const id = useId();
   const [target, setTarget] = useState<ColumnStatus>(task.status);
   return (
-    <details className="border-t border-slate-100 pt-1.5">
+    <details className="border-t border-line pt-1.5">
       <summary
         aria-label={'Move ' + task.title}
-        className="w-fit cursor-pointer rounded-sm px-1 py-1 text-xs font-medium text-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-800"
+        className="w-fit cursor-pointer rounded-sm px-1 py-1 text-xs font-medium text-accent focus-visible:outline-2 focus-visible:outline-focus"
       >
         <ArrowLeftRight size={13} aria-hidden="true" className="mr-1 inline" />{' '}
         Move
@@ -259,7 +259,7 @@ function MoveButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex min-h-8 items-center gap-1 rounded-md border border-slate-300 px-2 text-xs font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-800 disabled:opacity-45"
+      className="inline-flex min-h-8 items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-45"
     >
       {children}
     </button>

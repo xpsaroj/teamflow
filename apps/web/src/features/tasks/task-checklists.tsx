@@ -1,5 +1,6 @@
 'use client';
 
+import { controlStyle } from '../../components/ui/form-field';
 import { ListChecks, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -8,7 +9,6 @@ import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import type { TaskDetail } from './contracts';
-import { controlStyle } from './task-visuals';
 
 const created = z.object({ id: z.uuid() });
 
@@ -20,13 +20,13 @@ export function TaskChecklists({
   path: string;
 }) {
   return (
-    <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <h3 className="flex items-center gap-2 font-semibold">
-        <ListChecks size={18} aria-hidden="true" className="text-cyan-800" />{' '}
+        <ListChecks size={18} aria-hidden="true" className="text-accent" />{' '}
         Checklists
       </h3>
       {task.checklists.length === 0 && (
-        <p className="text-sm text-slate-600">No checklists yet.</p>
+        <p className="text-sm text-quiet">No checklists yet.</p>
       )}
       {task.checklists.map((list) => (
         <Checklist
@@ -59,10 +59,10 @@ function Checklist({
   const router = useRouter();
   const completed = list.items.filter((item) => item.completed).length;
   return (
-    <div className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+    <div className="grid gap-3 rounded-lg border border-line bg-subtle p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="min-w-0 font-medium break-words">{list.title}</h4>
-        <span className="rounded-full bg-white px-2.5 py-1 text-xs tabular-nums text-slate-700">
+        <span className="rounded-full bg-surface px-2.5 py-1 text-xs tabular-nums text-secondary">
           {completed} of {list.items.length} complete
         </span>
       </div>
@@ -87,7 +87,7 @@ function Checklist({
           />
           <div className="flex flex-wrap items-start gap-4">
             <details className="text-sm">
-              <summary className="cursor-pointer font-medium text-cyan-900">
+              <summary className="cursor-pointer font-medium text-accent">
                 Rename checklist
               </summary>
               <div className="mt-2">
@@ -139,27 +139,27 @@ function ChecklistItem({
     }
   }
   return (
-    <li className="grid gap-2 rounded-md bg-white px-3 py-2">
+    <li className="grid gap-2 rounded-md bg-surface px-3 py-2">
       <label className="flex min-w-0 items-start gap-2.5 text-sm">
         <input
           type="checkbox"
           checked={item.completed}
           disabled={!editable || busy}
           onChange={(event) => void change(event.target.checked)}
-          className="mt-0.5 size-4 shrink-0 accent-cyan-800"
+          className="mt-0.5 size-4 shrink-0 accent-primary"
         />
         <span
           className={
             'min-w-0 break-words ' +
-            (item.completed ? 'text-slate-600 line-through' : '')
+            (item.completed ? 'text-quiet line-through' : '')
           }
         >
           {item.text}
         </span>
       </label>
       {editable && (
-        <details className="pl-6 text-xs text-slate-600">
-          <summary className="w-fit cursor-pointer font-medium text-cyan-900">
+        <details className="pl-6 text-xs text-quiet">
+          <summary className="w-fit cursor-pointer font-medium text-accent">
             Manage item
           </summary>
           <div className="mt-2 grid gap-2">

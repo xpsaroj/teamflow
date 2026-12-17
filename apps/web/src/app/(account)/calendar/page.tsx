@@ -8,6 +8,8 @@ import { CalendarView } from '../../../features/calendar/calendar-view';
 import { calendarSchema } from '../../../features/calendar/contracts';
 import { pageNumber } from '../../../features/teams/team-queries';
 
+export const metadata = { title: 'Calendar' };
+
 export default async function CalendarPage({
   searchParams,
 }: {

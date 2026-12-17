@@ -51,26 +51,26 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
   }
 
   return (
-    <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <h3 className="flex items-center gap-2 font-semibold">
-        <Paperclip aria-hidden="true" size={18} className="text-cyan-800" />{' '}
+        <Paperclip aria-hidden="true" size={18} className="text-accent" />{' '}
         Attachments
       </h3>
       {task.attachments.length ? (
-        <ul className="grid divide-y divide-slate-100">
+        <ul className="grid divide-y divide-line">
           {task.attachments.map((file) => (
             <li
               key={file.id}
               className="flex flex-wrap items-center gap-3 py-3"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-secondary">
                 <FileText size={17} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium break-words">
                   {file.fileName}
                 </p>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-quiet">
                   {file.available
                     ? fileSize(file.sizeBytes)
                     : 'File unavailable'}
@@ -100,12 +100,12 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-slate-600">No files attached.</p>
+        <p className="text-sm text-quiet">No files attached.</p>
       )}
       {task.canEdit && (
         <form
           onSubmit={(event) => void upload(event)}
-          className="grid gap-2 rounded-lg bg-slate-50 p-3"
+          className="grid gap-2 rounded-lg bg-subtle p-3"
         >
           <label htmlFor="task-file" className="text-sm font-medium">
             Choose an attachment
@@ -118,14 +118,14 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
               required
               accept=".pdf,.png,.jpg,.jpeg,.txt,.csv"
               aria-describedby="task-file-types"
-              className="min-w-0 flex-1 rounded-md text-sm file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-200 file:px-2.5 file:py-2 file:font-medium"
+              className="min-w-0 flex-1 rounded-md text-sm file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-strong file:px-2.5 file:py-2 file:font-medium"
             />
             <AuthButton disabled={busy} className="gap-2">
               <Upload aria-hidden="true" size={15} />{' '}
               {busy ? 'Uploading…' : 'Upload file'}
             </AuthButton>
           </div>
-          <p id="task-file-types" className="text-xs text-slate-600">
+          <p id="task-file-types" className="text-xs text-quiet">
             PDF, PNG, JPEG, TXT, or CSV up to 5 MiB.
           </p>
           <FormNotice error={error} success={success} />

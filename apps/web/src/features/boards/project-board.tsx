@@ -246,7 +246,7 @@ export function ProjectBoard({
       <div
         role="status"
         className={
-          busy || message ? 'text-sm font-medium text-slate-700' : 'sr-only'
+          busy || message ? 'text-sm font-medium text-secondary' : 'sr-only'
         }
       >
         {busy ? 'Saving board…' : message}
@@ -267,7 +267,7 @@ export function ProjectBoard({
         </div>
       )}
       {!board.canEdit && (
-        <p className="rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">
+        <p className="rounded-md bg-muted px-3 py-2 text-sm text-secondary">
           This archived board is read-only.
         </p>
       )}
@@ -291,7 +291,7 @@ export function ProjectBoard({
           aria-label="Board columns"
           role="region"
           tabIndex={0}
-          className="grid min-w-0 auto-cols-[minmax(14rem,1fr)] grid-flow-col items-stretch gap-3 overflow-x-auto rounded-xl pb-4 focus-visible:outline-2 focus-visible:outline-cyan-800"
+          className="grid min-w-0 auto-cols-[minmax(14rem,1fr)] grid-flow-col items-stretch gap-3 overflow-x-auto rounded-xl pb-4 focus-visible:outline-2 focus-visible:outline-focus"
         >
           {board.columns.map((column) => (
             <BoardLane

@@ -26,9 +26,9 @@ export default async function TeamInvitationsPage({
   );
 
   return (
-    <TeamHeading team={team}>
+    <TeamHeading team={team} tab="invitations">
       <div className="grid gap-5 md:grid-cols-[1fr_19rem]">
-        <section className="self-start rounded-lg border border-slate-200 bg-white p-5">
+        <section className="self-start rounded-lg border border-line bg-surface p-5">
           <h2 className="mb-4 text-base font-semibold">Pending invitations</h2>
           <InvitationsList teamId={teamId} invitations={result.data} />
           <Pager
@@ -36,7 +36,7 @@ export default async function TeamInvitationsPage({
             page={result.meta}
           />
         </section>
-        <section className="self-start rounded-lg border border-slate-200 bg-white p-5">
+        <section className="self-start rounded-lg border border-line bg-surface p-5">
           <h2 className="mb-4 text-base font-semibold">Invite a teammate</h2>
           <InviteForm teamId={teamId} actorRole={team.role} />
         </section>

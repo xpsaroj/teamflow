@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
-import { FormField } from '../../components/ui/form-field';
+import { FormField, controlStyle } from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import {
   labelSchema,
@@ -22,7 +22,7 @@ import {
   type TaskPerson,
 } from './contracts';
 import { AssigneePicker } from './task-assignees';
-import { TaskTag, controlStyle } from './task-visuals';
+import { TaskTag } from './task-visuals';
 
 export function TaskEditor({
   path,
@@ -90,7 +90,7 @@ export function TaskEditor({
   return (
     <div className="grid gap-4">
       <form
-        className="grid gap-5 rounded-xl border border-slate-200 bg-white p-5"
+        className="grid gap-5 rounded-xl border border-line bg-surface p-5"
         onSubmit={(event) => void submit(event)}
         noValidate
       >
@@ -112,9 +112,16 @@ export function TaskEditor({
             maxLength={8000}
             {...register('description')}
             aria-invalid={Boolean(errors.description)}
+            aria-describedby={
+              errors.description ? 'task-description-error' : undefined
+            }
             className={controlStyle}
           />
-          <FormNotice error={errors.description?.message} />
+          {errors.description && (
+            <p id="task-description-error" className="text-sm text-danger">
+              {errors.description.message}
+            </p>
+          )}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
@@ -164,7 +171,7 @@ export function TaskEditor({
             error={errors.dueDate?.message}
           />
         </div>
-        <div className="grid gap-4 rounded-lg bg-slate-50 p-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded-lg bg-subtle p-4 sm:grid-cols-2">
           <div className="min-w-0">
             <AssigneePicker
               path={projectPath}
@@ -196,7 +203,7 @@ export function TaskEditor({
                   <input
                     type="checkbox"
                     checked={selectedLabels.includes(label.id)}
-                    className="size-4 shrink-0 accent-cyan-800"
+                    className="size-4 shrink-0 accent-primary"
                     onChange={(event) => {
                       setValue(
                         'labelIds',
@@ -211,7 +218,7 @@ export function TaskEditor({
                 </label>
               ))}
               {labels.length === 0 && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-quiet">
                   Create a label below to organize this project’s tasks.
                 </p>
               )}
@@ -276,8 +283,8 @@ function TaskLabelCreator({
   }
 
   return (
-    <details className="rounded-xl border border-slate-200 bg-white px-5 py-4">
-      <summary className="cursor-pointer text-sm font-semibold text-cyan-900">
+    <details className="rounded-xl border border-line bg-surface px-5 py-4">
+      <summary className="cursor-pointer text-sm font-semibold text-accent">
         Create a project label
       </summary>
       <form
@@ -300,7 +307,7 @@ function TaskLabelCreator({
               type="color"
               name="color"
               defaultValue="#0E7490"
-              className="h-10 w-14 rounded-md border border-slate-300 bg-white p-1"
+              className="h-10 w-14 rounded-md border border-control bg-surface p-1"
             />
           </label>
           <AuthButton disabled={busy} className="gap-2">

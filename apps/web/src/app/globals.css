@@ -1,8 +1,128 @@
 @import 'tailwindcss';
 
+@theme inline {
+  --color-canvas: var(--ui-canvas);
+  --color-surface: var(--ui-surface);
+  --color-subtle: var(--ui-subtle);
+  --color-muted: var(--ui-muted);
+  --color-strong: var(--ui-strong);
+  --color-line: var(--ui-line);
+  --color-control: var(--ui-control);
+  --color-ink: var(--ui-ink);
+  --color-secondary: var(--ui-secondary);
+  --color-quiet: var(--ui-quiet);
+  --color-accent: var(--ui-accent);
+  --color-accent-soft: var(--ui-accent-soft);
+  --color-accent-faint: var(--ui-accent-faint);
+  --color-focus: var(--ui-focus);
+  --color-primary: var(--ui-primary);
+  --color-primary-hover: var(--ui-primary-hover);
+  --color-on-primary: var(--ui-on-primary);
+  --color-brand: var(--ui-brand);
+  --color-brand-ink: #f5fffb;
+  --color-brand-muted: #c0e3d9;
+  --color-success: var(--ui-success);
+  --color-success-soft: var(--ui-success-soft);
+  --color-danger: var(--ui-danger);
+  --color-danger-soft: var(--ui-danger-soft);
+  --color-warning: var(--ui-warning);
+  --color-warning-soft: var(--ui-warning-soft);
+  --color-info: var(--ui-info);
+  --color-info-soft: var(--ui-info-soft);
+  --color-violet-ink: var(--ui-violet);
+  --color-violet-soft: var(--ui-violet-soft);
+  --color-indigo-ink: var(--ui-indigo);
+  --color-indigo-soft: var(--ui-indigo-soft);
+  --color-chart-teal: var(--ui-chart-teal);
+  --color-chart-purple: var(--ui-chart-purple);
+  --color-backdrop: #0a1315;
+}
+
 :root {
+  color-scheme: light dark;
+  --ui-canvas: light-dark(#f5f7f6, #101617);
+  --ui-surface: light-dark(#ffffff, #1a2325);
+  --ui-subtle: light-dark(#f7f9f8, #1e292b);
+  --ui-muted: light-dark(#eaf0ed, #263335);
+  --ui-strong: light-dark(#dce6e1, #334446);
+  --ui-line: light-dark(#dce5e0, #344345);
+  --ui-control: light-dark(#849992, #758e8e);
+  --ui-ink: light-dark(#172824, #eef5f2);
+  --ui-secondary: light-dark(#40554e, #c9d8d4);
+  --ui-quiet: light-dark(#526761, #a7bbb5);
+  --ui-accent: light-dark(#075c51, #a0e1d2);
+  --ui-accent-soft: light-dark(#dcefe8, #21443f);
+  --ui-accent-faint: light-dark(#eef7f3, #203432);
+  --ui-focus: light-dark(#087667, #77d6c4);
+  --ui-primary: light-dark(#146458, #9de2d1);
+  --ui-primary-hover: light-dark(#0d5147, #b6f2e2);
+  --ui-on-primary: light-dark(#ffffff, #132c27);
+  --ui-brand: light-dark(#153e39, #193632);
+  --ui-success: light-dark(#126044, #a5e6c2);
+  --ui-success-soft: light-dark(#e3f5e9, #233c31);
+  --ui-danger: light-dark(#9e302b, #ffb9b4);
+  --ui-danger-soft: light-dark(#fbece9, #482c2e);
+  --ui-warning: light-dark(#795207, #ffd79e);
+  --ui-warning-soft: light-dark(#faf1dc, #473820);
+  --ui-info: light-dark(#1c5e84, #aae0ff);
+  --ui-info-soft: light-dark(#e4f3fc, #253c4a);
+  --ui-violet: light-dark(#644a95, #dac7fb);
+  --ui-violet-soft: light-dark(#f1ebfa, #382e47);
+  --ui-indigo: light-dark(#484b9a, #c6ceff);
+  --ui-indigo-soft: light-dark(#eeeffa, #30364f);
+  --ui-chart-teal: light-dark(#287d71, #73c6b7);
+  --ui-chart-purple: light-dark(#7662a6, #bfa9ed);
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
-  background: #f6f7f9;
-  color: #202736;
-  font-family: system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--ui-canvas);
+    color: var(--ui-ink);
+  }
+
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+
+  :where(input[type='checkbox'], input[type='radio'], progress) {
+    accent-color: var(--ui-primary);
+  }
+
+  :where([aria-invalid='true']):is(input, textarea, select) {
+    border-color: var(--ui-danger);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 50;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  transform: translateY(calc(-100% - 1rem));
+  border-radius: 0.375rem;
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: none;
 }

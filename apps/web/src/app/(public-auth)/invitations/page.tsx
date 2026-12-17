@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { InvitationResponse } from '../../../features/invitations/invitation-response';
 
-export const metadata: Metadata = { referrer: 'no-referrer' };
+export const metadata: Metadata = {
+  title: 'Invitations',
+  referrer: 'no-referrer',
+};
 
 export default function InvitationsPage() {
   return (

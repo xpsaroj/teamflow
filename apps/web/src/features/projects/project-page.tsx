@@ -53,18 +53,18 @@ export function ProjectPage({
   ];
   return (
     <>
-      <header className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="bg-cyan-950 px-5 py-6 text-white sm:px-7">
+      <header className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+        <div className="bg-brand px-5 py-6 text-brand-ink sm:px-7">
           <Link
             href={
               project.status === 'ARCHIVED' ? parent + '?view=archived' : parent
             }
-            className="inline-flex items-center gap-2 rounded-sm text-sm text-cyan-100 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="inline-flex items-center gap-2 rounded-sm text-sm text-brand-muted hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             <ArrowLeft aria-hidden="true" size={16} /> All projects
           </Link>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white/12">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/12">
               <FolderKanban aria-hidden="true" size={23} />
             </span>
             <h1 className="min-w-0 break-words text-2xl font-semibold sm:text-3xl">
@@ -80,10 +80,10 @@ export function ProjectPage({
               href={href}
               aria-current={id === tab ? 'page' : undefined}
               className={
-                'inline-flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-cyan-900 focus-visible:outline-2 focus-visible:outline-cyan-800 ' +
+                'inline-flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-accent focus-visible:outline-2 focus-visible:outline-focus ' +
                 (id === tab
-                  ? 'border-cyan-700 text-cyan-900'
-                  : 'border-transparent text-slate-600')
+                  ? 'border-focus text-accent'
+                  : 'border-transparent text-quiet')
               }
             >
               <Icon aria-hidden="true" size={16} /> {label}

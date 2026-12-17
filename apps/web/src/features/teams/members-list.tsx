@@ -44,12 +44,12 @@ function MemberRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-medium break-words">{member.name}</h3>
-          <p className="text-sm break-all text-slate-600">{member.email}</p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="text-sm break-all text-quiet">{member.email}</p>
+          <p className="mt-1 text-xs text-quiet">
             Joined {formatDate(member.joinedAt)}
           </p>
         </div>
-        <span className="rounded bg-slate-100 px-2 py-1 text-xs">
+        <span className="rounded bg-muted px-2 py-1 text-xs">
           {roleLabel[member.role]}
         </span>
       </div>
@@ -65,7 +65,7 @@ function MemberRow({
             <label className="grid gap-1 text-xs font-medium">
               Role for {member.name}
               <select
-                className="min-h-10 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                className="min-h-10 rounded-md border border-control bg-surface px-2 text-sm"
                 value={role}
                 onChange={(event) => {
                   setRole(teamRole.parse(event.currentTarget.value));
@@ -107,9 +107,9 @@ export function MembersList({
   manageable: boolean;
 }) {
   if (!members.length)
-    return <p className="text-sm text-slate-600">No members on this page.</p>;
+    return <p className="text-sm text-quiet">No members on this page.</p>;
   return (
-    <ul className="divide-y divide-slate-200">
+    <ul className="divide-y divide-line">
       {members.map((member) => (
         <MemberRow
           key={member.id}

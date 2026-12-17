@@ -40,7 +40,7 @@ export function RestoreSession({ destination }: { destination: string }) {
       </Link>
     </div>
   ) : (
-    <p role="status" className="text-sm text-slate-600">
+    <p role="status" className="text-sm text-quiet">
       Restoring your session…
     </p>
   );

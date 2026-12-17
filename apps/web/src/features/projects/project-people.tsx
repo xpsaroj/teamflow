@@ -24,9 +24,9 @@ export function ProjectMemberRow({
       <ProjectAvatar member={member} />
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-semibold">{member.name}</p>
-        <p className="break-all text-xs text-slate-600">{member.email}</p>
+        <p className="break-all text-xs text-quiet">{member.email}</p>
       </div>
-      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">
+      <span className="rounded-md bg-muted px-2 py-1 text-xs text-secondary">
         {member.id === project.ownerId
           ? 'Project owner'
           : roleLabel[member.role]}
@@ -95,7 +95,7 @@ export function AddProjectMember({
         <ProjectAvatar member={member} />
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold">{member.name}</p>
-          <p className="break-all text-xs text-slate-600">{member.email}</p>
+          <p className="break-all text-xs text-quiet">{member.email}</p>
         </div>
         <AuthButton
           type="button"

@@ -1,26 +1,39 @@
 import type { ComponentProps } from 'react';
 
+export const controlStyle =
+  'min-h-10 w-full rounded-md border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-quiet aria-invalid:border-danger focus-visible:outline-2 focus-visible:outline-focus';
+
 type FormFieldProps = ComponentProps<'input'> & {
   id: string;
   label: string;
   error?: string;
 };
 
-export function FormField({ id, label, error, ...input }: FormFieldProps) {
+export function FormField({
+  id,
+  label,
+  error,
+  className = '',
+  'aria-describedby': describedBy,
+  ...input
+}: FormFieldProps) {
+  const descriptions = [describedBy, error ? id + '-error' : undefined]
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="text-sm font-medium text-secondary">
         {label}
       </label>
       <input
         {...input}
         id={id}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? id + '-error' : undefined}
-        className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-800"
+        aria-describedby={descriptions || undefined}
+        className={controlStyle + ' ' + className}
       />
       {error && (
-        <p id={id + '-error'} className="text-sm text-red-800">
+        <p id={id + '-error'} className="text-sm text-danger">
           {error}
         </p>
       )}

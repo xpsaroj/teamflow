@@ -150,20 +150,20 @@ export function InvitationResponse() {
 
   if (state.kind === 'loading')
     return (
-      <p role="status" className="text-sm text-slate-600">
+      <p role="status" className="text-sm text-quiet">
         Checking invitation…
       </p>
     );
   if (state.kind === 'missing')
     return (
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-quiet">
         Open the invitation link from your email.
       </p>
     );
   if (state.kind === 'sign-in')
     return (
       <div className="grid gap-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-quiet">
           Continue with the email address that received the invitation.
         </p>
         <div className="flex flex-wrap gap-4">
@@ -204,11 +204,11 @@ export function InvitationResponse() {
   return (
     <div className="grid gap-4">
       <FormNotice error={error} />
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-secondary">
         Join <strong>{state.invitation.teamName}</strong> as{' '}
         <strong>{roleLabel[state.invitation.role]}</strong>.
       </p>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-quiet">
         Expires {formatDate(state.invitation.expiresAt)}.
       </p>
       <div className="flex flex-wrap gap-4">

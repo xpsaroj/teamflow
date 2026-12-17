@@ -6,8 +6,8 @@ export default function LoadingCalendar() {
       role="status"
       aria-label="Loading calendar"
     >
-      <div className="h-24 rounded-xl bg-slate-200" />
-      <div className="h-80 rounded-xl bg-slate-100" />
+      <div className="h-24 rounded-xl bg-strong" />
+      <div className="h-80 rounded-xl bg-muted" />
     </div>
   );
 }

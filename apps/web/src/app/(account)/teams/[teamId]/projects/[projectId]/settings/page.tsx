@@ -17,7 +17,7 @@ export default async function ProjectSettings({
   return (
     <ProjectPage project={project} tab="settings">
       {project.status !== 'ARCHIVED' && (
-        <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold">Edit project</h2>
           <ProjectForm teamId={teamId} project={project} />
         </section>

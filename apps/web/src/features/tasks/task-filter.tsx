@@ -1,3 +1,4 @@
+import { controlStyle } from '../../components/ui/form-field';
 import { Filter, Search } from 'lucide-react';
 import Form from 'next/form';
 import Link from 'next/link';
@@ -13,7 +14,6 @@ import {
   type TaskSearch,
 } from './contracts';
 import { AssigneeFilter } from './task-assignees';
-import { controlStyle } from './task-visuals';
 
 const sorts: Record<(typeof taskSort.options)[number], string> = {
   updated: 'Recently updated',
@@ -40,10 +40,10 @@ export function TaskFilter({
   return (
     <Form
       action={path}
-      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+      className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
     >
       <div className="flex items-center gap-2">
-        <Filter aria-hidden="true" size={17} className="text-cyan-800" />
+        <Filter aria-hidden="true" size={17} className="text-accent" />
         <h3 className="text-sm font-semibold">Filter tasks</h3>
       </div>
       <div
@@ -56,7 +56,7 @@ export function TaskFilter({
             <Search
               aria-hidden="true"
               size={16}
-              className="absolute top-3 left-2.5 text-slate-500"
+              className="absolute top-3 left-2.5 text-quiet"
             />
             <input
               name="search"
@@ -141,13 +141,13 @@ export function TaskFilter({
           value={filters.assignee}
           hasMore={hasMore}
         />
-        <label className="flex items-center gap-2 self-center text-sm text-slate-700">
+        <label className="flex items-center gap-2 self-center text-sm text-secondary">
           <input
             type="checkbox"
             name="overdue"
             value="true"
             defaultChecked={filters.overdue === 'true'}
-            className="size-4 accent-cyan-800"
+            className="size-4 accent-primary"
           />{' '}
           Overdue only
         </label>

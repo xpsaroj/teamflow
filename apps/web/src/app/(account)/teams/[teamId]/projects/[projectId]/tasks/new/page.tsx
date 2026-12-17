@@ -38,7 +38,7 @@ export default async function NewTask({
       detailBack={Boolean(parent)}
     >
       {parent && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-quiet">
           Parent task <strong className="break-words">{parent.title}</strong>
         </p>
       )}

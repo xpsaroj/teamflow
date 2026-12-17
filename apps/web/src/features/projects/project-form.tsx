@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { FormField } from '../../components/ui/form-field';
+import { FormField, controlStyle } from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import {
   liveStatus,
@@ -83,8 +83,7 @@ export function ProjectForm({
       />
       <div className="grid gap-2">
         <label htmlFor="project-description" className="text-sm font-medium">
-          Description{' '}
-          <span className="font-normal text-slate-500">(optional)</span>
+          Description <span className="font-normal text-quiet">(optional)</span>
         </label>
         <textarea
           id="project-description"
@@ -92,10 +91,15 @@ export function ProjectForm({
           maxLength={2000}
           {...register('description')}
           aria-invalid={Boolean(errors.description)}
-          className="rounded-lg border border-slate-300 p-3 text-sm focus-visible:outline-2 focus-visible:outline-cyan-800"
+          aria-describedby={
+            errors.description ? 'project-description-error' : undefined
+          }
+          className={controlStyle}
         />
         {errors.description && (
-          <p className="text-sm text-red-800">{errors.description.message}</p>
+          <p id="project-description-error" className="text-sm text-danger">
+            {errors.description.message}
+          </p>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -118,11 +122,7 @@ export function ProjectForm({
         <label htmlFor={statusId} className="text-sm font-medium">
           Status
         </label>
-        <select
-          id={statusId}
-          {...register('status')}
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-        >
+        <select id={statusId} {...register('status')} className={controlStyle}>
           {liveStatus.options.map((status) => (
             <option key={status} value={status}>
               {statusLabels[status]}
@@ -145,17 +145,17 @@ export function ProjectActions({ project }: { project: Project }) {
   const Icon = archived ? ArchiveRestore : Archive;
   return (
     <section
-      className="grid divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white px-5"
+      className="grid divide-y divide-line rounded-xl border border-line bg-surface px-5"
       aria-label="Project lifecycle"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 py-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-slate-100 text-slate-600">
+          <span className="grid size-9 place-items-center rounded-lg bg-muted text-quiet">
             <Icon aria-hidden="true" size={18} />
           </span>
           <div>
             <h2 className="font-medium">{archived ? 'Restore' : 'Archive'}</h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               {archived
                 ? 'Return this project to its previous status.'
                 : 'Move this project out of the current list.'}
@@ -181,12 +181,12 @@ export function ProjectActions({ project }: { project: Project }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 py-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-red-50 text-red-700">
+          <span className="grid size-9 place-items-center rounded-lg bg-danger-soft text-danger">
             <Trash2 aria-hidden="true" size={18} />
           </span>
           <div>
             <h2 className="font-medium">Delete</h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               Permanently remove this project and its task data.
             </p>
           </div>

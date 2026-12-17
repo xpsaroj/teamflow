@@ -77,7 +77,7 @@ export function InviteForm({
       <label className="grid gap-1.5 text-sm font-medium">
         Invitation role
         <select
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-control bg-surface px-3 py-2 text-sm"
           {...register('role')}
         >
           {teamRole.options
@@ -112,12 +112,10 @@ export function InvitationsList({
   const router = useRouter();
   if (!invitations.length)
     return (
-      <p className="text-sm text-slate-600">
-        No pending invitations on this page.
-      </p>
+      <p className="text-sm text-quiet">No pending invitations on this page.</p>
     );
   return (
-    <ul className="divide-y divide-slate-200">
+    <ul className="divide-y divide-line">
       {invitations.map((invitation) => (
         <li
           key={invitation.id}
@@ -125,11 +123,11 @@ export function InvitationsList({
         >
           <div className="min-w-0">
             <p className="font-medium break-all">{invitation.email}</p>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               {roleLabel[invitation.role]} · Expires{' '}
               {formatDate(invitation.expiresAt)}
             </p>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-quiet">
               {deliveryLabel[invitation.delivery]}
             </p>
           </div>

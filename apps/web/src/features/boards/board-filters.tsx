@@ -1,3 +1,4 @@
+import { controlStyle } from '../../components/ui/form-field';
 import { Search } from 'lucide-react';
 import Form from 'next/form';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import {
   taskPriorityNames,
   type TaskLabel,
 } from '../tasks/contracts';
-import { controlStyle } from '../tasks/task-visuals';
 import type { BoardSearch } from './contracts';
 
 export function BoardFilters({
@@ -22,7 +22,7 @@ export function BoardFilters({
   return (
     <Form
       action={path}
-      className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+      className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3"
       key={JSON.stringify(filters)}
     >
       <div className="grid min-w-0 grow basis-48 gap-1.5 text-xs font-medium md:max-w-sm">
@@ -31,7 +31,7 @@ export function BoardFilters({
           <Search
             aria-hidden="true"
             size={17}
-            className="absolute top-3 left-2.5 text-slate-500"
+            className="absolute top-3 left-2.5 text-quiet"
           />
           <input
             id="board-search"
@@ -82,13 +82,13 @@ export function BoardFilters({
           </select>
         </div>
       )}
-      <label className="flex min-h-10 items-center gap-2 text-sm text-slate-700">
+      <label className="flex min-h-10 items-center gap-2 text-sm text-secondary">
         <input
           type="checkbox"
           name="overdue"
           value="true"
           defaultChecked={filters.overdue === 'true'}
-          className="size-4 accent-cyan-800"
+          className="size-4 accent-primary"
         />{' '}
         Overdue only
       </label>

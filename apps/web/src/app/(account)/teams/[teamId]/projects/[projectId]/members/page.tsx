@@ -42,14 +42,14 @@ export default async function ProjectMembers({
   return (
     <ProjectPage project={project} tab="members">
       <div className={'grid gap-5 ' + (candidates ? 'sm:grid-cols-2' : '')}>
-        <section className="self-start rounded-xl border border-slate-200 bg-white p-5">
+        <section className="self-start rounded-xl border border-line bg-surface p-5">
           <h2 className="mb-3 font-semibold">
             <PeopleLabel>
               Project members ({people.meta.totalItems})
             </PeopleLabel>
           </h2>
           {people.data.length ? (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {people.data.map((member) => (
                 <ProjectMemberRow
                   key={member.id}
@@ -59,7 +59,7 @@ export default async function ProjectMembers({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-quiet">
               No project members on this page.
             </p>
           )}
@@ -70,7 +70,7 @@ export default async function ProjectMembers({
           />
         </section>
         {candidates && (
-          <section className="self-start rounded-xl border border-slate-200 bg-white p-5">
+          <section className="self-start rounded-xl border border-line bg-surface p-5">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
               <UserPlus aria-hidden="true" size={18} /> Add team members
             </h2>
@@ -86,14 +86,14 @@ export default async function ProjectMembers({
                 defaultValue={search}
                 maxLength={100}
                 placeholder="Search by name or email"
-                className="min-w-0 flex-1 rounded-md border border-slate-300 px-2.5 text-sm focus-visible:outline-2 focus-visible:outline-cyan-800"
+                className="min-w-0 flex-1 rounded-md border border-control px-2.5 text-sm focus-visible:outline-2 focus-visible:outline-focus"
               />
               <AuthButton className="gap-1.5 px-2.5">
                 <Search aria-hidden="true" size={16} /> Search
               </AuthButton>
             </Form>
             {candidates.data.length ? (
-              <ul className="mt-2 divide-y divide-slate-100">
+              <ul className="mt-2 divide-y divide-line">
                 {candidates.data.map((member) => (
                   <AddProjectMember
                     key={member.id}
@@ -103,7 +103,7 @@ export default async function ProjectMembers({
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-sm text-slate-600">
+              <p className="mt-4 text-sm text-quiet">
                 {search
                   ? 'No eligible teammates match your search.'
                   : 'Everyone on this team already belongs to the project.'}

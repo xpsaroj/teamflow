@@ -26,7 +26,7 @@ export default async function TeamActivity({
     path,
   );
   return (
-    <TeamHeading team={team}>
+    <TeamHeading team={team} tab="activity">
       <TaskActivity result={history} path={path} parameter="page" />
     </TeamHeading>
   );

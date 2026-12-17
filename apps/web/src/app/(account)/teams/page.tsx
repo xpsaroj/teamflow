@@ -1,8 +1,12 @@
+import { ArrowUpRight, Plus, UsersRound } from 'lucide-react';
 import Link from 'next/link';
+import { EmptyState } from '../../../components/ui/empty-state';
 import { roleLabel } from '../../../features/teams/contracts';
 import { TeamForm } from '../../../features/teams/team-form';
 import { Pager } from '../../../features/teams/team-layout';
 import { pageNumber, teamsPage } from '../../../features/teams/team-queries';
+
+export const metadata = { title: 'Teams' };
 
 export default async function TeamsPage({
   searchParams,
@@ -11,49 +15,74 @@ export default async function TeamsPage({
 }) {
   const result = await teamsPage(pageNumber((await searchParams).page));
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Teams</h1>
-      <div className="grid gap-5 md:grid-cols-[1fr_19rem]">
-        <section
-          aria-label="Your teams"
-          className="self-start rounded-lg border border-slate-200 bg-white p-5"
-        >
+    <div data-workspace-page className="grid min-w-0 gap-5">
+      <header className="flex items-center gap-3 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/10">
+          <UsersRound size={23} aria-hidden="true" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-semibold">Teams</h1>
+          <p className="mt-1 text-sm text-brand-muted">
+            {result.meta.totalItems}{' '}
+            {result.meta.totalItems === 1 ? 'team' : 'teams'}
+          </p>
+        </div>
+      </header>
+      <div className="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
+        <section aria-label="Your teams" className="grid min-w-0 gap-3">
           {result.data.length === 0 ? (
-            <p className="text-sm text-slate-600">
-              No teams on this page. Create a team or open an invitation from
-              your email.
-            </p>
+            <EmptyState
+              icon={UsersRound}
+              title="No teams on this page"
+              description="Create a team or open an invitation from your email."
+            />
           ) : (
-            <ul className="divide-y divide-slate-200">
+            <ul className="grid gap-3">
               {result.data.map((team) => (
-                <li key={team.id} className="py-3 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <Link
-                      href={'/teams/' + team.id}
-                      className="font-semibold break-words text-cyan-900 hover:underline"
-                    >
-                      {team.name}
-                    </Link>
-                    <span className="rounded bg-slate-100 px-2 py-1 text-xs">
-                      {roleLabel[team.role]}
+                <li key={team.id}>
+                  <Link
+                    href={'/teams/' + team.id}
+                    aria-label={team.name}
+                    className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-line bg-surface p-4 hover:border-focus hover:bg-subtle sm:p-5"
+                  >
+                    <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
+                      <UsersRound size={18} aria-hidden="true" />
                     </span>
-                  </div>
-                  {team.description && (
-                    <p className="mt-1 text-sm break-words text-slate-600">
-                      {team.description}
-                    </p>
-                  )}
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="min-w-0 break-words font-semibold text-ink group-hover:text-accent">
+                          {team.name}
+                        </span>
+                        <span className="rounded bg-muted px-2 py-1 text-xs text-secondary">
+                          {roleLabel[team.role]}
+                        </span>
+                      </span>
+                      {team.description && (
+                        <span className="mt-1 block line-clamp-2 break-words text-sm text-quiet">
+                          {team.description}
+                        </span>
+                      )}
+                    </span>
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                      className="mt-1 text-quiet group-hover:text-accent"
+                    />
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
           <Pager path="/teams" page={result.meta} />
         </section>
-        <section className="self-start rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-base font-semibold">Create a team</h2>
+        <section className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="mb-4 flex items-center gap-2 font-semibold">
+            <Plus size={18} aria-hidden="true" className="text-accent" /> Create
+            a team
+          </h2>
           <TeamForm />
         </section>
       </div>
-    </>
+    </div>
   );
 }

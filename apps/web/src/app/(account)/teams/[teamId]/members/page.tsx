@@ -20,11 +20,11 @@ export default async function MembersPage({
     pageNumber((await searchParams).page),
   );
   return (
-    <TeamHeading team={team}>
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+    <TeamHeading team={team} tab="members">
+      <section className="rounded-lg border border-line bg-surface p-5">
         <h2 className="mb-4 text-base font-semibold">
           Members{' '}
-          <span className="font-normal text-slate-600">
+          <span className="font-normal text-quiet">
             ({result.meta.totalItems})
           </span>
         </h2>

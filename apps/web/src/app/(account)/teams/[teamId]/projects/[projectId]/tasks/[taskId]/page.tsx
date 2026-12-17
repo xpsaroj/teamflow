@@ -72,7 +72,7 @@ export default async function TaskDetails({
   return (
     <ProjectPage project={project} tab="tasks">
       <article className="grid min-w-0 gap-4">
-        <header className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <header className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <nav
             aria-label="Task breadcrumb"
             className="flex min-w-0 flex-wrap items-center gap-2"
@@ -88,7 +88,7 @@ export default async function TaskDetails({
                 <ChevronRight
                   aria-hidden="true"
                   size={15}
-                  className="text-slate-500"
+                  className="text-quiet"
                 />
                 <Link
                   href={listPath + '/' + task.parent.id}
@@ -114,14 +114,14 @@ export default async function TaskDetails({
             <TaskPriorityPill priority={task.priority} />{' '}
             <TaskDue dueDate={task.dueDate} overdue={task.overdue} />
             {task.startDate && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1.5 text-xs text-quiet">
                 <CalendarDays size={15} aria-hidden="true" /> Started{' '}
                 {formatDate(task.startDate)}
               </span>
             )}
           </div>
           {task.description && (
-            <p className="whitespace-pre-wrap text-sm leading-6 break-words text-slate-700">
+            <p className="whitespace-pre-wrap text-sm leading-6 break-words text-secondary">
               {task.description}
             </p>
           )}
@@ -139,12 +139,12 @@ export default async function TaskDetails({
             <TaskFiles task={task} path={path} />
           </div>
           <aside className="grid min-w-0 content-start gap-4">
-            <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4">
+            <section className="grid gap-3 rounded-xl border border-line bg-surface p-4">
               <h3 className="flex items-center gap-2 font-semibold">
                 <UsersRound
                   aria-hidden="true"
                   size={18}
-                  className="text-cyan-800"
+                  className="text-accent"
                 />{' '}
                 Assignees
               </h3>
@@ -161,21 +161,21 @@ export default async function TaskDetails({
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-600">Unassigned</p>
+                <p className="text-sm text-quiet">Unassigned</p>
               )}
             </section>
             {!task.parent && (
-              <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <section className="grid gap-3 rounded-xl border border-line bg-surface p-4">
                 <h3 className="flex items-center gap-2 font-semibold">
                   <GitBranch
                     aria-hidden="true"
                     size={18}
-                    className="text-cyan-800"
+                    className="text-accent"
                   />{' '}
                   Subtasks
                 </h3>
                 {task.subtasks.length ? (
-                  <ul className="grid divide-y divide-slate-100">
+                  <ul className="grid divide-y divide-line">
                     {task.subtasks.map((child) => (
                       <li key={child.id} className="grid gap-2 py-2">
                         <Link
@@ -189,7 +189,7 @@ export default async function TaskDetails({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-600">No subtasks yet.</p>
+                  <p className="text-sm text-quiet">No subtasks yet.</p>
                 )}
                 {task.canEdit && (
                   <Link

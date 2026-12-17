@@ -1,0 +1,35 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { accountPath, withDestination } from './features/auth/destinations';
+
+const sessionCookies = [
+  'teamflow-access',
+  'teamflow-refresh',
+  '__Host-teamflow-access',
+  '__Host-teamflow-refresh',
+];
+
+export function proxy(request: NextRequest) {
+  // Redirect signed-out visitors before the workspace can stream its skeleton.
+  // The API validates sessions and permissions when each page loads its data.
+  if (sessionCookies.some((name) => request.cookies.has(name))) {
+    return NextResponse.next();
+  }
+
+  return NextResponse.redirect(
+    new URL(
+      withDestination('/login', accountPath(request.nextUrl.pathname)),
+      request.url,
+    ),
+  );
+}
+
+export const config = {
+  matcher: [
+    '/dashboard',
+    '/calendar',
+    '/notifications',
+    '/teams/:path*',
+    '/profile',
+    '/settings',
+  ],
+};

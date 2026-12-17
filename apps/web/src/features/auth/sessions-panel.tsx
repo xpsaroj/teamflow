@@ -1,5 +1,6 @@
 'use client';
 
+import { LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
@@ -33,16 +34,24 @@ export function SignOutButton() {
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="relative">
       <button
         type="button"
-        className={textLink}
+        aria-label="Sign out"
+        className="inline-flex min-h-10 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-secondary hover:bg-muted disabled:opacity-60"
         disabled={busy}
         onClick={() => void signOut()}
       >
-        Sign out
+        <LogOut size={17} aria-hidden="true" />
+        <span className="hidden sm:inline">
+          {busy ? 'Signing out…' : 'Sign out'}
+        </span>
       </button>
-      <FormNotice error={failure} />
+      {failure && (
+        <div className="absolute top-full right-0 mt-2 w-56 shadow-sm">
+          <FormNotice error={failure} />
+        </div>
+      )}
     </div>
   );
 }
@@ -79,22 +88,22 @@ export function SessionsPanel({ initial }: { initial: Session[] }) {
     <div className="grid gap-4">
       <FormNotice error={failure} />
       {sessions.length === 0 && (
-        <p className="text-sm text-slate-600">No active sessions.</p>
+        <p className="text-sm text-quiet">No active sessions.</p>
       )}
       <ul className="grid gap-2">
         {sessions.map((session) => (
           <li
             key={session.id}
-            className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-slate-200 p-3"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-line p-3"
           >
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">
                 {session.current ? 'Current device' : 'Other device'}
               </p>
-              <p className="mt-1 text-xs break-words text-slate-600">
+              <p className="mt-1 text-xs break-words text-quiet">
                 {session.userAgent || 'Browser details unavailable'}
               </p>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-quiet">
                 Last active{' '}
                 <time dateTime={session.lastActiveAt}>
                   {formatSessionDate.format(new Date(session.lastActiveAt))} UTC

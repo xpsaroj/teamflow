@@ -22,7 +22,7 @@ export function DistributionChart({
   return (
     <section
       aria-label={title}
-      className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+      className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
     >
       <h2 className="font-semibold">{title}</h2>
       {data.some(({ count }) => count > 0) ? (
@@ -40,11 +40,11 @@ export function DistributionChart({
                 title={title}
                 margin={{ top: 2, right: 14, bottom: 0, left: 0 }}
               >
-                <CartesianGrid horizontal={false} stroke="#e2e8f0" />
+                <CartesianGrid horizontal={false} stroke="var(--ui-line)" />
                 <XAxis
                   type="number"
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: '#475569' }}
+                  tick={{ fontSize: 12, fill: 'var(--ui-quiet)' }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -52,11 +52,20 @@ export function DistributionChart({
                   type="category"
                   dataKey="name"
                   width={82}
-                  tick={{ fontSize: 12, fill: '#334155' }}
+                  tick={{ fontSize: 12, fill: 'var(--ui-secondary)' }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip cursor={{ fill: '#f1f5f9' }} />
+                <Tooltip
+                  cursor={{ fill: 'var(--ui-muted)' }}
+                  contentStyle={{
+                    backgroundColor: 'var(--ui-surface)',
+                    borderColor: 'var(--ui-line)',
+                    borderRadius: 8,
+                    color: 'var(--ui-ink)',
+                  }}
+                  itemStyle={{ color: 'var(--ui-ink)' }}
+                />
                 <Bar
                   dataKey="count"
                   name="Tasks"
@@ -71,7 +80,7 @@ export function DistributionChart({
           <ul className="flex flex-wrap gap-2" aria-label={title + ' counts'}>
             {data.map(({ name, count }) => (
               <li
-                className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700"
+                className="rounded-md bg-muted px-2 py-1 text-xs text-secondary"
                 key={name}
               >
                 {name} <strong className="ml-1 tabular-nums">{count}</strong>
@@ -80,7 +89,7 @@ export function DistributionChart({
           </ul>
         </>
       ) : (
-        <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+        <p className="rounded-md bg-subtle p-3 text-sm text-quiet">
           No tasks to chart yet.
         </p>
       )}

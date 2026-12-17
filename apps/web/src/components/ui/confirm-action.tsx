@@ -51,12 +51,12 @@ export function ConfirmAction({
         onCancel={(event) => {
           if (busy) event.preventDefault();
         }}
-        className="m-auto w-[min(90vw,26rem)] rounded-lg border border-slate-200 bg-white p-5 text-slate-900 backdrop:bg-slate-950/50"
+        className="m-auto w-[min(90vw,26rem)] rounded-lg border border-line bg-surface p-5 text-ink backdrop:bg-backdrop/50"
       >
         <h2 className="text-lg font-semibold" id={title}>
           {label}
         </h2>
-        <p className="mt-2 text-sm text-slate-600" id={description}>
+        <p className="mt-2 text-sm text-quiet" id={description}>
           {details}
         </p>
         <div className="mt-3">

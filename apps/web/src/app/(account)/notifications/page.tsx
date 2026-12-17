@@ -8,6 +8,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import Link from 'next/link';
+import { EmptyState } from '../../../components/ui/empty-state';
 import { textLink } from '../../../components/ui/auth-button';
 import { protectedResponse } from '../../../features/auth/server-session';
 import {
@@ -41,11 +42,11 @@ function NotificationCard({ entry }: { entry: InboxItem }) {
   return (
     <li
       className={
-        'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 p-4 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] ' +
-        (entry.readAt ? 'bg-white' : 'bg-cyan-50/55')
+        'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-b border-line p-4 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] ' +
+        (entry.readAt ? 'bg-surface' : 'bg-accent-faint/55')
       }
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-cyan-100 bg-white text-cyan-800">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-focus bg-surface text-accent">
         <Icon aria-hidden="true" size={18} />
       </span>
       <div className="grid min-w-0 gap-1.5">
@@ -53,25 +54,25 @@ function NotificationCard({ entry }: { entry: InboxItem }) {
           {entry.href ? (
             <Link
               href={entry.href}
-              className="min-w-0 rounded-sm text-sm font-semibold break-words text-cyan-950 underline decoration-slate-300 underline-offset-3 hover:decoration-current focus-visible:outline-2 focus-visible:outline-cyan-800"
+              className="min-w-0 rounded-sm text-sm font-semibold break-words text-accent underline decoration-control underline-offset-3 hover:decoration-current focus-visible:outline-2 focus-visible:outline-focus"
             >
               {entry.title}
             </Link>
           ) : (
-            <span className="min-w-0 text-sm font-medium break-words text-slate-800">
+            <span className="min-w-0 text-sm font-medium break-words text-secondary">
               {entry.title}
             </span>
           )}
           {entry.readAt === null && (
-            <span className="rounded bg-cyan-100 px-1.5 py-0.5 text-[11px] font-medium text-cyan-950">
+            <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent">
               Unread
             </span>
           )}
         </div>
         {entry.body && (
-          <p className="text-sm break-words text-slate-700">{entry.body}</p>
+          <p className="text-sm break-words text-secondary">{entry.body}</p>
         )}
-        <time dateTime={entry.createdAt} className="text-xs text-slate-600">
+        <time dateTime={entry.createdAt} className="text-xs text-quiet">
           {when.format(new Date(entry.createdAt))} UTC
         </time>
       </div>
@@ -83,6 +84,8 @@ function NotificationCard({ entry }: { entry: InboxItem }) {
     </li>
   );
 }
+
+export const metadata = { title: 'Notifications' };
 
 export default async function NotificationsPage({
   searchParams,
@@ -99,21 +102,23 @@ export default async function NotificationsPage({
   );
   return (
     <section className="grid min-w-0 gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-cyan-950 p-5 text-white">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand p-5 text-brand-ink">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-lg bg-white/10">
+          <span className="grid size-11 place-items-center rounded-lg bg-brand-ink/10">
             <Bell aria-hidden="true" size={22} />
           </span>
           <div>
             <h1 className="text-xl font-semibold">Notifications</h1>
-            <p className="text-sm text-cyan-100">{result.unreadCount} unread</p>
+            <p className="text-sm text-brand-muted">
+              {result.unreadCount} unread
+            </p>
           </div>
         </div>
         {result.unreadCount > 0 && <InboxReadButton />}
       </header>
       <nav
         aria-label="Notification filter"
-        className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3"
+        className="flex items-center gap-4 rounded-lg border border-line bg-surface px-4 py-3"
       >
         <Link
           href={endpoint}
@@ -133,21 +138,21 @@ export default async function NotificationsPage({
       {result.data.length ? (
         <ul
           aria-label="Notification history"
-          className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+          className="overflow-hidden rounded-xl border border-line bg-surface"
         >
           {result.data.map((entry) => (
             <NotificationCard key={entry.id} entry={entry} />
           ))}
         </ul>
       ) : (
-        <div className="grid min-h-40 place-content-center justify-items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center">
-          <Bell aria-hidden="true" size={25} className="text-cyan-800" />
-          <p className="text-sm text-slate-700">
-            {view === 'unread'
+        <EmptyState
+          icon={Bell}
+          title={
+            view === 'unread'
               ? 'You’re caught up.'
-              : 'No notifications on this page.'}
-          </p>
-        </div>
+              : 'No notifications on this page.'
+          }
+        />
       )}
       <Pager
         path={endpoint}

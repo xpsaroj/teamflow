@@ -24,6 +24,8 @@ make up
 
 Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
+Choose Light, Dark, or System from the theme control in the header or from Settings. TeamFlow remembers the choice in your browser and applies it on the initial render.
+
 Sign in to see the dashboard or open Calendar for task deadlines. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
 
 Project views and dashboards use Redis to cache frequently requested data. See [workspace caching](docs/caching.md) for expiration, access changes, and Redis outage behavior.

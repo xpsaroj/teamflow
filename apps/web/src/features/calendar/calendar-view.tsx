@@ -1,3 +1,4 @@
+import { controlStyle } from '../../components/ui/form-field';
 import {
   CalendarClock,
   CalendarDays,
@@ -10,7 +11,6 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { AuthButton, textLink } from '../../components/ui/auth-button';
 import { taskPath } from '../tasks/contracts';
-import { controlStyle } from '../tasks/task-visuals';
 import { Pager } from '../teams/team-layout';
 import {
   calendarKey,
@@ -22,10 +22,10 @@ import type { CalendarData, Deadline } from './contracts';
 import { DeadlineList } from './deadline-list';
 
 const priorityColor: Record<Deadline['priority'], string> = {
-  LOW: 'border-slate-400 text-slate-800',
-  MEDIUM: 'border-sky-500 text-sky-950',
-  HIGH: 'border-amber-500 text-amber-950',
-  URGENT: 'border-red-500 text-red-950',
+  LOW: 'border-control text-secondary',
+  MEDIUM: 'border-info text-info',
+  HIGH: 'border-warning text-warning',
+  URGENT: 'border-danger text-danger',
 };
 const daysOfWeek = [
   'Monday',
@@ -37,7 +37,7 @@ const daysOfWeek = [
   'Sunday',
 ];
 const navButton =
-  'grid size-9 place-items-center rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-800';
+  'grid size-9 place-items-center rounded-md border border-control bg-surface text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus';
 
 export function CalendarView({
   range,
@@ -57,14 +57,14 @@ export function CalendarView({
   if (projectId) filter.project = projectId;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-cyan-950 p-5 text-white sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-lg bg-white/10">
+          <span className="grid size-11 place-items-center rounded-lg bg-brand-ink/10">
             <CalendarDays size={22} aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-2xl font-semibold">Calendar</h1>
-            <p className="mt-1 text-sm text-cyan-100">
+            <p className="mt-1 text-sm text-brand-muted">
               Project task deadlines · UTC
             </p>
           </div>
@@ -72,7 +72,7 @@ export function CalendarView({
       </header>
       <section
         aria-labelledby="calendar-period"
-        className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-3 sm:p-5"
+        className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-3 sm:p-5"
       >
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +102,7 @@ export function CalendarView({
           </div>
           <nav
             aria-label="Calendar view"
-            className="flex gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1"
+            className="flex gap-1 rounded-lg border border-line bg-subtle p-1"
           >
             {(['month', 'week'] as const).map((mode) => (
               <Link
@@ -110,10 +110,10 @@ export function CalendarView({
                 href={calendarLink(mode, chosen, projectId)}
                 aria-current={view === mode ? 'page' : undefined}
                 className={
-                  'rounded-md px-3 py-1.5 text-sm font-medium capitalize focus-visible:outline-2 focus-visible:outline-cyan-800 ' +
+                  'rounded-md px-3 py-1.5 text-sm font-medium capitalize focus-visible:outline-2 focus-visible:outline-focus ' +
                   (view === mode
-                    ? 'bg-cyan-100 text-cyan-950'
-                    : 'text-slate-700 hover:bg-slate-200')
+                    ? 'bg-accent-soft text-accent'
+                    : 'text-secondary hover:bg-strong')
                 }
               >
                 {mode}
@@ -144,14 +144,14 @@ export function CalendarView({
           <AuthButton>Apply project filter</AuthButton>
         </Form>
         <div
-          className="grid min-w-0 grid-cols-7 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200"
+          className="grid min-w-0 grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-strong"
           aria-label={view === 'month' ? 'Monthly calendar' : 'Weekly calendar'}
         >
           {daysOfWeek.map((label) => (
             <span
               aria-label={label}
               key={label}
-              className="bg-slate-100 py-2 text-center text-xs font-semibold text-slate-700"
+              className="bg-muted py-2 text-center text-xs font-semibold text-secondary"
             >
               {label.slice(0, 3)}
             </span>
@@ -170,10 +170,10 @@ export function CalendarView({
                 className={
                   'grid min-w-0 content-start gap-1 p-0.5 sm:p-1.5 ' +
                   (isSelected
-                    ? 'bg-cyan-50'
+                    ? 'bg-accent-faint'
                     : inMonth
-                      ? 'bg-white'
-                      : 'bg-slate-50') +
+                      ? 'bg-surface'
+                      : 'bg-subtle') +
                   (view === 'week'
                     ? ' min-h-28 sm:min-h-44'
                     : ' min-h-14 sm:min-h-24')
@@ -187,14 +187,14 @@ export function CalendarView({
                   }
                   aria-current={isSelected ? 'date' : undefined}
                   className={
-                    'mx-auto grid size-7 place-items-center rounded-md text-xs font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-cyan-800 sm:mx-0 ' +
+                    'mx-auto grid size-7 place-items-center rounded-md text-xs font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-focus sm:mx-0 ' +
                     (today
-                      ? 'bg-cyan-900 text-white'
+                      ? 'bg-primary text-brand-ink'
                       : isSelected
-                        ? 'bg-cyan-200 text-cyan-950'
+                        ? 'bg-accent-soft text-accent'
                         : inMonth
-                          ? 'text-slate-900 hover:bg-slate-100'
-                          : 'text-slate-500 hover:bg-slate-100')
+                          ? 'text-ink hover:bg-muted'
+                          : 'text-quiet hover:bg-muted')
                   }
                 >
                   {format(date, 'd')}
@@ -203,7 +203,7 @@ export function CalendarView({
                   <>
                     <Link
                       href={dayLink}
-                      className="mx-auto rounded bg-cyan-100 px-1.5 py-0.5 text-xs font-medium tabular-nums text-cyan-950 sm:hidden"
+                      className="mx-auto rounded bg-accent-soft px-1.5 py-0.5 text-xs font-medium tabular-nums text-accent sm:hidden"
                       aria-label={
                         format(date, 'MMM d') +
                         ', ' +
@@ -224,7 +224,7 @@ export function CalendarView({
                             )}
                             title={task.title}
                             className={
-                              'block truncate rounded-sm border-l-2 bg-slate-100 px-1.5 py-1 text-xs hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-cyan-800 ' +
+                              'block truncate rounded-sm border-l-2 bg-muted px-1.5 py-1 text-xs hover:bg-strong focus-visible:outline-2 focus-visible:outline-focus ' +
                               priorityColor[task.priority] +
                               (task.overdue ? ' font-semibold' : '')
                             }
@@ -240,7 +240,7 @@ export function CalendarView({
                     {item.total > item.tasks.length && (
                       <Link
                         href={dayLink}
-                        className="hidden text-xs font-medium text-cyan-900 hover:underline sm:block"
+                        className="hidden text-xs font-medium text-accent hover:underline sm:block"
                       >
                         +{item.total - item.tasks.length} more
                       </Link>
@@ -255,13 +255,13 @@ export function CalendarView({
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         <section
           id="agenda"
-          className="grid min-w-0 scroll-mt-5 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+          className="grid min-w-0 scroll-mt-5 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
         >
           <h2 className="flex flex-wrap items-center gap-2 font-semibold">
-            <ListTodo aria-hidden="true" size={18} className="text-cyan-800" />{' '}
+            <ListTodo aria-hidden="true" size={18} className="text-accent" />{' '}
             {format(range.selected, 'EEEE, MMMM d')}
             {selected && (
-              <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-xs text-cyan-900">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent">
                 {selected.total} due
               </span>
             )}
@@ -272,12 +272,12 @@ export function CalendarView({
           />
           <Pager path="/calendar" page={result.agenda.meta} search={filter} />
         </section>
-        <section className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
             <CalendarClock
               aria-hidden="true"
               size={18}
-              className="text-cyan-800"
+              className="text-accent"
             />{' '}
             Upcoming deadlines
           </h2>

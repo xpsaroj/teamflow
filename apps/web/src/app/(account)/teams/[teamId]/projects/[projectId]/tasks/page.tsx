@@ -1,6 +1,7 @@
 import { ClipboardList, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { primaryLink } from '../../../../../../../components/ui/auth-button';
+import { EmptyState } from '../../../../../../../components/ui/empty-state';
 import { projectPath } from '../../../../../../../features/projects/contracts';
 import { ProjectPage } from '../../../../../../../features/projects/project-page';
 import {
@@ -50,7 +51,7 @@ export default async function ProjectTasks({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-3 text-xl font-semibold">
             Tasks
-            <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs tabular-nums text-slate-700">
+            <span className="rounded-full bg-strong px-2.5 py-0.5 text-xs tabular-nums text-secondary">
               {result.meta.totalItems}
             </span>
           </h2>
@@ -70,7 +71,7 @@ export default async function ProjectTasks({
         />
         {result.data.length ? (
           <ul
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-100"
+            className="overflow-hidden rounded-xl border border-line bg-surface divide-y divide-line"
             aria-label="Tasks"
           >
             {result.data.map((task) => (
@@ -78,18 +79,14 @@ export default async function ProjectTasks({
             ))}
           </ul>
         ) : (
-          <div className="grid min-h-40 place-content-center justify-items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-            <ClipboardList
-              aria-hidden="true"
-              size={28}
-              className="text-cyan-800"
-            />
-            <p className="text-sm font-medium">
-              {Object.keys(pagerQuery).some((key) => key !== 'sort')
+          <EmptyState
+            icon={ClipboardList}
+            title={
+              Object.keys(pagerQuery).some((key) => key !== 'sort')
                 ? 'No tasks match these filters.'
-                : 'No tasks on this page.'}
-            </p>
-          </div>
+                : 'No tasks on this page.'
+            }
+          />
         )}
         <Pager path={path} page={result.meta} search={pagerQuery} />
       </section>

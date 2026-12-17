@@ -132,7 +132,7 @@ export function PasswordForm({ mode }: { mode: 'reset' | 'change' }) {
 
   if (resetting && token === undefined)
     return (
-      <p role="status" className="text-sm text-slate-600">
+      <p role="status" className="text-sm text-quiet">
         Opening your reset link…
       </p>
     );

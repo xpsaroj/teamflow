@@ -21,14 +21,14 @@ const when = new Intl.DateTimeFormat('en', {
 function CommentBody({ comment }: { comment: Comment }) {
   const names = new Map(comment.mentions.map(({ id, name }) => [id, name]));
   return (
-    <p className="min-w-0 whitespace-pre-wrap text-sm leading-6 break-words text-slate-700">
+    <p className="min-w-0 whitespace-pre-wrap text-sm leading-6 break-words text-secondary">
       {comment.body.split(mentionTokens()).map((piece, index) =>
         index % 2 === 0 ? (
           piece
         ) : (
           <span
             key={index}
-            className="rounded bg-cyan-50 px-1 font-medium text-cyan-900"
+            className="rounded bg-accent-faint px-1 font-medium text-accent"
           >
             @{names.get(piece.toLowerCase()) ?? 'Former member'}
           </span>
@@ -53,19 +53,17 @@ function CommentCard({
   return (
     <li
       id={'comment-' + comment.id}
-      className="grid min-w-0 scroll-mt-4 gap-2 rounded-lg border border-slate-200 px-3 py-3 target:border-cyan-500 target:bg-cyan-50/40"
+      className="grid min-w-0 scroll-mt-4 gap-2 rounded-lg border border-line px-3 py-3 target:border-focus target:bg-accent-faint/40"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <TaskAvatar person={{ id: comment.id, name: author }} />
         <span className="min-w-0 text-sm font-semibold break-words">
           {author}
         </span>
-        <time dateTime={comment.createdAt} className="text-xs text-slate-600">
+        <time dateTime={comment.createdAt} className="text-xs text-quiet">
           {when.format(new Date(comment.createdAt))} UTC
         </time>
-        {comment.editedAt && (
-          <span className="text-xs text-slate-600">Edited</span>
-        )}
+        {comment.editedAt && <span className="text-xs text-quiet">Edited</span>}
       </div>
       {editing && editable ? (
         <CommentComposer
@@ -123,12 +121,12 @@ export function TaskDiscussion({
   return (
     <section
       id="discussion"
-      className="grid min-w-0 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+      className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
     >
       <h3 className="flex items-center gap-2 font-semibold">
-        <MessageSquare size={18} aria-hidden="true" className="text-cyan-800" />{' '}
+        <MessageSquare size={18} aria-hidden="true" className="text-accent" />{' '}
         Discussion
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700 tabular-nums">
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-secondary tabular-nums">
           {page.meta.totalItems}
         </span>
       </h3>
@@ -144,7 +142,7 @@ export function TaskDiscussion({
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-slate-600">No comments yet.</p>
+        <p className="text-sm text-quiet">No comments yet.</p>
       )}
       <Pager
         path={path}

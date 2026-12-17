@@ -17,12 +17,12 @@ export function DeadlineList({
 }) {
   if (!tasks.length)
     return (
-      <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+      <p className="flex items-center gap-2 rounded-lg bg-subtle p-3 text-sm text-quiet">
         <CalendarDays aria-hidden="true" size={17} /> {empty}
       </p>
     );
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="divide-y divide-line">
       {tasks.map((task) => (
         <li
           key={task.id}
@@ -31,13 +31,11 @@ export function DeadlineList({
           <div className="grid min-w-0 gap-1">
             <Link
               href={taskPath(task.teamId, task.projectId, task.id)}
-              className="w-fit min-w-0 rounded-sm text-sm font-semibold break-words text-cyan-950 hover:underline focus-visible:outline-2 focus-visible:outline-cyan-800"
+              className="w-fit min-w-0 rounded-sm text-sm font-semibold break-words text-accent hover:underline focus-visible:outline-2 focus-visible:outline-focus"
             >
               {task.title}
             </Link>
-            <p className="text-xs break-words text-slate-600">
-              {task.projectName}
-            </p>
+            <p className="text-xs break-words text-quiet">{task.projectName}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <TaskStatusPill status={task.status} />

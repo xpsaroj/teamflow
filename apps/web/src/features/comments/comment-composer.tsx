@@ -1,5 +1,6 @@
 'use client';
 
+import { controlStyle } from '../../components/ui/form-field';
 import { AtSign, Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
@@ -10,7 +11,6 @@ import {
   textLink,
 } from '../../components/ui/auth-button';
 import { apiRequest, errorMessage } from '../auth/auth-api';
-import { controlStyle } from '../tasks/task-visuals';
 import {
   mentionCandidateSchema,
   mentionTokens,
@@ -176,7 +176,7 @@ export function CommentComposer({
   const suggestions = lookup?.query === query ? lookup : undefined;
   return (
     <form
-      className="grid min-w-0 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3"
+      className="grid min-w-0 gap-2.5 rounded-lg border border-line bg-subtle p-3"
       onSubmit={(event) => void submit(event)}
     >
       <label htmlFor={inputId} className="text-sm font-medium">
@@ -206,7 +206,7 @@ export function CommentComposer({
       {query !== null && (
         <div
           aria-label="Mention suggestions"
-          className="grid gap-1.5 rounded-md border border-slate-200 bg-white p-2"
+          className="grid gap-1.5 rounded-md border border-line bg-surface p-2"
         >
           <label className="grid gap-1 text-xs font-medium">
             Find a teammate
@@ -238,7 +238,7 @@ export function CommentComposer({
                   <li key={person.id} className="min-w-0">
                     <button
                       type="button"
-                      className="grid w-full min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-800"
+                      className="grid w-full min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus"
                       onClick={() => {
                         insert(person);
                       }}
@@ -246,7 +246,7 @@ export function CommentComposer({
                       <span className="text-sm font-medium break-words">
                         {person.name}
                       </span>
-                      <span className="text-xs break-all text-slate-600">
+                      <span className="text-xs break-all text-quiet">
                         {person.email}
                       </span>
                     </button>
@@ -254,12 +254,12 @@ export function CommentComposer({
                 ))}
               </ul>
             ) : (
-              <p className="p-1 text-xs text-slate-600">
+              <p className="p-1 text-xs text-quiet">
                 No matching project members.
               </p>
             )
           ) : (
-            <p role="status" className="p-1 text-xs text-slate-600">
+            <p role="status" className="p-1 text-xs text-quiet">
               Finding teammates…
             </p>
           )}
