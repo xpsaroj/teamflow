@@ -8,7 +8,7 @@ test('project cards, progress, member assignment and archive controls work in th
   try {
     const page = await browser.newPage({
       baseURL: web,
-      viewport: { width: 1200, height: 900 },
+      viewport: { width: 1440, height: 900 },
     });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -43,6 +43,37 @@ test('project cards, progress, member assignment and archive controls work in th
         path: process.env.PROJECT_SCREENSHOT,
         fullPage: true,
       });
+    const projectNav = page.getByRole('navigation', {
+      name: 'Project',
+      exact: true,
+    });
+    const header = page.locator('[data-project-header]');
+    async function headerGeometry() {
+      const { x, y, width } = await header.boundingBox();
+      return { x, y, width };
+    }
+    const overviewGeometry = await headerGeometry();
+    await projectNav.getByRole('link', { name: 'Board', exact: true }).click();
+    const columns = page.getByRole('region', { name: 'Board columns' });
+    await columns.waitFor();
+    assert.deepEqual(await headerGeometry(), overviewGeometry);
+    assert.equal(
+      await columns.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+      true,
+      'all five columns fit in the wide project workspace',
+    );
+    await projectNav.getByRole('link', { name: 'Tasks', exact: true }).click();
+    await projectNav
+      .getByRole('link', { name: 'Tasks', exact: true })
+      .and(page.locator('[aria-current=page]'))
+      .waitFor();
+    assert.deepEqual(await headerGeometry(), overviewGeometry);
+    await projectNav
+      .getByRole('link', { name: 'Overview', exact: true })
+      .click();
+    await progress.waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(
       await page.evaluate(

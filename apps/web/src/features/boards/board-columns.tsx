@@ -5,25 +5,19 @@ import { useDroppable } from '@dnd-kit/core';
 import {
   ChevronLeft,
   ChevronRight,
-  Ellipsis,
   Layers3,
   MoveLeft,
   MoveRight,
+  Settings2,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { SubmitEvent } from 'react';
-import { AuthButton, textLink } from '../../components/ui/auth-button';
+import { useId, useRef, useState, type SubmitEvent } from 'react';
+import { FormNotice, textLink } from '../../components/ui/auth-button';
 import { taskStatusNames, type Task } from '../tasks/contracts';
+import { taskStatusStyles } from '../tasks/task-visuals';
 import { BoardCard } from './board-card';
 import { boardPageKey, type BoardColumn, type DropLocation } from './contracts';
-
-const accents: Record<BoardColumn['status'], string> = {
-  BACKLOG: 'border-t-slate-400',
-  TODO: 'border-t-sky-500',
-  IN_PROGRESS: 'border-t-cyan-600',
-  IN_REVIEW: 'border-t-violet-500',
-  DONE: 'border-t-emerald-600',
-};
 
 export function BoardLane({
   column,
@@ -47,6 +41,7 @@ export function BoardLane({
   onMove: (task: Task, drop: DropLocation) => void;
 }) {
   const id = 'board-lane-' + column.id;
+  const { icon: Icon, color } = taskStatusStyles[column.status];
   function pageLink(page: number) {
     const params = new URLSearchParams(query);
     const key = boardPageKey[column.status];
@@ -57,18 +52,24 @@ export function BoardLane({
 
   return (
     <section
-      aria-labelledby={id}
+      id={id}
+      aria-labelledby={id + '-title'}
+      tabIndex={-1}
       data-column-status={column.status}
-      className={
-        'grid min-w-0 content-start gap-3 rounded-xl border border-t-4 border-line bg-subtle p-3 ' +
-        accents[column.status]
-      }
+      className="grid min-w-0 content-start gap-2 rounded-xl bg-subtle p-2.5 ring-1 ring-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
     >
-      <header className="flex min-w-0 items-start justify-between gap-2">
-        <div className="min-w-0">
+      <header className="flex min-w-0 items-start gap-2 px-0.5 pt-0.5 pb-1">
+        <span
+          className={
+            'grid size-7 shrink-0 place-items-center rounded-md ' + color
+          }
+        >
+          <Icon aria-hidden="true" size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
           <h3
-            id={id}
-            className="text-sm leading-6 font-semibold break-words text-ink"
+            id={id + '-title'}
+            className="text-sm leading-7 font-semibold text-ink [overflow-wrap:anywhere]"
           >
             {column.name}
           </h3>
@@ -88,7 +89,7 @@ export function BoardLane({
                 ' tasks'
           }
           role="img"
-          className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums text-secondary"
+          className="mt-0.5 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums text-secondary"
         >
           {column.matching === column.total
             ? column.total
@@ -171,13 +172,13 @@ function LaneEnd({
       ref={setNodeRef}
       data-drop-end={column.status}
       className={
-        'grid min-h-9 place-content-center justify-items-center gap-1.5 rounded-md border p-2 text-center text-xs ' +
+        'grid min-h-8 place-content-center justify-items-center gap-1.5 rounded-lg border p-2 text-center text-xs ' +
         (isOver && dragging
           ? 'border-dashed border-focus bg-accent-soft font-medium text-accent'
-          : dragging || empty
+          : dragging
             ? 'border-dashed border-control text-quiet'
             : 'border-transparent text-quiet') +
-        (empty ? ' min-h-20' : '')
+        (empty ? ' min-h-24 bg-surface/70' : '')
       }
     >
       {empty && !dragging && <Layers3 aria-hidden="true" size={17} />}
@@ -195,19 +196,31 @@ function LaneEnd({
 export function ColumnControls({
   columns,
   busy,
+  error,
+  message,
   onRename,
   onReorder,
 }: {
   columns: BoardColumn[];
   busy: boolean;
+  error: string;
+  message: string;
   onRename: (columnId: string, name: string) => void;
   onReorder: (ids: string[]) => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const [changed, setChanged] = useState(false);
+  const secondaryButton =
+    'inline-flex min-h-10 items-center justify-center rounded-lg border border-control px-3 text-sm font-semibold text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-45';
+
   function rename(event: SubmitEvent<HTMLFormElement>, columnId: string) {
     event.preventDefault();
     const name = new FormData(event.currentTarget).get('name');
-    if (typeof name === 'string' && name.trim())
-      onRename(columnId, name.trim());
+    if (typeof name !== 'string' || !name.trim()) return;
+    if (columns.find(({ id }) => id === columnId)?.name === name.trim()) return;
+    setChanged(true);
+    onRename(columnId, name.trim());
   }
   function shift(index: number, offset: number) {
     const current = columns[index];
@@ -215,66 +228,112 @@ export function ColumnControls({
     const ids = columns.map(({ id }) => id);
     ids.splice(index, 1);
     ids.splice(index + offset, 0, current.id);
+    setChanged(true);
     onReorder(ids);
   }
 
   return (
-    <details className="rounded-xl border border-line bg-surface px-4 py-3">
-      <summary className="w-fit cursor-pointer rounded-sm text-sm font-semibold text-accent focus-visible:outline-2 focus-visible:outline-focus">
-        <Ellipsis aria-hidden="true" className="mr-1 inline" size={17} /> Manage
-        columns
-      </summary>
-      <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-        {columns.map((column, index) => (
-          <form
-            key={column.id + ':' + column.name}
-            onSubmit={(event) => {
-              rename(event, column.id);
-            }}
-            className="grid min-w-0 gap-2 rounded-lg border border-line bg-subtle p-3"
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+        className={secondaryButton + ' ml-auto gap-1.5'}
+      >
+        <Settings2 aria-hidden="true" size={16} /> Manage columns
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby={title}
+        onClose={() => {
+          setChanged(false);
+        }}
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-5"
+      >
+        <header className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 id={title} className="text-lg font-semibold">
+              Manage columns
+            </h2>
+            <p className="mt-1 text-sm text-secondary">
+              Rename columns or change their order on the board.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close column settings"
+            onClick={() => dialog.current?.close()}
+            className="grid size-10 shrink-0 place-items-center rounded-lg text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus"
           >
-            <label
-              htmlFor={'column-name-' + column.id}
-              className="text-xs font-medium"
+            <X aria-hidden="true" size={20} />
+          </button>
+        </header>
+        <div className="grid gap-2">
+          {changed && (
+            <FormNotice error={error} success={busy ? undefined : message} />
+          )}
+          {changed && busy && (
+            <p role="status" className="text-sm text-secondary">
+              Saving board…
+            </p>
+          )}
+          {columns.map((column, index) => (
+            <form
+              key={column.id}
+              onSubmit={(event) => {
+                rename(event, column.id);
+              }}
+              className="grid min-w-0 gap-2 rounded-lg bg-subtle p-3"
             >
-              {taskStatusNames[column.status]} column name
-            </label>
-            <div className="flex min-w-0 flex-wrap gap-2">
-              <input
-                id={'column-name-' + column.id}
-                name="name"
-                defaultValue={column.name}
-                required
-                maxLength={48}
-                className={controlStyle + ' min-w-24 flex-1'}
-              />
-              <AuthButton disabled={busy}>Rename</AuthButton>
-            </div>
-            <div className="flex items-center gap-2">
-              <AuthButton
-                type="button"
-                disabled={busy || index === 0}
-                aria-label={'Move ' + column.name + ' column left'}
-                onClick={() => {
-                  shift(index, -1);
-                }}
+              <label
+                htmlFor={'column-name-' + column.id}
+                className="text-xs font-medium"
               >
-                <MoveLeft aria-hidden="true" size={16} />
-              </AuthButton>
-              <AuthButton
-                type="button"
-                disabled={busy || index === columns.length - 1}
-                aria-label={'Move ' + column.name + ' column right'}
-                onClick={() => {
-                  shift(index, 1);
-                }}
-              >
-                <MoveRight aria-hidden="true" size={16} />
-              </AuthButton>
-            </div>
-          </form>
-        ))}
-      </div>
-    </details>
+                {taskStatusNames[column.status]} column name
+              </label>
+              <div className="flex min-w-0 flex-wrap gap-2">
+                <input
+                  key={column.name}
+                  id={'column-name-' + column.id}
+                  name="name"
+                  defaultValue={column.name}
+                  disabled={busy}
+                  required
+                  maxLength={48}
+                  className={controlStyle + ' min-w-24 flex-1'}
+                />
+                <button className={secondaryButton} disabled={busy}>
+                  Rename
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className={secondaryButton}
+                  disabled={busy || index === 0}
+                  aria-label={'Move ' + column.name + ' column left'}
+                  onClick={() => {
+                    shift(index, -1);
+                  }}
+                >
+                  <MoveLeft aria-hidden="true" size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={secondaryButton}
+                  disabled={busy || index === columns.length - 1}
+                  aria-label={'Move ' + column.name + ' column right'}
+                  onClick={() => {
+                    shift(index, 1);
+                  }}
+                >
+                  <MoveRight aria-hidden="true" size={16} />
+                </button>
+              </div>
+            </form>
+          ))}
+        </div>
+      </dialog>
+    </>
   );
 }

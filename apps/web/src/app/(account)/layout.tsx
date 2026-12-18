@@ -10,7 +10,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto grid w-full min-w-0 max-w-4xl content-start gap-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-8 lg:px-8 lg:pb-8 has-[[data-board-page]]:max-w-[100rem] has-[[data-workspace-page]]:max-w-7xl"
+        className="mx-auto grid w-full min-w-0 max-w-4xl content-start gap-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-8 lg:px-8 lg:pb-8 has-[[data-workspace-page]]:max-w-7xl"
       >
         {children}
       </main>

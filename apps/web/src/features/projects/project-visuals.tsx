@@ -12,6 +12,8 @@ import {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { EmptyState } from '../../components/ui/empty-state';
+import { taskStatusNames } from '../tasks/contracts';
+import { taskStatusStyles } from '../tasks/task-visuals';
 import { formatDate } from '../teams/contracts';
 import {
   statusLabels,
@@ -28,11 +30,11 @@ const statusStyles = {
   ARCHIVED: { icon: Archive, color: 'bg-strong text-secondary' },
 };
 const taskSegments = [
-  { status: 'DONE', label: 'Done', color: 'bg-success' },
-  { status: 'IN_REVIEW', label: 'In review', color: 'bg-chart-secondary' },
-  { status: 'IN_PROGRESS', label: 'In progress', color: 'bg-chart-primary' },
-  { status: 'TODO', label: 'To do', color: 'bg-info' },
-  { status: 'BACKLOG', label: 'Backlog', color: 'bg-control' },
+  'DONE',
+  'IN_REVIEW',
+  'IN_PROGRESS',
+  'TODO',
+  'BACKLOG',
 ] as const;
 
 export function ProjectStatus({ status }: { status: Project['status'] }) {
@@ -85,11 +87,11 @@ export function ProjectProgress({
       >
         {breakdown ? (
           taskSegments
-            .filter(({ status }) => progress.counts[status] > 0)
-            .map(({ status, color }) => (
+            .filter((status) => progress.counts[status] > 0)
+            .map((status) => (
               <span
                 key={status}
-                className={'min-w-0 basis-0 ' + color}
+                className={'min-w-0 basis-0 ' + taskStatusStyles[status].meter}
                 style={{ flexGrow: progress.counts[status] }}
               />
             ))
@@ -103,7 +105,6 @@ export function ProjectProgress({
       <p className="text-xs text-quiet">
         {progress.total ? (
           <>
-            {' '}
             {progress.completed} of {progress.total} tasks complete
           </>
         ) : (
@@ -111,22 +112,29 @@ export function ProjectProgress({
         )}
       </p>
       {breakdown && (
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          {taskSegments.map(({ status, color, label }) => (
-            <li
-              key={status}
-              className="flex items-center gap-2 text-sm text-secondary"
-            >
-              <span
-                className={'size-2.5 shrink-0 rounded-sm ' + color}
-                aria-hidden="true"
-              />
-              <span>{label}</span>
-              <strong className="tabular-nums text-ink">
-                {progress.counts[status]}
-              </strong>
-            </li>
-          ))}
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {taskSegments.map((status) => {
+            const { icon: Icon, color } = taskStatusStyles[status];
+            return (
+              <li
+                key={status}
+                className="flex items-center gap-2 rounded-lg bg-subtle px-2.5 py-1.5 text-sm text-secondary"
+              >
+                <span
+                  className={
+                    'grid size-6 shrink-0 place-items-center rounded-md ' +
+                    color
+                  }
+                >
+                  <Icon size={14} aria-hidden="true" />
+                </span>
+                <span>{taskStatusNames[status]}</span>
+                <strong className="tabular-nums text-ink">
+                  {progress.counts[status]}
+                </strong>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

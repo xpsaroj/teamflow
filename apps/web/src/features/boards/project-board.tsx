@@ -14,12 +14,19 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
+import { controlStyle } from '../../components/ui/form-field';
 import { apiRequest, AuthRequestError, errorMessage } from '../auth/auth-api';
 import { boardChangedEvent } from '../realtime/live-updates';
-import { taskStatus, type Task } from '../tasks/contracts';
+import { taskStatus, type Task, type TaskLabel } from '../tasks/contracts';
 import { BoardCardPreview } from './board-card';
 import { BoardLane, ColumnControls } from './board-columns';
-import { boardSchema, type Board, type DropLocation } from './contracts';
+import { BoardFilters } from './board-filters';
+import {
+  boardSchema,
+  type Board,
+  type BoardSearch,
+  type DropLocation,
+} from './contracts';
 
 const dropData = z.object({
   targetStatus: taskStatus,
@@ -75,14 +82,19 @@ export function ProjectBoard({
   path,
   taskPath,
   query,
+  filters,
+  labels,
 }: {
   initial: Board;
   path: string;
   taskPath: string;
   query: string;
+  filters: BoardSearch;
+  labels: TaskLabel[];
 }) {
   const router = useRouter();
   const contextId = useId();
+  const columnsViewport = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
   const dropPointer = useRef<{ x: number; y: number }>(null);
   const [busy, setBusy] = useState(false);
@@ -212,37 +224,74 @@ export function ProjectBoard({
 
   return (
     <div className="grid min-w-0 gap-4">
-      {board.canManage && (
-        <ColumnControls
-          columns={board.columns}
-          busy={busy}
-          onRename={(id, name) => {
-            const nameChanged = board.columns.some(
-              (column) => column.id === id && column.name !== name,
-            );
-            if (nameChanged)
-              void save(
-                '/columns/' + id,
-                { name },
-                {
-                  ...board,
-                  columns: board.columns.map((column) =>
-                    column.id === id ? { ...column, name } : column,
-                  ),
-                },
-                'Column renamed.',
-              );
-          }}
-          onReorder={(ids) => {
-            void save(
-              '/columns/order',
-              { columnIds: ids },
-              reorder(board, ids),
-              'Columns reordered.',
-            );
-          }}
-        />
-      )}
+      <div className="grid min-w-0 gap-3 rounded-xl bg-surface p-3 ring-1 ring-line sm:p-4 @min-[68rem]:grid-cols-[minmax(0,1fr)_auto] @min-[68rem]:items-end">
+        <BoardFilters path={path} filters={filters} labels={labels} />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <label className="min-w-0 @min-[68rem]:hidden">
+            <span className="sr-only">Jump to column</span>
+            <select
+              className={controlStyle + ' max-w-36'}
+              defaultValue=""
+              onChange={(event) => {
+                const viewport = columnsViewport.current;
+                const lane = document.getElementById(
+                  'board-lane-' + event.currentTarget.value,
+                );
+                if (viewport && lane) {
+                  const offset =
+                    lane.getBoundingClientRect().left -
+                    viewport.getBoundingClientRect().left;
+                  viewport.scrollTo({ left: viewport.scrollLeft + offset });
+                  lane.focus({ preventScroll: true });
+                }
+                event.currentTarget.value = '';
+              }}
+            >
+              <option value="" disabled>
+                Go to column
+              </option>
+              {board.columns.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {board.canManage && (
+            <ColumnControls
+              columns={board.columns}
+              busy={busy}
+              error={error}
+              message={message}
+              onRename={(id, name) => {
+                const nameChanged = board.columns.some(
+                  (column) => column.id === id && column.name !== name,
+                );
+                if (nameChanged)
+                  void save(
+                    '/columns/' + id,
+                    { name },
+                    {
+                      ...board,
+                      columns: board.columns.map((column) =>
+                        column.id === id ? { ...column, name } : column,
+                      ),
+                    },
+                    'Column renamed.',
+                  );
+              }}
+              onReorder={(ids) => {
+                void save(
+                  '/columns/order',
+                  { columnIds: ids },
+                  reorder(board, ids),
+                  'Columns reordered.',
+                );
+              }}
+            />
+          )}
+        </div>
+      </div>
       <div
         role="status"
         className={
@@ -288,10 +337,11 @@ export function ProjectBoard({
         }}
       >
         <div
+          ref={columnsViewport}
           aria-label="Board columns"
           role="region"
           tabIndex={0}
-          className="grid min-w-0 auto-cols-[minmax(14rem,1fr)] grid-flow-col items-stretch gap-3 overflow-x-auto rounded-xl pb-4 focus-visible:outline-2 focus-visible:outline-focus"
+          className="grid min-w-0 auto-cols-[minmax(clamp(12rem,76vw,19rem),1fr)] grid-flow-col items-start gap-3 overflow-x-auto overscroll-x-contain rounded-xl px-px pt-px pb-3 focus-visible:outline-2 focus-visible:outline-focus sm:auto-cols-[minmax(13rem,1fr)]"
         >
           {board.columns.map((column) => (
             <BoardLane

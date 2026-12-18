@@ -1,8 +1,8 @@
-import { controlStyle } from '../../components/ui/form-field';
 import { Search } from 'lucide-react';
 import Form from 'next/form';
 import Link from 'next/link';
 import { AuthButton, textLink } from '../../components/ui/auth-button';
+import { controlStyle } from '../../components/ui/form-field';
 import {
   taskPriority,
   taskPriorityNames,
@@ -19,22 +19,22 @@ export function BoardFilters({
   filters: BoardSearch;
   labels: TaskLabel[];
 }) {
+  const hasLabels = labels.length > 0 || Boolean(filters.label);
   return (
     <Form
       action={path}
-      className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3"
+      className="grid min-w-0 grid-cols-2 items-end gap-3 @xl:flex @xl:flex-wrap"
       key={JSON.stringify(filters)}
     >
-      <div className="grid min-w-0 grow basis-48 gap-1.5 text-xs font-medium md:max-w-sm">
-        <label htmlFor="board-search">Search board</label>
+      <label className="col-span-2 grid min-w-0 gap-1.5 text-xs font-semibold @xl:flex-[2_1_12rem]">
+        Search board
         <span className="relative">
           <Search
             aria-hidden="true"
             size={17}
-            className="absolute top-3 left-2.5 text-quiet"
+            className="pointer-events-none absolute top-3 left-2.5 text-quiet"
           />
           <input
-            id="board-search"
             name="search"
             type="search"
             maxLength={120}
@@ -43,11 +43,10 @@ export function BoardFilters({
             className={controlStyle + ' pl-9'}
           />
         </span>
-      </div>
-      <div className="grid min-w-0 grow basis-28 gap-1.5 text-xs font-medium md:max-w-40">
-        <label htmlFor="board-priority">Priority</label>
+      </label>
+      <label className="grid min-w-0 gap-1.5 text-xs font-semibold @xl:flex-[1_1_7rem]">
+        Priority
         <select
-          id="board-priority"
           name="priority"
           defaultValue={filters.priority ?? ''}
           className={controlStyle}
@@ -59,12 +58,11 @@ export function BoardFilters({
             </option>
           ))}
         </select>
-      </div>
-      {labels.length > 0 && (
-        <div className="grid min-w-0 grow basis-28 gap-1.5 text-xs font-medium md:max-w-44">
-          <label htmlFor="board-label">Label</label>
+      </label>
+      {hasLabels && (
+        <label className="grid min-w-0 gap-1.5 text-xs font-semibold @xl:flex-[1_1_7rem]">
+          Label
           <select
-            id="board-label"
             name="label"
             defaultValue={filters.label ?? ''}
             className={controlStyle}
@@ -80,22 +78,26 @@ export function BoardFilters({
               </option>
             ))}
           </select>
-        </div>
+        </label>
       )}
-      <label className="flex min-h-10 items-center gap-2 text-sm text-secondary">
+      <label className="col-start-1 row-start-3 flex min-h-10 items-center gap-2 text-sm text-secondary @xl:col-auto @xl:row-auto">
         <input
           type="checkbox"
           name="overdue"
           value="true"
           defaultChecked={filters.overdue === 'true'}
-          className="size-4 accent-primary"
-        />{' '}
+          className="size-4 shrink-0 accent-primary"
+        />
         Overdue only
       </label>
-      <AuthButton>Apply filters</AuthButton>
-      <Link href={path} className={textLink + ' self-center'}>
-        Clear
-      </Link>
+      <div className="col-start-2 row-start-3 flex flex-wrap items-center gap-2 @xl:col-auto @xl:row-auto">
+        <AuthButton className="px-3">Apply filters</AuthButton>
+        {Object.values(filters).some(Boolean) && (
+          <Link href={path} className={textLink}>
+            Clear filters
+          </Link>
+        )}
+      </div>
     </Form>
   );
 }

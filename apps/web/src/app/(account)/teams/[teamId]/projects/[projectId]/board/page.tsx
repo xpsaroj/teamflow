@@ -2,7 +2,6 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { primaryLink } from '../../../../../../../components/ui/auth-button';
 import { protectedRequest } from '../../../../../../../features/auth/server-session';
-import { BoardFilters } from '../../../../../../../features/boards/board-filters';
 import { ProjectBoard } from '../../../../../../../features/boards/project-board';
 import {
   boardPageKey,
@@ -46,29 +45,28 @@ export default async function BoardPage({
   ]);
 
   return (
-    <div data-board-page className="grid min-w-0 gap-5">
-      <ProjectPage project={project} tab="board">
-        <section className="grid min-w-0 gap-4" aria-labelledby="board-heading">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="board-heading" className="text-xl font-semibold">
-              Kanban board
-            </h2>
-            {board.canEdit && (
-              <Link href={tasks + '/new'} className={primaryLink + ' gap-2'}>
-                <Plus aria-hidden="true" size={17} /> New task
-              </Link>
-            )}
-          </div>
-          <BoardFilters path={path} filters={filters} labels={labels} />
-          <ProjectBoard
-            key={queryString}
-            initial={board}
-            path={path}
-            taskPath={tasks}
-            query={queryString}
-          />
-        </section>
-      </ProjectPage>
-    </div>
+    <ProjectPage project={project} tab="board">
+      <section className="grid min-w-0 gap-4" aria-labelledby="board-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="board-heading" className="text-xl font-semibold">
+            Kanban board
+          </h2>
+          {board.canEdit && (
+            <Link href={tasks + '/new'} className={primaryLink + ' gap-2'}>
+              <Plus aria-hidden="true" size={17} /> New task
+            </Link>
+          )}
+        </div>
+        <ProjectBoard
+          key={queryString}
+          initial={board}
+          path={path}
+          taskPath={tasks}
+          query={queryString}
+          filters={filters}
+          labels={labels}
+        />
+      </section>
+    </ProjectPage>
   );
 }

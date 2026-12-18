@@ -20,12 +20,28 @@ import {
   type TaskPerson,
 } from './contracts';
 
-const statusStyles = {
-  BACKLOG: { icon: CircleDashed, color: 'bg-muted text-secondary' },
-  TODO: { icon: ListTodo, color: 'bg-info-soft text-info' },
-  IN_PROGRESS: { icon: Timer, color: 'bg-accent-soft text-accent' },
-  IN_REVIEW: { icon: Eye, color: 'bg-violet-soft text-violet-ink' },
-  DONE: { icon: CheckCircle2, color: 'bg-success-soft text-success' },
+export const taskStatusStyles = {
+  BACKLOG: {
+    icon: CircleDashed,
+    color: 'bg-muted text-secondary',
+    meter: 'bg-control',
+  },
+  TODO: { icon: ListTodo, color: 'bg-info-soft text-info', meter: 'bg-info' },
+  IN_PROGRESS: {
+    icon: Timer,
+    color: 'bg-accent-soft text-accent',
+    meter: 'bg-chart-primary',
+  },
+  IN_REVIEW: {
+    icon: Eye,
+    color: 'bg-violet-soft text-violet-ink',
+    meter: 'bg-violet-ink',
+  },
+  DONE: {
+    icon: CheckCircle2,
+    color: 'bg-success-soft text-success',
+    meter: 'bg-success',
+  },
 };
 const priorityColor: Record<Task['priority'], string> = {
   LOW: 'text-quiet',
@@ -35,7 +51,7 @@ const priorityColor: Record<Task['priority'], string> = {
 };
 
 export function TaskStatusPill({ status }: { status: Task['status'] }) {
-  const { icon: Icon, color } = statusStyles[status];
+  const { icon: Icon, color } = taskStatusStyles[status];
   return (
     <span
       className={

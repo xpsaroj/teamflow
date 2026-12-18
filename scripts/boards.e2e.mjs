@@ -165,23 +165,26 @@ test('Kanban dragging persists order, rejected moves roll back, and keyboard con
       .waitFor();
     await page.unroute('**/board/tasks/' + brief.id);
 
-    await page.getByText('Manage columns', { exact: true }).click();
-    const name = page.getByLabel('In review column name', { exact: true });
+    await page
+      .getByRole('button', { name: 'Manage columns', exact: true })
+      .click();
+    const settings = page.getByRole('dialog', { name: 'Manage columns' });
+    const name = settings.getByLabel('In review column name', { exact: true });
     await name.fill('Peer review');
     await name
       .locator('..')
       .getByRole('button', { name: 'Rename', exact: true })
       .click();
-    await page
-      .getByRole('heading', { name: 'Peer review', exact: true })
-      .waitFor();
-    await page
+    await settings.getByText('Column renamed.', { exact: true }).waitFor();
+    await settings
       .getByRole('button', {
         name: 'Move Peer review column left',
         exact: true,
       })
       .click();
-    await page.getByText('Columns reordered.', { exact: true }).waitFor();
+    await settings.getByText('Columns reordered.', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await settings.waitFor({ state: 'hidden' });
     await page.reload();
     await page
       .getByRole('heading', { name: 'Peer review', exact: true })
@@ -196,6 +199,17 @@ test('Kanban dragging persists order, rejected moves roll back, and keyboard con
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
+      true,
+    );
+    const columns = page.getByRole('region', { name: 'Board columns' });
+    await page
+      .getByRole('combobox', { name: 'Jump to column' })
+      .selectOption({ label: 'Done' });
+    assert.ok(await columns.evaluate((element) => element.scrollLeft > 0));
+    assert.equal(
+      await page
+        .locator('[data-column-status="DONE"]')
+        .evaluate((element) => element === document.activeElement),
       true,
     );
     const move = page

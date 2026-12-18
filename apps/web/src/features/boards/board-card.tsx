@@ -69,7 +69,7 @@ export function BoardCard({
         <div className="flex min-w-0 items-start gap-2">
           <Link
             href={path + '/' + task.id}
-            className="min-w-0 flex-1 rounded-sm text-sm font-semibold break-words text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+            className="min-w-0 flex-1 rounded-sm text-sm font-semibold text-ink [overflow-wrap:anywhere] hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
           >
             {task.title}
           </Link>
@@ -107,7 +107,9 @@ export function BoardCard({
 export function BoardCardPreview({ task }: { task: Task }) {
   return (
     <div className="pointer-events-none grid gap-2 rounded-lg border border-focus bg-surface p-3 text-ink shadow-lg">
-      <span className="text-sm font-semibold break-words">{task.title}</span>
+      <span className="text-sm font-semibold [overflow-wrap:anywhere]">
+        {task.title}
+      </span>
       <BoardCardFacts task={task} />
     </div>
   );
@@ -131,25 +133,29 @@ function BoardCardFacts({ task }: { task: Task }) {
           ))}
         </div>
       )}
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-1.5">
-        <TaskDue dueDate={task.dueDate} overdue={task.overdue} />
-        {task.assignees.length > 0 && (
-          <span
-            role="img"
-            aria-label={task.assignees.map(({ name }) => name).join(', ')}
-            className="flex -space-x-1"
-          >
-            {task.assignees.slice(0, 2).map((person) => (
-              <TaskAvatar key={person.id} person={person} />
-            ))}
-            {task.assignees.length > 2 && (
-              <span className="grid size-8 place-items-center rounded-full border border-surface bg-muted text-xs text-secondary">
-                +{task.assignees.length - 2}
-              </span>
-            )}
-          </span>
-        )}
-      </div>
+      {(task.dueDate || task.assignees.length > 0) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {task.dueDate && (
+            <TaskDue dueDate={task.dueDate} overdue={task.overdue} />
+          )}
+          {task.assignees.length > 0 && (
+            <span
+              role="img"
+              aria-label={task.assignees.map(({ name }) => name).join(', ')}
+              className="ml-auto flex -space-x-1"
+            >
+              {task.assignees.slice(0, 2).map((person) => (
+                <TaskAvatar key={person.id} person={person} />
+              ))}
+              {task.assignees.length > 2 && (
+                <span className="grid size-8 place-items-center rounded-full border border-surface bg-muted text-xs text-secondary">
+                  +{task.assignees.length - 2}
+                </span>
+              )}
+            </span>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -172,13 +178,12 @@ function MoveMenu({
   const id = useId();
   const [target, setTarget] = useState<ColumnStatus>(task.status);
   return (
-    <details className="border-t border-line pt-1.5">
+    <details>
       <summary
         aria-label={'Move ' + task.title}
-        className="w-fit cursor-pointer rounded-sm px-1 py-1 text-xs font-medium text-accent focus-visible:outline-2 focus-visible:outline-focus"
+        className="inline-flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md bg-subtle px-2 text-xs font-medium text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
       >
-        <ArrowLeftRight size={13} aria-hidden="true" className="mr-1 inline" />{' '}
-        Move
+        <ArrowLeftRight size={13} aria-hidden="true" /> Move
       </summary>
       <div className="grid gap-2 pt-2">
         <div className="flex flex-wrap gap-1.5">

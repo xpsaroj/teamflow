@@ -52,9 +52,12 @@ export function ProjectPage({
       : []),
   ];
   return (
-    <>
-      <header className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
-        <div className="bg-surface px-5 py-6 text-ink sm:px-7">
+    <div className="grid min-w-0 gap-5">
+      <header
+        data-project-header
+        className="min-w-0 rounded-2xl bg-surface p-2.5 ring-1 ring-line sm:p-3"
+      >
+        <div className="px-3 pt-2 pb-4 sm:px-4 sm:pt-3 sm:pb-5">
           <Link
             href={
               project.status === 'ARCHIVED' ? parent + '?view=archived' : parent
@@ -63,35 +66,37 @@ export function ProjectPage({
           >
             <ArrowLeft aria-hidden="true" size={16} /> All projects
           </Link>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
               <FolderKanban aria-hidden="true" size={23} />
             </span>
-            <h1 className="min-w-0 break-words text-2xl font-semibold sm:text-3xl">
+            <h1 className="min-w-0 text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
               {project.name}
             </h1>
             <ProjectStatus status={project.status} />
           </div>
         </div>
-        <nav aria-label="Project" className="flex flex-wrap gap-1 px-3 sm:px-5">
+        <nav
+          aria-label="Project"
+          className="flex min-w-0 flex-wrap gap-1 rounded-xl bg-subtle p-1.5"
+        >
           {tabs.map(({ id, label, icon: Icon, href }) => (
             <Link
               key={id}
               href={href}
               aria-current={id === tab ? 'page' : undefined}
               className={
-                'inline-flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-accent focus-visible:outline-2 focus-visible:outline-focus ' +
-                (id === tab
-                  ? 'border-focus text-accent'
-                  : 'border-transparent text-quiet')
+                'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus ' +
+                (id === tab ? 'bg-accent-soft text-accent' : 'text-secondary')
               }
             >
-              <Icon aria-hidden="true" size={16} /> {label}
+              <Icon aria-hidden="true" size={16} className="hidden sm:block" />{' '}
+              {label}
             </Link>
           ))}
         </nav>
       </header>
       {children}
-    </>
+    </div>
   );
 }
