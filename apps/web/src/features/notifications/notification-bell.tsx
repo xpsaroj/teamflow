@@ -7,7 +7,13 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '../auth/auth-api';
 import { notificationReadEvent, unreadCountSchema } from './contracts';
 
-export function NotificationBell() {
+export function NotificationBell({
+  className,
+  onNavigate,
+}: {
+  className: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -47,14 +53,15 @@ export function NotificationBell() {
           : 'Notifications'
       }
       aria-current={pathname === '/notifications' ? 'page' : undefined}
-      className="relative inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-secondary hover:bg-muted aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+      className={className}
+      onNavigate={onNavigate}
     >
       <Bell aria-hidden="true" size={18} />
-      <span className="hidden sm:inline">Notifications</span>
+      <span>Notifications</span>
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="min-w-5 rounded-full bg-primary-hover px-1 py-0.5 text-center text-[10px] font-semibold tabular-nums text-on-primary"
+          className="ml-auto min-w-5 rounded-full bg-primary-hover px-1 py-0.5 text-center text-[10px] font-semibold tabular-nums text-on-primary"
         >
           {unread > 99 ? '99+' : unread}
         </span>

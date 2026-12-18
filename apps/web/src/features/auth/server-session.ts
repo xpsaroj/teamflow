@@ -4,20 +4,51 @@ import { withDestination } from './destinations';
 import { z } from 'zod';
 import { parseEnvelope, profileSchema, sessionListSchema } from './contracts';
 
+const accessCookies = ['teamflow-access', '__Host-teamflow-access'];
+const refreshCookies = ['teamflow-refresh', '__Host-teamflow-refresh'];
+
+async function requestAccountApi(
+  path: string,
+  cookie: string,
+): Promise<Response> {
+  const api = new URL(path, process.env.API_URL ?? 'http://server:4000');
+  return fetch(api, {
+    headers: { cookie },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(5_000),
+  });
+}
+
+export async function continueSignedIn(
+  destination: string,
+  restore = false,
+): Promise<void> {
+  const store = await cookies();
+  const hasRefresh = refreshCookies.some((name) => !!store.get(name)?.value);
+  if (!hasRefresh && !accessCookies.some((name) => !!store.get(name)?.value))
+    return;
+
+  let response: Response;
+  try {
+    response = await requestAccountApi('/api/auth/me', store.toString());
+  } catch {
+    return;
+  }
+  if (response.ok) redirect(destination);
+  if (restore && response.status === 401 && hasRefresh) {
+    redirect(withDestination('/session', destination));
+  }
+}
+
 export async function protectedResponse<T extends z.ZodType>(
   path: string,
   schema: T,
   destination: string,
 ): Promise<z.infer<T>> {
   const store = await cookies();
-  const api = new URL(path, process.env.API_URL ?? 'http://server:4000');
-  const response = await fetch(api, {
-    headers: { cookie: store.toString() },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(5_000),
-  });
+  const response = await requestAccountApi(path, store.toString());
   if (response.status === 401) {
-    if (store.has('teamflow-refresh') || store.has('__Host-teamflow-refresh')) {
+    if (refreshCookies.some((name) => store.has(name))) {
       redirect('/session?next=' + encodeURIComponent(destination));
     }
     redirect(withDestination('/login', destination));

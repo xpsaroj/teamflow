@@ -54,17 +54,17 @@ export function ProjectPage({
   return (
     <>
       <header className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
-        <div className="bg-brand px-5 py-6 text-brand-ink sm:px-7">
+        <div className="bg-surface px-5 py-6 text-ink sm:px-7">
           <Link
             href={
               project.status === 'ARCHIVED' ? parent + '?view=archived' : parent
             }
-            className="inline-flex items-center gap-2 rounded-sm text-sm text-brand-muted hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="inline-flex items-center gap-2 rounded-sm text-sm text-secondary hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             <ArrowLeft aria-hidden="true" size={16} /> All projects
           </Link>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/12">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
               <FolderKanban aria-hidden="true" size={23} />
             </span>
             <h1 className="min-w-0 break-words text-2xl font-semibold sm:text-3xl">

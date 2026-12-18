@@ -6,6 +6,7 @@ export default {
   output: 'standalone',
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
   poweredByHeader: false,
+  devIndicators: false,
   async rewrites() {
     return [
       {

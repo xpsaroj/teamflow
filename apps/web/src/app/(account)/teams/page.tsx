@@ -16,13 +16,13 @@ export default async function TeamsPage({
   const result = await teamsPage(pageNumber((await searchParams).page));
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex items-center gap-3 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/10">
+      <header className="flex items-center gap-3 rounded-xl bg-surface p-5 text-ink sm:p-7">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
           <UsersRound size={23} aria-hidden="true" />
         </span>
         <div>
           <h1 className="text-2xl font-semibold">Teams</h1>
-          <p className="mt-1 text-sm text-brand-muted">
+          <p className="mt-1 text-sm text-secondary">
             {result.meta.totalItems}{' '}
             {result.meta.totalItems === 1 ? 'team' : 'teams'}
           </p>

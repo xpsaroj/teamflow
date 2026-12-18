@@ -22,9 +22,9 @@ make up
 - Prometheus at http://localhost:9090
 - Grafana at http://localhost:3001
 
-Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
+The public site includes Home, About, Getting started, and service status at `/status`. Returning to Home with an active session opens the dashboard. Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
-Choose Light, Dark, or System from the theme control in the header or from Settings. TeamFlow remembers the choice in your browser and applies it on the initial render.
+Choose Light, Dark, or System from the public header, the workspace sidebar, or Settings. On narrow screens, open Workspace menu to reach the sidebar. TeamFlow remembers the choice in your browser and applies it on the initial render.
 
 Sign in to see the dashboard or open Calendar for task deadlines. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
 
@@ -123,3 +123,14 @@ On Linux, Redis expects the Docker host to set `vm.overcommit_memory=1` for reli
 - The repository root contains the pnpm workspace, shared TypeScript and formatting settings, and Compose files.
 
 Build stages install dependencies from the pnpm lockfile. Production uses the Next.js standalone output and NestJS runtime dependencies. Both app processes run as the unprivileged Node user.
+
+<details>
+<summary>Homepage artwork</summary>
+
+[Student team photograph](apps/web/public/images/student-team.webp) was created with the built-in imagegen tool and optimized to WebP in Docker.
+
+Prompt used
+
+> Use case: photorealistic-natural. Asset: landscape website hero (3:2). A candid editorial photo of three diverse college-age student teammates working together around a light oak table in a bright, modern campus studio, genuinely engaged with one another, one showing an open notebook to the others, one open laptop and an understated sage-green notebook on the table. Shoot at seated eye level, medium-wide, keep their heads and hands safely away from the image edges. Natural window light, warm cream walls, fresh apple-green and sage details, charcoal and denim clothes, subtle natural grain. Sophisticated college editorial, authentic and lively, no poses for camera. No logos, text, watermarks, interface overlays or gradients.
+
+</details>

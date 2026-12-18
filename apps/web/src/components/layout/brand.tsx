@@ -1,14 +1,21 @@
-import { Layers3 } from 'lucide-react';
+import { Sprout } from 'lucide-react';
 import Link from 'next/link';
 
-export function Brand({ href = '/' }: { href?: string }) {
+export function Brand({
+  href = '/',
+  onNavigate,
+}: {
+  href?: string;
+  onNavigate?: () => void;
+}) {
   return (
     <Link
       href={href}
-      className="inline-flex w-fit shrink-0 items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight text-ink"
+      onNavigate={onNavigate}
+      className="inline-flex w-fit shrink-0 items-center gap-2.5 rounded-lg text-xl font-bold tracking-tight text-ink"
     >
-      <span className="grid size-9 place-items-center rounded-lg bg-brand text-brand-ink">
-        <Layers3 size={20} aria-hidden="true" />
+      <span className="grid size-10 place-items-center rounded-xl bg-primary text-on-primary">
+        <Sprout size={20} aria-hidden="true" />
       </span>
       TeamFlow
     </Link>

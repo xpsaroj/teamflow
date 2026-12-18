@@ -73,9 +73,19 @@ test('project teammates collaborate in comments and follow mention links from th
     await recipient
       .getByRole('heading', { name: 'Notifications', exact: true })
       .waitFor();
-    await recipient
+    const menu = recipient.getByRole('button', {
+      name: 'Workspace menu',
+      exact: true,
+    });
+    const drawer = recipient.getByRole('dialog', {
+      name: 'Workspace menu',
+      exact: true,
+    });
+    await menu.click();
+    await drawer
       .getByRole('link', { name: /^Notifications, \d+ unread$/ })
       .waitFor();
+    await drawer.getByRole('button', { name: 'Close workspace menu' }).click();
     const entry = recipient.locator('a[href$="' + id + '"]');
     await entry.waitFor();
     assert.equal(await entry.textContent(), 'You were mentioned in a comment');
@@ -97,7 +107,8 @@ test('project teammates collaborate in comments and follow mention links from th
         .count(),
       0,
     );
-    await recipient.getByRole('link', { name: /Notifications/ }).click();
+    await menu.click();
+    await drawer.getByRole('link', { name: /Notifications/ }).click();
     const row = recipient
       .locator('li')
       .filter({ has: recipient.locator('a[href$="' + id + '"]') });
@@ -113,9 +124,11 @@ test('project teammates collaborate in comments and follow mention links from th
     await recipient
       .getByRole('button', { name: 'Mark all as read', exact: true })
       .waitFor({ state: 'hidden' });
-    await recipient
+    await menu.click();
+    await drawer
       .getByRole('link', { name: 'Notifications', exact: true })
       .waitFor();
+    await drawer.getByRole('button', { name: 'Close workspace menu' }).click();
     await recipient
       .getByRole('navigation', { name: 'Notification filter', exact: true })
       .getByRole('link', { name: 'Unread', exact: true })

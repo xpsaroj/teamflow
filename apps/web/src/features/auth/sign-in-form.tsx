@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
@@ -21,6 +21,10 @@ import {
   profileSchema,
 } from './contracts';
 
+const subscribe = () => () => undefined;
+const clientReady = () => true;
+const serverPending = () => false;
+
 const fields = z.object({
   name: z.string().optional(),
   email: emailField,
@@ -37,6 +41,7 @@ export function SignInForm({
   destination?: string;
 }) {
   const registering = mode === 'register';
+  const ready = useSyncExternalStore(subscribe, clientReady, serverPending);
   const schema = fields.superRefine(({ name, password }, ctx) => {
     if (!registering) return;
     const displayName = nameField.safeParse(name ?? '');
@@ -80,6 +85,7 @@ export function SignInForm({
     <>
       <form
         className="grid gap-4"
+        method="post"
         onSubmit={(event) => void submit(event)}
         noValidate
       >
@@ -88,6 +94,7 @@ export function SignInForm({
           <FormField
             id="name"
             label="Name"
+            disabled={!ready}
             autoComplete="name"
             maxLength={80}
             {...register('name')}
@@ -97,6 +104,7 @@ export function SignInForm({
         <FormField
           id="email"
           label="Email"
+          disabled={!ready}
           type="email"
           autoComplete="email"
           {...register('email')}
@@ -105,6 +113,7 @@ export function SignInForm({
         <FormField
           id="password"
           label="Password"
+          disabled={!ready}
           type="password"
           autoComplete={registering ? 'new-password' : 'current-password'}
           {...register('password')}
@@ -115,7 +124,7 @@ export function SignInForm({
             Forgot password?
           </Link>
         )}
-        <AuthButton disabled={isSubmitting}>
+        <AuthButton disabled={!ready || isSubmitting}>
           {isSubmitting
             ? 'Please wait…'
             : registering

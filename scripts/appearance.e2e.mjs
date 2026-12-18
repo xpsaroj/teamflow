@@ -11,7 +11,7 @@ async function appearance(page, preference, scheme) {
       return (
         root.dataset.theme === theme &&
         background ===
-          (expected === 'dark' ? 'rgb(16, 22, 23)' : 'rgb(245, 247, 246)')
+          (expected === 'dark' ? 'rgb(16, 17, 20)' : 'rgb(246, 247, 249)')
       );
     },
     [preference, scheme],
@@ -59,7 +59,7 @@ test('theme follows the system and saved themes apply before JavaScript runs', a
       await initialPage
         .locator('html')
         .evaluate((element) => getComputedStyle(element).backgroundColor),
-      'rgb(16, 22, 23)',
+      'rgb(16, 17, 20)',
     );
     await noScript.close();
 
@@ -116,7 +116,17 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
     await page
       .getByRole('heading', { name: 'Dashboard', exact: true })
       .waitFor();
-    const navigation = page.getByRole('navigation', {
+    const menu = page.getByRole('button', {
+      name: 'Workspace menu',
+      exact: true,
+    });
+    const drawer = page.getByRole('dialog', {
+      name: 'Workspace menu',
+      exact: true,
+    });
+    await drawer.waitFor({ state: 'hidden' });
+    await menu.click();
+    const navigation = drawer.getByRole('navigation', {
       name: 'Workspace',
       exact: true,
     });
@@ -135,6 +145,7 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
     await navigation
       .getByRole('link', { name: 'Settings', exact: true })
       .click();
+    await drawer.waitFor({ state: 'hidden' });
     await page
       .getByRole('heading', { name: 'Appearance', exact: true })
       .waitFor();
@@ -142,10 +153,18 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
       .getByRole('combobox', { name: 'Color theme', exact: true })
       .selectOption('dark');
     await appearance(page, 'dark', 'dark');
+    await menu.click();
     assert.equal(
-      await page.getByRole('combobox', { name: 'Quick theme' }).inputValue(),
+      await drawer.getByRole('combobox', { name: 'Quick theme' }).inputValue(),
       'dark',
     );
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden' });
+    assert.equal(
+      await menu.evaluate((element) => document.activeElement === element),
+      true,
+    );
+    await menu.click();
     await assertNoHorizontalOverflow(page);
 
     await navigation.getByRole('link', { name: 'Teams', exact: true }).click();
@@ -174,10 +193,95 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
       'An unsaved team',
     );
     await page.unroute('**/api/teams');
-    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await menu.click();
+    await drawer.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
     await appearance(page, 'dark', 'dark');
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the public site renders and a returning signed-in visitor reaches the dashboard', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage({
+      baseURL: web,
+      viewport: { width: 390, height: 840 },
+    });
+    await page.goto('/');
+    await page
+      .getByRole('heading', { name: 'Good work grows together.' })
+      .waitFor();
+    const photo = page.getByRole('img', {
+      name: 'Three students planning their project together around a table',
+    });
+    await photo.evaluate((image) => image.decode());
+    await assertNoHorizontalOverflow(page);
+
+    const site = page.getByRole('navigation', { name: 'Site', exact: true });
+    await site.getByRole('link', { name: 'About', exact: true }).click();
+    await page.getByRole('heading', { name: 'About TeamFlow' }).waitFor();
+    await site
+      .getByRole('link', { name: 'Getting started', exact: true })
+      .click();
+    await page.getByRole('heading', { name: 'Getting started' }).waitFor();
+    await page
+      .getByRole('link', { name: 'Service status', exact: true })
+      .click();
+    await page.getByText('Operational', { exact: true }).waitFor();
+
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+    const registered = await page.request.post('/api/auth/register', {
+      headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
+      data: {
+        name: 'Returning visitor',
+        email: `returning-${crypto.randomUUID()}@example.test`,
+        password: 'Teamflow-Returning-2026!',
+      },
+    });
+    assert.equal(registered.status(), 201);
+    for (const path of ['/', '/login', '/register']) {
+      await page.goto(path);
+      await page.waitForURL('**/dashboard');
+    }
+
+    // Let the workspace disconnect before simulating a later visit with an expired access cookie.
+    await page.goto('/about');
+    await page.getByRole('heading', { name: 'About TeamFlow' }).waitFor();
+    await page.context().clearCookies({ name: 'teamflow-access' });
+    const refresh = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/auth/refresh' &&
+        response.request().method() === 'POST',
+    );
+    await page.goto('/');
+    assert.equal((await refresh).status(), 200);
+    await page.waitForURL('**/dashboard');
+    await page
+      .getByRole('heading', { name: 'Dashboard', exact: true })
+      .waitFor();
+    await page.setViewportSize({ width: 1280, height: 700 });
+    const sidebar = page.getByRole('complementary', {
+      name: 'Workspace sidebar',
+      exact: true,
+    });
+    await sidebar.waitFor();
+    assert.equal(await page.getByRole('banner').count(), 0);
+    const sidebarTop = (await sidebar.boundingBox()).y;
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForFunction(() => window.scrollY > 0);
+    assert.equal((await sidebar.boundingBox()).y, sidebarTop);
+    await sidebar
+      .getByRole('button', { name: 'Sign out', exact: true })
+      .click();
+    await page.waitForURL('**/login');
+    await page.goto('/');
+    await page
+      .getByRole('heading', { name: 'Good work grows together.' })
+      .waitFor();
   } finally {
     await browser.close();
   }

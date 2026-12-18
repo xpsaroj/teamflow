@@ -29,8 +29,8 @@ const statusStyles = {
 };
 const taskSegments = [
   { status: 'DONE', label: 'Done', color: 'bg-success' },
-  { status: 'IN_REVIEW', label: 'In review', color: 'bg-chart-purple' },
-  { status: 'IN_PROGRESS', label: 'In progress', color: 'bg-chart-teal' },
+  { status: 'IN_REVIEW', label: 'In review', color: 'bg-chart-secondary' },
+  { status: 'IN_PROGRESS', label: 'In progress', color: 'bg-chart-primary' },
   { status: 'TODO', label: 'To do', color: 'bg-info' },
   { status: 'BACKLOG', label: 'Backlog', color: 'bg-control' },
 ] as const;

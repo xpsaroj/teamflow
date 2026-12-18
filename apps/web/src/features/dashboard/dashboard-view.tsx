@@ -70,33 +70,60 @@ const stats = [
 export function DashboardView({ data }: { data: Dashboard }) {
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface p-5 text-ink sm:p-8">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-ink/10">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
             <LayoutDashboard aria-hidden="true" size={22} />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold">Dashboard</h1>
-            <p className="mt-1 text-sm text-brand-muted">
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="mt-1 text-sm text-secondary">
               Your work and team progress
             </p>
           </div>
         </div>
-        <Link
-          href="/calendar"
-          className={primaryLink + ' gap-2 ring-1 ring-brand-ink/35'}
-        >
+        <Link href="/calendar" className={primaryLink + ' gap-2'}>
           <CalendarDays aria-hidden="true" size={17} /> Open calendar
         </Link>
       </header>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <section className="grid min-w-0 content-start gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <ClipboardList
+              aria-hidden="true"
+              size={18}
+              className="text-accent"
+            />{' '}
+            My tasks
+          </h2>
+          <DeadlineList
+            tasks={data.myTasks}
+            empty="You have no open assigned tasks."
+          />
+        </section>
+        <section className="grid min-w-0 content-start gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <CalendarClock
+              aria-hidden="true"
+              size={18}
+              className="text-accent"
+            />{' '}
+            Upcoming deadlines
+          </h2>
+          <DeadlineList
+            tasks={data.upcoming}
+            empty="No open deadlines in the next seven days."
+          />
+        </section>
+      </div>
       <dl
         aria-label="Workspace statistics"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7"
+        className="grid grid-cols-2 gap-1 min-[360px]:grid-cols-3 rounded-2xl bg-surface p-1 shadow-xs sm:grid-cols-4 xl:grid-cols-7"
       >
         {stats.map(({ key, label, icon: Icon, color }) => (
           <div
             key={key}
-            className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface p-3 sm:p-4"
+            className="grid min-w-0 content-start gap-2 p-3 sm:p-4"
           >
             <span
               className={'grid size-8 place-items-center rounded-md ' + color}
@@ -120,7 +147,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
             name: taskStatusNames[key],
             count,
           }))}
-          color="var(--ui-chart-teal)"
+          color="var(--ui-chart-primary)"
         />
         <DistributionChart
           title="Tasks by priority"
@@ -128,38 +155,8 @@ export function DashboardView({ data }: { data: Dashboard }) {
             name: taskPriorityNames[key],
             count,
           }))}
-          color="var(--ui-chart-purple)"
+          color="var(--ui-chart-secondary)"
         />
-      </div>
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
-        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <ClipboardList
-              aria-hidden="true"
-              size={18}
-              className="text-accent"
-            />{' '}
-            My tasks
-          </h2>
-          <DeadlineList
-            tasks={data.myTasks}
-            empty="You have no open assigned tasks."
-          />
-        </section>
-        <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <CalendarClock
-              aria-hidden="true"
-              size={18}
-              className="text-accent"
-            />{' '}
-            Upcoming deadlines
-          </h2>
-          <DeadlineList
-            tasks={data.upcoming}
-            empty="No open deadlines in the next seven days."
-          />
-        </section>
       </div>
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">

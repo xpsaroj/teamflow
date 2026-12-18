@@ -17,7 +17,15 @@ test('task screens support creation, editing, assignment, checklists, files and 
     await page
       .getByLabel('Password', { exact: true })
       .fill('Teamflow-Demo-2026!');
+    const login = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/auth/login' &&
+        response.request().method() === 'POST',
+    );
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    const signedIn = await login;
+    assert.equal(signedIn.status(), 200, 'Sign-in request failed');
+    await page.waitForURL('**/teams');
     await page
       .getByRole('link', { name: 'Campus Design Lab', exact: true })
       .click();

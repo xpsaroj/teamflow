@@ -1,4 +1,5 @@
 import { accountPath } from '../../../features/auth/destinations';
+import { continueSignedIn } from '../../../features/auth/server-session';
 import { SignInForm } from '../../../features/auth/sign-in-form';
 
 export const metadata = { title: 'Sign in' };
@@ -9,6 +10,8 @@ export default async function LoginPage({
   searchParams: Promise<{ expired?: string; password?: string; next?: string }>;
 }) {
   const params = await searchParams;
+  const destination = accountPath(params.next);
+  await continueSignedIn(destination);
   const notice =
     params.password === 'updated'
       ? 'Your password was updated. Sign in with your new password.'
@@ -18,11 +21,7 @@ export default async function LoginPage({
   return (
     <>
       <h1 className="mb-5 text-xl font-semibold">Sign in</h1>
-      <SignInForm
-        mode="login"
-        notice={notice}
-        destination={accountPath(params.next)}
-      />
+      <SignInForm mode="login" notice={notice} destination={destination} />
     </>
   );
 }

@@ -51,21 +51,21 @@ export function TeamHeading({
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
       <header className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="grid gap-4 bg-brand px-5 py-5 text-brand-ink sm:px-7">
+        <div className="grid gap-4 bg-surface px-5 py-5 text-ink sm:px-7">
           <Link
-            className="inline-flex w-fit items-center gap-2 rounded-sm text-sm text-brand-muted hover:text-brand-ink"
+            className="inline-flex w-fit items-center gap-2 rounded-sm text-sm text-secondary hover:text-ink"
             href="/teams"
           >
             <ArrowLeft size={16} aria-hidden="true" /> All teams
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-ink/10">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
               <UsersRound size={21} aria-hidden="true" />
             </span>
             <h1 className="min-w-0 text-2xl font-semibold break-words">
               {team.name}
             </h1>
-            <span className="rounded-md bg-brand-ink/12 px-2 py-1 text-xs font-medium text-brand-ink">
+            <span className="rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent">
               {roleLabel[team.role]}
             </span>
           </div>

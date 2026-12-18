@@ -18,9 +18,6 @@
   --color-primary: var(--ui-primary);
   --color-primary-hover: var(--ui-primary-hover);
   --color-on-primary: var(--ui-on-primary);
-  --color-brand: var(--ui-brand);
-  --color-brand-ink: #f5fffb;
-  --color-brand-muted: #c0e3d9;
   --color-success: var(--ui-success);
   --color-success-soft: var(--ui-success-soft);
   --color-danger: var(--ui-danger);
@@ -33,31 +30,30 @@
   --color-violet-soft: var(--ui-violet-soft);
   --color-indigo-ink: var(--ui-indigo);
   --color-indigo-soft: var(--ui-indigo-soft);
-  --color-chart-teal: var(--ui-chart-teal);
-  --color-chart-purple: var(--ui-chart-purple);
-  --color-backdrop: #0a1315;
+  --color-chart-primary: var(--ui-chart-primary);
+  --color-chart-secondary: var(--ui-chart-secondary);
+  --color-backdrop: #08080b;
 }
 
 :root {
   color-scheme: light dark;
-  --ui-canvas: light-dark(#f5f7f6, #101617);
-  --ui-surface: light-dark(#ffffff, #1a2325);
-  --ui-subtle: light-dark(#f7f9f8, #1e292b);
-  --ui-muted: light-dark(#eaf0ed, #263335);
-  --ui-strong: light-dark(#dce6e1, #334446);
-  --ui-line: light-dark(#dce5e0, #344345);
-  --ui-control: light-dark(#849992, #758e8e);
-  --ui-ink: light-dark(#172824, #eef5f2);
-  --ui-secondary: light-dark(#40554e, #c9d8d4);
-  --ui-quiet: light-dark(#526761, #a7bbb5);
-  --ui-accent: light-dark(#075c51, #a0e1d2);
-  --ui-accent-soft: light-dark(#dcefe8, #21443f);
-  --ui-accent-faint: light-dark(#eef7f3, #203432);
-  --ui-focus: light-dark(#087667, #77d6c4);
-  --ui-primary: light-dark(#146458, #9de2d1);
-  --ui-primary-hover: light-dark(#0d5147, #b6f2e2);
-  --ui-on-primary: light-dark(#ffffff, #132c27);
-  --ui-brand: light-dark(#153e39, #193632);
+  --ui-canvas: light-dark(#f6f7f9, #101114);
+  --ui-surface: light-dark(#ffffff, #191b20);
+  --ui-subtle: light-dark(#f2f3f6, #202228);
+  --ui-muted: light-dark(#ebedf1, #25272f);
+  --ui-strong: light-dark(#e2e5eb, #343743);
+  --ui-line: light-dark(#e1e4e9, #2b2f39);
+  --ui-control: light-dark(#808894, #838898);
+  --ui-ink: light-dark(#17191e, #f4f4f6);
+  --ui-secondary: light-dark(#3d4450, #d1d3de);
+  --ui-quiet: light-dark(#555e6d, #aaafbd);
+  --ui-accent: light-dark(#365824, #d0c2ff);
+  --ui-accent-soft: light-dark(#e9f5db, #302748);
+  --ui-accent-faint: light-dark(#f1f8e9, #271f3b);
+  --ui-focus: light-dark(#4e7635, #bcabff);
+  --ui-primary: light-dark(#c9ed9d, #c7b7ff);
+  --ui-primary-hover: light-dark(#b6e383, #daceff);
+  --ui-on-primary: light-dark(#1e3217, #221938);
   --ui-success: light-dark(#126044, #a5e6c2);
   --ui-success-soft: light-dark(#e3f5e9, #233c31);
   --ui-danger: light-dark(#9e302b, #ffb9b4);
@@ -70,8 +66,8 @@
   --ui-violet-soft: light-dark(#f1ebfa, #382e47);
   --ui-indigo: light-dark(#484b9a, #c6ceff);
   --ui-indigo-soft: light-dark(#eeeffa, #30364f);
-  --ui-chart-teal: light-dark(#287d71, #73c6b7);
-  --ui-chart-purple: light-dark(#7662a6, #bfa9ed);
+  --ui-chart-primary: light-dark(#537d3b, #b6a0f2);
+  --ui-chart-secondary: light-dark(#7662a6, #90b4ef);
 }
 
 :root[data-theme='light'] {
@@ -125,4 +121,10 @@
 
 .skip-link:focus {
   transform: none;
+}
+
+@media (width < 64rem) {
+  :root:has(#workspace-menu[open]) {
+    overflow: hidden;
+  }
 }

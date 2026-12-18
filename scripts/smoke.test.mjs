@@ -55,10 +55,10 @@ test('the API preflight returns the configured CORS origin', async () => {
   );
 });
 
-test('the landing page renders the API status using the Compose network', async () => {
-  const response = await request(web, '/');
+test('the public status page checks API readiness using the Compose network', async () => {
+  const response = await request(web, '/status');
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<h1[^>]*>TeamFlow<\/h1>/);
+  assert.match(html, /<h1[^>]*>Service status<\/h1>/);
   assert.match(html, /<dd[^>]*>Operational<\/dd>/);
 });

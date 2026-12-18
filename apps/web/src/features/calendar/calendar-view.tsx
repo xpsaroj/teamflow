@@ -57,14 +57,14 @@ export function CalendarView({
   if (projectId) filter.project = projectId;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand p-5 text-brand-ink sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface p-5 text-ink sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-lg bg-brand-ink/10">
+          <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
             <CalendarDays size={22} aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-2xl font-semibold">Calendar</h1>
-            <p className="mt-1 text-sm text-brand-muted">
+            <p className="mt-1 text-sm text-secondary">
               Project task deadlines · UTC
             </p>
           </div>
@@ -189,7 +189,7 @@ export function CalendarView({
                   className={
                     'mx-auto grid size-7 place-items-center rounded-md text-xs font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-focus sm:mx-0 ' +
                     (today
-                      ? 'bg-primary text-brand-ink'
+                      ? 'bg-primary text-ink'
                       : isSelected
                         ? 'bg-accent-soft text-accent'
                         : inMonth

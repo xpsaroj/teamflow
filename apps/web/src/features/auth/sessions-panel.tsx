@@ -38,17 +38,15 @@ export function SignOutButton() {
       <button
         type="button"
         aria-label="Sign out"
-        className="inline-flex min-h-10 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-secondary hover:bg-muted disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-secondary hover:bg-muted disabled:opacity-60"
         disabled={busy}
         onClick={() => void signOut()}
       >
         <LogOut size={17} aria-hidden="true" />
-        <span className="hidden sm:inline">
-          {busy ? 'Signing out…' : 'Sign out'}
-        </span>
+        <span>{busy ? 'Signing out…' : 'Sign out'}</span>
       </button>
       {failure && (
-        <div className="absolute top-full right-0 mt-2 w-56 shadow-sm">
+        <div className="absolute right-0 bottom-full mb-2 w-full shadow-sm">
           <FormNotice error={failure} />
         </div>
       )}
