@@ -1,7 +1,11 @@
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { protectedRequest, protectedResponse } from '../auth/server-session';
+import {
+  protectedRequest,
+  protectedResponse,
+  requestedWorkspacePath,
+} from '../auth/server-session';
 import {
   invitationSchema,
   memberSchema,
@@ -27,12 +31,13 @@ export function teamsPage(page: number) {
   );
 }
 
-export const teamDetail = cache((teamId: string, suffix = '') => {
+export const teamDetail = cache(async (teamId: string) => {
   if (!z.uuid().safeParse(teamId).success) notFound();
+  const path = '/teams/' + teamId;
   return protectedRequest(
-    '/api/teams/' + teamId,
+    '/api' + path,
     teamSchema,
-    '/teams/' + teamId + suffix,
+    await requestedWorkspacePath(path),
   );
 });
 

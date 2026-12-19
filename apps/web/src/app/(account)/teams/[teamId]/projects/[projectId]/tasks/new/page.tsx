@@ -22,7 +22,7 @@ export default async function NewTask({
   const { teamId, projectId } = await params;
   const { parent: parentId } = await searchParams;
   const path = taskPath(teamId, projectId);
-  const project = await projectDetail(teamId, projectId, '/tasks/new');
+  const project = await projectDetail(teamId, projectId);
   if (project.status === 'ARCHIVED' || Array.isArray(parentId)) notFound();
   const [labels, people, parent] = await Promise.all([
     taskLabels(path, path + '/new'),
@@ -32,7 +32,6 @@ export default async function NewTask({
   if (parent?.parentTaskId) notFound();
   return (
     <TaskEditorPage
-      project={project}
       heading={parent ? 'New subtask' : 'New task'}
       back={parent ? path + '/' + parent.id : path}
       detailBack={Boolean(parent)}

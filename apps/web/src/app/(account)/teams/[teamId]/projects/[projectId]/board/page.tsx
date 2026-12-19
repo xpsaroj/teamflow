@@ -9,8 +9,6 @@ import {
   boardSchema,
   boardSearchSchema,
 } from '../../../../../../../features/boards/contracts';
-import { ProjectPage } from '../../../../../../../features/projects/project-page';
-import { projectDetail } from '../../../../../../../features/projects/queries';
 import { taskPath } from '../../../../../../../features/tasks/contracts';
 import { taskLabels } from '../../../../../../../features/tasks/queries';
 import { pageNumber } from '../../../../../../../features/teams/team-queries';
@@ -38,35 +36,32 @@ export default async function BoardPage({
     }
   }
   const queryString = search.toString();
-  const [project, board, labels] = await Promise.all([
-    projectDetail(teamId, projectId, '/board'),
+  const [board, labels] = await Promise.all([
     protectedRequest('/api' + path + '?' + queryString, boardSchema, path),
     taskLabels(tasks, path),
   ]);
 
   return (
-    <ProjectPage project={project} tab="board">
-      <section className="grid min-w-0 gap-4" aria-labelledby="board-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="board-heading" className="text-xl font-semibold">
-            Kanban board
-          </h2>
-          {board.canEdit && (
-            <Link href={tasks + '/new'} className={primaryLink + ' gap-2'}>
-              <Plus aria-hidden="true" size={17} /> New task
-            </Link>
-          )}
-        </div>
-        <ProjectBoard
-          key={queryString}
-          initial={board}
-          path={path}
-          taskPath={tasks}
-          query={queryString}
-          filters={filters}
-          labels={labels}
-        />
-      </section>
-    </ProjectPage>
+    <section className="grid min-w-0 gap-4" aria-labelledby="board-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="board-heading" className="text-xl font-semibold">
+          Kanban board
+        </h2>
+        {board.canEdit && (
+          <Link href={tasks + '/new'} className={primaryLink + ' gap-2'}>
+            <Plus aria-hidden="true" size={17} /> New task
+          </Link>
+        )}
+      </div>
+      <ProjectBoard
+        key={queryString}
+        initial={board}
+        path={path}
+        taskPath={tasks}
+        query={queryString}
+        filters={filters}
+        labels={labels}
+      />
+    </section>
   );
 }

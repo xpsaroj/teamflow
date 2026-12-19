@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { accountPath, withDestination } from './features/auth/destinations';
+import {
+  accountPath,
+  withDestination,
+  workspacePathHeader,
+} from './features/auth/destinations';
 
 const sessionCookies = [
   'teamflow-access',
@@ -12,7 +16,9 @@ export function proxy(request: NextRequest) {
   // Redirect signed-out visitors before the workspace can stream its skeleton.
   // The API validates sessions and permissions when each page loads its data.
   if (sessionCookies.some((name) => request.cookies.has(name))) {
-    return NextResponse.next();
+    const headers = new Headers(request.headers);
+    headers.set(workspacePathHeader, accountPath(request.nextUrl.pathname));
+    return NextResponse.next({ request: { headers } });
   }
 
   return NextResponse.redirect(

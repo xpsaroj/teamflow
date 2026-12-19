@@ -10,16 +10,15 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { SectionLink } from '../../components/layout/section-link';
 import { projectPath, type Project } from './contracts';
 import { ProjectStatus } from './project-visuals';
 
 export function ProjectPage({
   project,
-  tab,
   children,
 }: {
   project: Project;
-  tab: 'overview' | 'tasks' | 'board' | 'members' | 'settings' | 'activity';
   children: ReactNode;
 }) {
   const parent = projectPath(project.teamId);
@@ -52,7 +51,7 @@ export function ProjectPage({
       : []),
   ];
   return (
-    <div className="grid min-w-0 gap-5">
+    <div data-workspace-page className="@container grid min-w-0 gap-5">
       <header
         data-project-header
         className="min-w-0 rounded-2xl bg-surface p-2.5 ring-1 ring-line sm:p-3"
@@ -81,18 +80,17 @@ export function ProjectPage({
           className="flex min-w-0 flex-wrap gap-1 rounded-xl bg-subtle p-1.5"
         >
           {tabs.map(({ id, label, icon: Icon, href }) => (
-            <Link
+            <SectionLink
               key={id}
               href={href}
-              aria-current={id === tab ? 'page' : undefined}
-              className={
-                'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus ' +
-                (id === tab ? 'bg-accent-soft text-accent' : 'text-secondary')
-              }
+              exact={id === 'overview'}
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus"
+              activeClassName="bg-accent-soft text-accent"
+              inactiveClassName="text-secondary"
             >
               <Icon aria-hidden="true" size={16} className="hidden sm:block" />{' '}
               {label}
-            </Link>
+            </SectionLink>
           ))}
         </nav>
       </header>

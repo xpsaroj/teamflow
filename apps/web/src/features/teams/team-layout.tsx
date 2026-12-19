@@ -9,19 +9,15 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { SectionLink } from '../../components/layout/section-link';
 import { textLink } from '../../components/ui/auth-button';
 import { roleLabel, type PageMeta, type Team } from './contracts';
 
-type TeamTab =
-  'overview' | 'projects' | 'members' | 'invitations' | 'activity' | 'settings';
-
 export function TeamHeading({
   team,
-  tab = 'overview',
   children,
 }: {
   team: Team;
-  tab?: TeamTab;
   children: ReactNode;
 }) {
   const path = '/teams/' + team.id;
@@ -74,19 +70,16 @@ export function TeamHeading({
           {navigation
             .filter(({ visible }) => visible)
             .map(({ id, label, icon: Icon }) => (
-              <Link
+              <SectionLink
                 key={id}
                 href={id === 'overview' ? path : path + '/' + id}
-                aria-current={tab === id ? 'page' : undefined}
-                className={
-                  'inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-accent ' +
-                  (tab === id
-                    ? 'border-focus text-accent'
-                    : 'border-transparent text-quiet')
-                }
+                exact={id === 'overview'}
+                className="inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-accent"
+                activeClassName="border-focus text-accent"
+                inactiveClassName="border-transparent text-quiet"
               >
                 <Icon size={16} aria-hidden="true" /> {label}
-              </Link>
+              </SectionLink>
             ))}
         </nav>
       </header>

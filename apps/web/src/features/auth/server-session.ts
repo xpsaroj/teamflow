@@ -1,6 +1,10 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
-import { withDestination } from './destinations';
+import {
+  accountPath,
+  withDestination,
+  workspacePathHeader,
+} from './destinations';
 import { z } from 'zod';
 import { parseEnvelope, profileSchema, sessionListSchema } from './contracts';
 
@@ -38,6 +42,11 @@ export async function continueSignedIn(
   if (restore && response.status === 401 && hasRefresh) {
     redirect(withDestination('/session', destination));
   }
+}
+
+export async function requestedWorkspacePath(fallback: string) {
+  const path = (await headers()).get(workspacePathHeader);
+  return path === null ? fallback : accountPath(path);
 }
 
 export async function protectedResponse<T extends z.ZodType>(

@@ -21,13 +21,39 @@ test('project cards, progress, member assignment and archive controls work in th
     await page
       .getByRole('link', { name: 'Campus Design Lab', exact: true })
       .click();
-    await page
-      .getByRole('navigation', { name: 'Team', exact: true })
-      .getByRole('link', { name: 'Projects', exact: true })
-      .click();
-    await page
-      .getByRole('link', { name: 'Library Wayfinding', exact: true })
-      .click();
+    const teamNav = page.getByRole('navigation', { name: 'Team', exact: true });
+    const teamHeading = page.getByRole('heading', {
+      name: 'Campus Design Lab',
+      exact: true,
+    });
+    const originalTeamHeading = await teamHeading.elementHandle();
+    const originalTeamNav = await teamNav.elementHandle();
+    await teamNav.getByRole('link', { name: 'Projects', exact: true }).click();
+    const projectLink = page.getByRole('link', {
+      name: 'Library Wayfinding',
+      exact: true,
+    });
+    await projectLink.waitFor();
+    assert.ok(
+      await originalTeamHeading.evaluate((element) => element.isConnected),
+    );
+    assert.ok(await originalTeamNav.evaluate((element) => element.isConnected));
+    const boardPath = (await projectLink.getAttribute('href')) + '/board';
+    let releaseBoard;
+    const boardGate = new Promise((resolve) => {
+      releaseBoard = resolve;
+    });
+    let beginBoard;
+    const boardStarted = new Promise((resolve) => {
+      beginBoard = resolve;
+    });
+    const isBoard = (url) => url.pathname === boardPath;
+    await page.route(isBoard, async (route) => {
+      beginBoard();
+      await boardGate;
+      await route.continue();
+    });
+    await projectLink.click();
     const progress = page
       .getByRole('region', { name: 'Project task progress' })
       .getByRole('progressbar', { name: 'Task completion' });
@@ -53,9 +79,35 @@ test('project cards, progress, member assignment and archive controls work in th
       return { x, y, width };
     }
     const overviewGeometry = await headerGeometry();
-    await projectNav.getByRole('link', { name: 'Board', exact: true }).click();
+    const originalHeader = await header.elementHandle();
+    const originalProjectNav = await projectNav.elementHandle();
+    try {
+      await projectNav
+        .getByRole('link', { name: 'Board', exact: true })
+        .click();
+      await boardStarted;
+      assert.ok(
+        await originalHeader.evaluate((element) => element.isConnected),
+      );
+      assert.ok(
+        await originalProjectNav.evaluate((element) => element.isConnected),
+      );
+      assert.equal(
+        await page
+          .getByRole('heading', { name: 'Library Wayfinding', exact: true })
+          .isVisible(),
+        true,
+      );
+    } finally {
+      releaseBoard();
+    }
     const columns = page.getByRole('region', { name: 'Board columns' });
     await columns.waitFor();
+    assert.ok(await originalHeader.evaluate((element) => element.isConnected));
+    assert.ok(
+      await originalProjectNav.evaluate((element) => element.isConnected),
+    );
+    await page.unroute(isBoard);
     assert.deepEqual(await headerGeometry(), overviewGeometry);
     assert.equal(
       await columns.evaluate(
@@ -74,6 +126,7 @@ test('project cards, progress, member assignment and archive controls work in th
       .getByRole('link', { name: 'Overview', exact: true })
       .click();
     await progress.waitFor();
+    assert.ok(await originalHeader.evaluate((element) => element.isConnected));
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(
       await page.evaluate(
@@ -147,6 +200,11 @@ test('project cards, progress, member assignment and archive controls work in th
       await page.getByLabel('Status', { exact: true }).inputValue(),
       'ACTIVE',
     );
+    await page.context().clearCookies({ name: 'teamflow-access' });
+    await page.goto(boardPath);
+    await page.getByRole('region', { name: 'Board columns' }).waitFor();
+    assert.equal(new URL(page.url()).pathname, boardPath);
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -1,6 +1,11 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { protectedRequest, protectedResponse } from '../auth/server-session';
+import {
+  protectedRequest,
+  protectedResponse,
+  requestedWorkspacePath,
+} from '../auth/server-session';
 import {
   projectListSchema,
   projectMembersSchema,
@@ -22,11 +27,17 @@ export function projectList(
   );
 }
 
-export function projectDetail(teamId: string, projectId: string, suffix = '') {
-  if (!z.uuid().safeParse(projectId).success) notFound();
-  const path = projectPath(teamId, projectId);
-  return protectedRequest('/api' + path, projectSchema, path + suffix);
-}
+export const projectDetail = cache(
+  async (teamId: string, projectId: string) => {
+    if (!z.uuid().safeParse(projectId).success) notFound();
+    const path = projectPath(teamId, projectId);
+    return protectedRequest(
+      '/api' + path,
+      projectSchema,
+      await requestedWorkspacePath(path),
+    );
+  },
+);
 
 export function projectPeople(
   teamId: string,

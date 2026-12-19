@@ -1,3 +1,5 @@
+export const workspacePathHeader = 'x-teamflow-workspace-path';
+
 const teamRoute =
   /^\/teams(?:\/[0-9a-f-]{36}(?:\/(?:members|settings|invitations|activity|projects(?:\/(?:new|[0-9a-f-]{36}(?:\/(?:members|settings|activity|board|tasks(?:\/(?:new|[0-9a-f-]{36}(?:\/edit)?))?))?))?))?)?$/;
 

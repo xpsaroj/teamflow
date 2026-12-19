@@ -1,10 +1,10 @@
 import { ArrowLeft, FolderPlus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { textLink } from '../../../../../../components/ui/auth-button';
-import { projectPath } from '../../../../../../features/projects/contracts';
-import { ProjectForm } from '../../../../../../features/projects/project-form';
-import { teamDetail } from '../../../../../../features/teams/team-queries';
+import { textLink } from '../../../../../../../components/ui/auth-button';
+import { projectPath } from '../../../../../../../features/projects/contracts';
+import { ProjectForm } from '../../../../../../../features/projects/project-form';
+import { teamDetail } from '../../../../../../../features/teams/team-queries';
 
 export default async function NewProjectPage({
   params,
@@ -12,7 +12,7 @@ export default async function NewProjectPage({
   params: Promise<{ teamId: string }>;
 }) {
   const { teamId } = await params;
-  const team = await teamDetail(teamId, '/projects/new');
+  const team = await teamDetail(teamId);
   if (team.role === 'TEAM_MEMBER') notFound();
   return (
     <section className="grid gap-6 rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-7">
@@ -27,7 +27,7 @@ export default async function NewProjectPage({
           <FolderPlus aria-hidden="true" size={22} />
         </span>
         <div>
-          <h1 className="text-xl font-semibold">New project</h1>
+          <h2 className="text-xl font-semibold">New project</h2>
           <p className="text-sm text-quiet">{team.name}</p>
         </div>
       </div>

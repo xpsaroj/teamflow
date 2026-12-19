@@ -16,8 +16,6 @@ import {
 import { protectedResponse } from '../../../../../../../../features/auth/server-session';
 import { commentPageSchema } from '../../../../../../../../features/comments/contracts';
 import { TaskDiscussion } from '../../../../../../../../features/comments/task-discussion';
-import { ProjectPage } from '../../../../../../../../features/projects/project-page';
-import { projectDetail } from '../../../../../../../../features/projects/queries';
 import { taskPath } from '../../../../../../../../features/tasks/contracts';
 import {
   taskActivity,
@@ -52,10 +50,7 @@ export default async function TaskDetails({
   const { activity, discussion, comment } = await searchParams;
   const listPath = taskPath(teamId, projectId);
   const path = listPath + '/' + taskId;
-  const [project, task] = await Promise.all([
-    projectDetail(teamId, projectId, '/tasks/' + taskId),
-    taskDetail(teamId, projectId, taskId),
-  ]);
+  const task = await taskDetail(teamId, projectId, taskId);
   const focus = z.uuid().safeParse(comment).data;
   const commentQuery = new URLSearchParams({
     page: String(pageNumber(discussion)),
@@ -70,166 +65,164 @@ export default async function TaskDetails({
     ),
   ]);
   return (
-    <ProjectPage project={project} tab="tasks">
-      <article className="grid min-w-0 gap-4">
-        <header className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-          <nav
-            aria-label="Task breadcrumb"
-            className="flex min-w-0 flex-wrap items-center gap-2"
+    <article className="grid min-w-0 gap-4">
+      <header className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+        <nav
+          aria-label="Task breadcrumb"
+          className="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          <Link
+            href={listPath}
+            className={textLink + ' inline-flex items-center gap-1.5'}
           >
-            <Link
-              href={listPath}
-              className={textLink + ' inline-flex items-center gap-1.5'}
-            >
-              <ArrowLeft aria-hidden="true" size={15} /> All tasks
-            </Link>
-            {task.parent && (
-              <>
-                <ChevronRight
-                  aria-hidden="true"
-                  size={15}
-                  className="text-quiet"
-                />
-                <Link
-                  href={listPath + '/' + task.parent.id}
-                  className={textLink + ' min-w-0 break-words'}
-                >
-                  {task.parent.title}
-                </Link>
-              </>
-            )}
-          </nav>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 className="min-w-0 flex-1 basis-56 text-xl font-semibold break-words sm:text-2xl">
-              {task.title}
-            </h2>
-            {task.canEdit && (
-              <Link href={path + '/edit'} className={primaryLink + ' gap-2'}>
-                <FilePenLine aria-hidden="true" size={16} /> Edit task
+            <ArrowLeft aria-hidden="true" size={15} /> All tasks
+          </Link>
+          {task.parent && (
+            <>
+              <ChevronRight
+                aria-hidden="true"
+                size={15}
+                className="text-quiet"
+              />
+              <Link
+                href={listPath + '/' + task.parent.id}
+                className={textLink + ' min-w-0 break-words'}
+              >
+                {task.parent.title}
               </Link>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <TaskStatusPill status={task.status} />{' '}
-            <TaskPriorityPill priority={task.priority} />{' '}
-            <TaskDue dueDate={task.dueDate} overdue={task.overdue} />
-            {task.startDate && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-quiet">
-                <CalendarDays size={15} aria-hidden="true" /> Started{' '}
-                {formatDate(task.startDate)}
-              </span>
-            )}
-          </div>
-          {task.description && (
-            <p className="whitespace-pre-wrap text-sm leading-6 break-words text-secondary">
-              {task.description}
-            </p>
+            </>
           )}
-          {task.labels.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {task.labels.map((label) => (
-                <TaskTag key={label.id} label={label} />
-              ))}
-            </div>
+        </nav>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="min-w-0 flex-1 basis-56 text-xl font-semibold break-words sm:text-2xl">
+            {task.title}
+          </h2>
+          {task.canEdit && (
+            <Link href={path + '/edit'} className={primaryLink + ' gap-2'}>
+              <FilePenLine aria-hidden="true" size={16} /> Edit task
+            </Link>
           )}
-        </header>
-        <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
-          <div className="grid min-w-0 gap-4">
-            <TaskChecklists task={task} path={path} />
-            <TaskFiles task={task} path={path} />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <TaskStatusPill status={task.status} />{' '}
+          <TaskPriorityPill priority={task.priority} />{' '}
+          <TaskDue dueDate={task.dueDate} overdue={task.overdue} />
+          {task.startDate && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-quiet">
+              <CalendarDays size={15} aria-hidden="true" /> Started{' '}
+              {formatDate(task.startDate)}
+            </span>
+          )}
+        </div>
+        {task.description && (
+          <p className="whitespace-pre-wrap text-sm leading-6 break-words text-secondary">
+            {task.description}
+          </p>
+        )}
+        {task.labels.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {task.labels.map((label) => (
+              <TaskTag key={label.id} label={label} />
+            ))}
           </div>
-          <aside className="grid min-w-0 content-start gap-4">
+        )}
+      </header>
+      <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
+        <div className="grid min-w-0 gap-4">
+          <TaskChecklists task={task} path={path} />
+          <TaskFiles task={task} path={path} />
+        </div>
+        <aside className="grid min-w-0 content-start gap-4">
+          <section className="grid gap-3 rounded-xl border border-line bg-surface p-4">
+            <h3 className="flex items-center gap-2 font-semibold">
+              <UsersRound
+                aria-hidden="true"
+                size={18}
+                className="text-accent"
+              />{' '}
+              Assignees
+            </h3>
+            {task.assignees.length ? (
+              <ul className="grid gap-2.5">
+                {task.assignees.map((person) => (
+                  <li
+                    key={person.id}
+                    className="flex min-w-0 items-center gap-2 text-sm"
+                  >
+                    <TaskAvatar person={person} />
+                    <span className="min-w-0 break-words">{person.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-quiet">Unassigned</p>
+            )}
+          </section>
+          {!task.parent && (
             <section className="grid gap-3 rounded-xl border border-line bg-surface p-4">
               <h3 className="flex items-center gap-2 font-semibold">
-                <UsersRound
+                <GitBranch
                   aria-hidden="true"
                   size={18}
                   className="text-accent"
                 />{' '}
-                Assignees
+                Subtasks
               </h3>
-              {task.assignees.length ? (
-                <ul className="grid gap-2.5">
-                  {task.assignees.map((person) => (
-                    <li
-                      key={person.id}
-                      className="flex min-w-0 items-center gap-2 text-sm"
-                    >
-                      <TaskAvatar person={person} />
-                      <span className="min-w-0 break-words">{person.name}</span>
+              {task.subtasks.length ? (
+                <ul className="grid divide-y divide-line">
+                  {task.subtasks.map((child) => (
+                    <li key={child.id} className="grid gap-2 py-2">
+                      <Link
+                        href={listPath + '/' + child.id}
+                        className={textLink + ' break-words'}
+                      >
+                        {child.title}
+                      </Link>
+                      <TaskStatusPill status={child.status} />
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-quiet">Unassigned</p>
+                <p className="text-sm text-quiet">No subtasks yet.</p>
+              )}
+              {task.canEdit && (
+                <Link
+                  href={listPath + '/new?parent=' + task.id}
+                  className={textLink + ' inline-flex items-center gap-1.5'}
+                >
+                  <Plus aria-hidden="true" size={16} /> Add subtask
+                </Link>
               )}
             </section>
-            {!task.parent && (
-              <section className="grid gap-3 rounded-xl border border-line bg-surface p-4">
-                <h3 className="flex items-center gap-2 font-semibold">
-                  <GitBranch
-                    aria-hidden="true"
-                    size={18}
-                    className="text-accent"
-                  />{' '}
-                  Subtasks
-                </h3>
-                {task.subtasks.length ? (
-                  <ul className="grid divide-y divide-line">
-                    {task.subtasks.map((child) => (
-                      <li key={child.id} className="grid gap-2 py-2">
-                        <Link
-                          href={listPath + '/' + child.id}
-                          className={textLink + ' break-words'}
-                        >
-                          {child.title}
-                        </Link>
-                        <TaskStatusPill status={child.status} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-quiet">No subtasks yet.</p>
-                )}
-                {task.canEdit && (
-                  <Link
-                    href={listPath + '/new?parent=' + task.id}
-                    className={textLink + ' inline-flex items-center gap-1.5'}
-                  >
-                    <Plus aria-hidden="true" size={16} /> Add subtask
-                  </Link>
-                )}
-              </section>
-            )}
-            {task.canDelete && (
-              <div className="justify-self-start">
-                <TaskDelete
-                  path={path}
-                  fallback={
-                    task.parent ? listPath + '/' + task.parent.id : listPath
-                  }
-                  title={task.title}
-                />
-              </div>
-            )}
-          </aside>
-        </div>
-        <TaskDiscussion
-          path={path}
-          page={discussionPage}
-          editable={task.canEdit}
-          query={activity ? { activity } : undefined}
-        />
-        <TaskActivity
-          result={history}
-          path={path}
-          query={
-            discussionPage.meta.page > 1
-              ? { discussion: String(discussionPage.meta.page) }
-              : undefined
-          }
-        />
-      </article>
-    </ProjectPage>
+          )}
+          {task.canDelete && (
+            <div className="justify-self-start">
+              <TaskDelete
+                path={path}
+                fallback={
+                  task.parent ? listPath + '/' + task.parent.id : listPath
+                }
+                title={task.title}
+              />
+            </div>
+          )}
+        </aside>
+      </div>
+      <TaskDiscussion
+        path={path}
+        page={discussionPage}
+        editable={task.canEdit}
+        query={activity ? { activity } : undefined}
+      />
+      <TaskActivity
+        result={history}
+        path={path}
+        query={
+          discussionPage.meta.page > 1
+            ? { discussion: String(discussionPage.meta.page) }
+            : undefined
+        }
+      />
+    </article>
   );
 }
