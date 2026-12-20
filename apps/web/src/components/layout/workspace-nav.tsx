@@ -31,7 +31,7 @@ const account = [
 ] as const;
 
 const navItem =
-  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-secondary hover:bg-muted hover:text-ink aria-[current]:bg-accent-soft aria-[current]:font-semibold aria-[current]:text-accent';
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-secondary hover:bg-muted hover:text-ink aria-[current]:bg-accent-soft aria-[current]:font-semibold aria-[current]:text-accent';
 
 function SidebarContents({ close }: { close?: () => void }) {
   const pathname = usePathname();
@@ -62,7 +62,7 @@ function SidebarContents({ close }: { close?: () => void }) {
 
   return (
     <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
-      <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-7">
+      <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-6">
         <Brand href="/dashboard" onNavigate={close} />
         {close && (
           <button
@@ -77,7 +77,7 @@ function SidebarContents({ close }: { close?: () => void }) {
       </div>
       <nav
         aria-label="Workspace"
-        className="grid content-start gap-7 overflow-y-auto overscroll-contain px-3 py-1"
+        className="grid content-start gap-6 overflow-y-auto overscroll-contain px-3 py-1"
       >
         <div>
           <p className="mb-2 px-3 text-xs font-semibold text-quiet">
@@ -129,7 +129,7 @@ export function WorkspaceSidebar() {
     <>
       <aside
         aria-label="Workspace sidebar"
-        className="hidden h-dvh self-start bg-surface lg:sticky lg:top-0 lg:block"
+        className="hidden h-dvh self-start border-r border-line bg-surface lg:sticky lg:top-0 lg:block"
       >
         <SidebarContents />
       </aside>
@@ -143,7 +143,7 @@ export function WorkspaceSidebar() {
           dialog.current?.showModal();
           setOpen(true);
         }}
-        className="fixed right-4 bottom-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary shadow-md hover:bg-primary-hover lg:hidden"
+        className="fixed right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-ink shadow-sm hover:bg-muted lg:hidden"
       >
         <Menu size={20} aria-hidden="true" /> Menu
       </button>

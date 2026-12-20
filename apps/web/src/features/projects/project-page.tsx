@@ -69,7 +69,7 @@ export function ProjectPage({
             <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
               <FolderKanban aria-hidden="true" size={23} />
             </span>
-            <h1 className="min-w-0 text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
+            <h1 className="workspace-title min-w-0 [overflow-wrap:anywhere]">
               {project.name}
             </h1>
             <ProjectStatus status={project.status} />

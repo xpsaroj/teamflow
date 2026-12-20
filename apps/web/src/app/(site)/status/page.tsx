@@ -1,5 +1,7 @@
-import { Activity } from 'lucide-react';
+import { Activity, CircleAlert, CircleCheck } from 'lucide-react';
+import Link from 'next/link';
 import { connection } from 'next/server';
+import { SiteIntro } from '../../../components/layout/site-content';
 
 export const metadata = { title: 'Service status' };
 
@@ -19,29 +21,56 @@ async function apiIsAvailable(): Promise<boolean> {
 export default async function StatusPage() {
   await connection();
   const available = await apiIsAvailable();
+  const StatusIcon = available ? CircleCheck : CircleAlert;
+
   return (
-    <section className="mx-auto mt-5 max-w-3xl rounded-3xl bg-surface p-6 shadow-xs sm:p-9">
-      <span className="mb-4 grid size-11 place-items-center rounded-xl bg-accent-soft text-accent">
-        <Activity size={21} aria-hidden="true" />
-      </span>
-      <h1 className="text-4xl font-bold tracking-tight">Service status</h1>
-      <p className="mt-3 leading-7 text-secondary">
-        This page checks whether the workspace API and its database are
-        responding.
-      </p>
-      <dl className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-subtle p-4">
-        <dt className="font-semibold">Workspace API</dt>
-        <dd
-          className={
-            'rounded-full px-3 py-1 text-sm font-semibold ' +
-            (available
-              ? 'bg-success-soft text-success'
-              : 'bg-danger-soft text-danger')
-          }
-        >
-          {available ? 'Operational' : 'Unavailable'}
-        </dd>
-      </dl>
-    </section>
+    <div className="max-w-3xl">
+      <SiteIntro title="Service status">
+        <p>Check whether TeamFlow’s workspace API can reach the database.</p>
+      </SiteIntro>
+      <section
+        aria-labelledby="status-checks"
+        className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-7"
+      >
+        <h2 id="status-checks" className="site-section-title">
+          Current availability
+        </h2>
+        <dl className="rounded-xl bg-subtle p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <dt className="flex items-center gap-2 font-extrabold">
+              <Activity size={18} className="text-accent" aria-hidden="true" />{' '}
+              Workspace API
+            </dt>
+            <dd
+              className={
+                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold ' +
+                (available
+                  ? 'bg-success-soft text-success'
+                  : 'bg-danger-soft text-danger')
+              }
+            >
+              <StatusIcon size={16} aria-hidden="true" />{' '}
+              {available ? 'Operational' : 'Unavailable'}
+            </dd>
+          </div>
+        </dl>
+        <p className="text-sm leading-6 text-secondary">
+          TeamFlow runs this check each time you open the page.
+        </p>
+      </section>
+      <nav
+        aria-label="Status resources"
+        className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-accent"
+      >
+        <form action="/status" method="get">
+          <button className="cursor-pointer hover:underline">
+            Check again
+          </button>
+        </form>
+        <Link href="/guide" className="hover:underline">
+          Read the setup guide
+        </Link>
+      </nav>
+    </div>
   );
 }

@@ -102,13 +102,13 @@ export default async function NotificationsPage({
   );
   return (
     <section className="grid min-w-0 gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface p-5 text-ink">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
             <Bell aria-hidden="true" size={22} />
           </span>
           <div>
-            <h1 className="text-xl font-semibold">Notifications</h1>
+            <h1 className="workspace-title">Notifications</h1>
             <p className="text-sm text-secondary">
               {result.unreadCount} unread
             </p>

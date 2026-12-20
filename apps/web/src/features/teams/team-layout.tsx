@@ -46,8 +46,8 @@ export function TeamHeading({
   ] as const;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="grid gap-4 bg-surface px-5 py-5 text-ink sm:px-7">
+      <header className="min-w-0 rounded-2xl bg-surface p-2.5 ring-1 ring-line sm:p-3">
+        <div className="grid gap-4 px-3 pt-2 pb-4 sm:px-4 sm:pt-3 sm:pb-5">
           <Link
             className="inline-flex w-fit items-center gap-2 rounded-sm text-sm text-secondary hover:text-ink"
             href="/teams"
@@ -58,7 +58,7 @@ export function TeamHeading({
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
               <UsersRound size={21} aria-hidden="true" />
             </span>
-            <h1 className="min-w-0 text-2xl font-semibold break-words">
+            <h1 className="workspace-title min-w-0 [overflow-wrap:anywhere]">
               {team.name}
             </h1>
             <span className="rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent">
@@ -66,7 +66,10 @@ export function TeamHeading({
             </span>
           </div>
         </div>
-        <nav aria-label="Team" className="flex flex-wrap gap-1 px-3 sm:px-5">
+        <nav
+          aria-label="Team"
+          className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1.5"
+        >
           {navigation
             .filter(({ visible }) => visible)
             .map(({ id, label, icon: Icon }) => (
@@ -74,11 +77,16 @@ export function TeamHeading({
                 key={id}
                 href={id === 'overview' ? path : path + '/' + id}
                 exact={id === 'overview'}
-                className="inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-medium hover:text-accent"
-                activeClassName="border-focus text-accent"
-                inactiveClassName="border-transparent text-quiet"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-muted"
+                activeClassName="bg-accent-soft text-accent"
+                inactiveClassName="text-secondary"
               >
-                <Icon size={16} aria-hidden="true" /> {label}
+                <Icon
+                  size={16}
+                  aria-hidden="true"
+                  className="hidden sm:block"
+                />{' '}
+                {label}
               </SectionLink>
             ))}
         </nav>

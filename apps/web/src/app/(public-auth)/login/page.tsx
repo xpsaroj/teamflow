@@ -20,7 +20,9 @@ export default async function LoginPage({
         : undefined;
   return (
     <>
-      <h1 className="mb-5 text-xl font-semibold">Sign in</h1>
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        Sign in
+      </h1>
       <SignInForm mode="login" notice={notice} destination={destination} />
     </>
   );

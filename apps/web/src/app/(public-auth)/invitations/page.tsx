@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 export default function InvitationsPage() {
   return (
     <>
-      <h1 className="mb-5 text-xl font-semibold">Team invitation</h1>
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        Team invitation
+      </h1>
       <InvitationResponse />
     </>
   );

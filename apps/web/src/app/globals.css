@@ -1,6 +1,16 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
+  --font-sans: Manrope, system-ui, sans-serif;
+  --color-site: var(--ui-site);
   --color-canvas: var(--ui-canvas);
   --color-surface: var(--ui-surface);
   --color-subtle: var(--ui-subtle);
@@ -37,6 +47,7 @@
 
 :root {
   color-scheme: light dark;
+  --ui-site: light-dark(#fcfbf7, #111216);
   --ui-canvas: light-dark(#f6f7f9, #101114);
   --ui-surface: light-dark(#ffffff, #191b20);
   --ui-subtle: light-dark(#f2f3f6, #202228);
@@ -126,5 +137,45 @@
 @media (width < 64rem) {
   :root:has(#workspace-menu[open]) {
     overflow: hidden;
+  }
+}
+
+@layer components {
+  .site-title {
+    @apply text-[clamp(2.4rem,6vw,4.125rem)] leading-[1.06] font-extrabold tracking-[-0.05em] text-balance;
+  }
+
+  .site-section-title {
+    @apply text-2xl leading-tight font-extrabold tracking-[-0.035em] text-balance sm:text-3xl;
+  }
+
+  .workspace-title {
+    @apply text-2xl leading-tight font-extrabold tracking-[-0.035em] sm:text-3xl;
+  }
+
+  .workspace-content :where(h1, h2) {
+    text-wrap: balance;
+  }
+}
+
+.workspace-preview-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .workspace-preview-dark {
+  display: block;
+}
+
+:root[data-theme='dark'] .workspace-preview-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] .workspace-preview-dark {
+    display: block;
+  }
+
+  :root[data-theme='system'] .workspace-preview-light {
+    display: none;
   }
 }

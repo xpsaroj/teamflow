@@ -57,13 +57,13 @@ export function CalendarView({
   if (projectId) filter.project = projectId;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface p-5 text-ink sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
             <CalendarDays size={22} aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold">Calendar</h1>
+            <h1 className="workspace-title">Calendar</h1>
             <p className="mt-1 text-sm text-secondary">
               Project task deadlines · UTC
             </p>

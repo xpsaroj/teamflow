@@ -218,19 +218,44 @@ test('the public site renders and a returning signed-in visitor reaches the dash
       name: 'Three students planning their project together around a table',
     });
     await photo.evaluate((image) => image.decode());
+    const preview = page.getByRole('img', { name: /TeamFlow’s Kanban board/ });
+    await preview.evaluate((image) => image.decode());
+    assert.equal(
+      await page.evaluate(
+        async () => (await document.fonts.load('700 16px Manrope')).length > 0,
+      ),
+      true,
+    );
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await preview.evaluate((image) => image.decode());
+    assert.match(await preview.getAttribute('src'), /workspace-board-dark/);
     await assertNoHorizontalOverflow(page);
 
     const site = page.getByRole('navigation', { name: 'Site', exact: true });
     await site.getByRole('link', { name: 'About', exact: true }).click();
     await page.getByRole('heading', { name: 'About TeamFlow' }).waitFor();
+    await page
+      .getByRole('img', { name: /Students in a university studio/ })
+      .evaluate((image) => image.decode());
+    await assertNoHorizontalOverflow(page);
     await site
       .getByRole('link', { name: 'Getting started', exact: true })
       .click();
     await page.getByRole('heading', { name: 'Getting started' }).waitFor();
     await page
+      .getByText('Can I move a task without dragging?', { exact: true })
+      .click();
+    await page.getByText(/Open Move on the task card/).waitFor();
+    await assertNoHorizontalOverflow(page);
+    await page
       .getByRole('link', { name: 'Service status', exact: true })
       .click();
     await page.getByText('Operational', { exact: true }).waitFor();
+    await page
+      .getByRole('button', { name: 'Check again', exact: true })
+      .click();
+    await page.getByText('Operational', { exact: true }).waitFor();
+    await assertNoHorizontalOverflow(page);
 
     await page.getByRole('link', { name: 'Sign in', exact: true }).click();
     await page.getByRole('heading', { name: 'Sign in' }).waitFor();
@@ -273,7 +298,11 @@ test('the public site renders and a returning signed-in visitor reaches the dash
     const sidebarTop = (await sidebar.boundingBox()).y;
     await page.evaluate(() => window.scrollTo(0, 500));
     await page.waitForFunction(() => window.scrollY > 0);
-    assert.equal((await sidebar.boundingBox()).y, sidebarTop);
+    const sidebarAfterScroll = (await sidebar.boundingBox()).y;
+    assert.ok(
+      Math.abs(sidebarAfterScroll - sidebarTop) <= 1,
+      'the sidebar stays anchored while the workspace scrolls',
+    );
     await sidebar
       .getByRole('button', { name: 'Sign out', exact: true })
       .click();

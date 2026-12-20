@@ -14,14 +14,14 @@ export function SiteNav() {
   return (
     <nav
       aria-label="Site"
-      className="col-span-2 row-start-2 flex w-fit flex-wrap items-center gap-x-1 rounded-full bg-muted p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1"
+      className="col-span-2 row-start-2 flex flex-wrap items-center gap-1 md:col-span-1 md:col-start-2 md:row-start-1"
     >
       {pages.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           aria-current={pathname === href ? 'page' : undefined}
-          className="inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold text-secondary hover:text-accent aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+          className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-secondary hover:bg-subtle hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
         >
           {label}
         </Link>

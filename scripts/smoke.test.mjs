@@ -60,5 +60,6 @@ test('the public status page checks API readiness using the Compose network', as
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<h1[^>]*>Service status<\/h1>/);
-  assert.match(html, /<dd[^>]*>Operational<\/dd>/);
+  const status = html.match(/<dd[^>]*>([\s\S]*?)<\/dd>/)?.[1];
+  assert.equal(status?.replace(/<[^>]*>/g, '').trim(), 'Operational');
 });

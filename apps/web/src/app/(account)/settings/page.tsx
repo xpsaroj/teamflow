@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   const sessions = await requireSessions();
   return (
     <>
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="workspace-title">Settings</h1>
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">

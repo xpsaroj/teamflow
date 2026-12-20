@@ -1,69 +1,156 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
-import { primaryLink, textLink } from '../../../components/ui/auth-button';
+import { SiteIntro } from '../../../components/layout/site-content';
+import { primaryLink } from '../../../components/ui/auth-button';
 
-export const metadata = { title: 'Getting started' };
+export const metadata = {
+  title: 'Getting started',
+  description:
+    'Set up a team, invite classmates, and manage your first project in TeamFlow.',
+};
 
 const steps = [
   {
-    title: 'Create or join a team',
+    id: 'team',
+    title: 'Create a team or accept an invitation',
     detail:
-      'Open Teams to create your own team. If you received an invitation, open its email link and sign in with the invited address.',
+      'Open Teams to create a team. To join an existing team, open the invitation email and sign in or register with the address it was sent to.',
   },
   {
-    title: 'Create a project and add teammates',
+    id: 'project',
+    title: 'Set up your first project',
     detail:
-      'Open Projects in your team, create a project, and add team members to it. Set a project deadline if your group has a final submission date.',
+      'Open Projects inside your team and choose New project. Give it a name and a deadline, then add the teammates who need access.',
   },
   {
-    title: 'Add tasks to the board',
+    id: 'tasks',
+    title: 'Add work to the board',
     detail:
-      'Give each task a title, an assignee, and a due date. Move cards as work progresses or use the card’s Move control with the keyboard.',
+      'Create a card for each piece of work, give it an owner, and set a due date. Drag a card as work progresses or use its Move control with the keyboard.',
   },
   {
-    title: 'Keep the team up to date',
+    id: 'follow-up',
+    title: 'Keep the plan current',
     detail:
-      'Check the calendar for deadlines. Discuss work directly on a task and use mentions to bring teammates into the conversation.',
+      'Check Calendar for upcoming deadlines. Post decisions as task comments and mention teammates when you need their input.',
+  },
+];
+
+const questions = [
+  {
+    question: 'Which email should I use to accept an invitation?',
+    answer:
+      'Use the exact address your teammate invited. If you don’t have an account with that address yet, create one first, then open the invitation again.',
+  },
+  {
+    question: 'Can everyone edit a project?',
+    answer:
+      'Access depends on your role and project membership. Ask a team admin or project manager to add you to the project if you can’t find it.',
+  },
+  {
+    question: 'Can I move a task without dragging?',
+    answer:
+      'Yes. Open Move on the task card, pick a column, and choose Move card. Use the same control to reorder cards within a column.',
   },
 ];
 
 export default function GuidePage() {
   return (
-    <article className="mx-auto mt-5 max-w-3xl">
-      <header className="rounded-3xl bg-surface p-6 sm:p-9">
-        <h1 className="text-4xl font-bold tracking-tight">Getting started</h1>
-        <p className="mt-3 max-w-xl leading-7 text-secondary">
+    <>
+      <SiteIntro title="Getting started">
+        <p>
           Set up one project, invite your teammates, and decide what needs doing
           first.
         </p>
-      </header>
-      <ol className="mt-6 grid gap-3">
-        {steps.map(({ title, detail }, index) => (
-          <li
-            key={title}
-            className="flex items-start gap-4 rounded-2xl bg-surface p-5 shadow-xs sm:p-6"
-          >
-            <span
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent"
-              aria-hidden="true"
-            >
-              {index + 1}
-            </span>
-            <div>
-              <h2 className="font-bold">{title}</h2>
-              <p className="mt-1 text-sm leading-6 text-secondary">{detail}</p>
+      </SiteIntro>
+      <div className="grid items-start gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+        <nav
+          aria-label="Guide contents"
+          className="hidden rounded-xl bg-subtle p-5 lg:sticky lg:top-5 lg:block"
+        >
+          <h2 className="text-sm font-extrabold">On this page</h2>
+          <ul className="mt-2 grid gap-0.5 text-sm text-secondary">
+            {steps.map(({ id, title }) => (
+              <li key={id}>
+                <a
+                  href={'#' + id}
+                  className="block rounded-md py-2 leading-5 hover:text-accent hover:underline"
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href="#common-questions"
+                className="block rounded-md py-2 hover:text-accent hover:underline"
+              >
+                Common questions
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <article className="grid min-w-0 gap-9">
+          <ol className="grid gap-3">
+            {steps.map(({ id, title, detail }, index) => (
+              <li
+                key={id}
+                id={id}
+                className="flex scroll-mt-5 items-start gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6"
+              >
+                <span
+                  className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-soft text-sm font-extrabold text-accent"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h2 className="text-base font-extrabold sm:text-lg">
+                    {title}
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-sm leading-6 text-secondary">
+                    {detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <section id="common-questions" className="scroll-mt-5">
+            <h2 className="site-section-title">Common questions</h2>
+            <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
+              {questions.map(({ question, answer }) => (
+                <details
+                  key={question}
+                  className="group border-b border-line last:border-b-0"
+                >
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-extrabold hover:bg-subtle focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <ChevronDown
+                      size={17}
+                      aria-hidden="true"
+                      className="shrink-0 text-quiet group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="px-4 pt-1 pb-4 text-sm leading-6 text-secondary">
+                    {answer}
+                  </p>
+                </details>
+              ))}
             </div>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-6 flex flex-wrap items-center gap-5">
-        <Link href="/register" className={primaryLink + ' gap-2'}>
-          Create an account <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-        <Link href="/dashboard" className={textLink}>
-          Open workspace
-        </Link>
+          </section>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/register" className={primaryLink + ' min-h-11 gap-2'}>
+              Create an account <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-11 items-center text-sm font-bold text-accent hover:underline"
+            >
+              Open workspace
+            </Link>
+          </div>
+        </article>
       </div>
-    </article>
+    </>
   );
 }

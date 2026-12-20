@@ -9,7 +9,9 @@ export default async function SessionPage({
   const params = await searchParams;
   return (
     <>
-      <h1 className="mb-5 text-xl font-semibold">Session</h1>
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        Session
+      </h1>
       <RestoreSession destination={accountPath(params.next)} />
     </>
   );

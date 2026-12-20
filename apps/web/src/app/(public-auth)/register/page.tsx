@@ -14,7 +14,9 @@ export default async function RegisterPage({
   await continueSignedIn(destination);
   return (
     <>
-      <h1 className="mb-5 text-xl font-semibold">Create an account</h1>
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        Create an account
+      </h1>
       <SignInForm mode="register" destination={destination} />
     </>
   );

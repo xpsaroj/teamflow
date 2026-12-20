@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 export const controlStyle =
-  'min-h-10 w-full rounded-md border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-quiet aria-invalid:border-danger focus-visible:outline-2 focus-visible:outline-focus';
+  'min-h-10 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-quiet aria-invalid:border-danger focus-visible:outline-2 focus-visible:outline-focus';
 
 type FormFieldProps = ComponentProps<'input'> & {
   id: string;
@@ -22,7 +22,7 @@ export function FormField({
     .join(' ');
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-secondary">
+      <label htmlFor={id} className="text-sm font-semibold text-secondary">
         {label}
       </label>
       <input

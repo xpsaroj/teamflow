@@ -70,13 +70,13 @@ const stats = [
 export function DashboardView({ data }: { data: Dashboard }) {
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface p-5 text-ink sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
             <LayoutDashboard aria-hidden="true" size={22} />
           </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <h1 className="workspace-title">Dashboard</h1>
             <p className="mt-1 text-sm text-secondary">
               Your work and team progress
             </p>
@@ -86,6 +86,30 @@ export function DashboardView({ data }: { data: Dashboard }) {
           <CalendarDays aria-hidden="true" size={17} /> Open calendar
         </Link>
       </header>
+      <dl
+        aria-label="Workspace statistics"
+        className="grid grid-cols-2 gap-1 min-[360px]:grid-cols-3 rounded-xl border border-line bg-surface p-1 sm:grid-cols-4 xl:grid-cols-7"
+      >
+        {stats.map(({ key, label, icon: Icon, color }) => (
+          <div
+            key={key}
+            className="grid min-w-0 content-start gap-2 p-3 sm:p-4"
+          >
+            <span
+              className={'grid size-8 place-items-center rounded-md ' + color}
+            >
+              <Icon size={17} aria-hidden="true" />
+            </span>
+            <dt className="text-xs font-medium text-quiet">{label}</dt>
+            <dd
+              className="text-2xl leading-none font-semibold tabular-nums"
+              data-stat={key}
+            >
+              {data.stats[key]}
+            </dd>
+          </div>
+        ))}
+      </dl>
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <section className="grid min-w-0 content-start gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold">
@@ -116,30 +140,7 @@ export function DashboardView({ data }: { data: Dashboard }) {
           />
         </section>
       </div>
-      <dl
-        aria-label="Workspace statistics"
-        className="grid grid-cols-2 gap-1 min-[360px]:grid-cols-3 rounded-2xl bg-surface p-1 shadow-xs sm:grid-cols-4 xl:grid-cols-7"
-      >
-        {stats.map(({ key, label, icon: Icon, color }) => (
-          <div
-            key={key}
-            className="grid min-w-0 content-start gap-2 p-3 sm:p-4"
-          >
-            <span
-              className={'grid size-8 place-items-center rounded-md ' + color}
-            >
-              <Icon size={17} aria-hidden="true" />
-            </span>
-            <dt className="text-xs font-medium text-quiet">{label}</dt>
-            <dd
-              className="text-2xl leading-none font-semibold tabular-nums"
-              data-stat={key}
-            >
-              {data.stats[key]}
-            </dd>
-          </div>
-        ))}
-      </dl>
+
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <DistributionChart
           title="Tasks by status"
