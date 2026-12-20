@@ -206,7 +206,32 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
     );
     await page.unroute('**/api/teams');
     await menu.click();
-    await drawer.getByRole('button', { name: 'Sign out', exact: true }).click();
+    const signOut = drawer.getByRole('button', {
+      name: 'Sign out',
+      exact: true,
+    });
+    const prompt = page.getByRole('dialog', { name: 'Sign out', exact: true });
+    await signOut.click();
+    await prompt.waitFor();
+    assert.ok(
+      await prompt
+        .getByRole('button', { name: 'Cancel' })
+        .evaluate((button) => button === document.activeElement),
+    );
+    await page.keyboard.press('Escape');
+    await prompt.waitFor({ state: 'hidden' });
+    assert.ok(
+      await signOut.evaluate((button) => button === document.activeElement),
+    );
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden' });
+    assert.equal(
+      await page.getByLabel('Team name', { exact: true }).inputValue(),
+      'An unsaved team',
+    );
+    await menu.click();
+    await signOut.click();
+    await prompt.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
     await appearance(page, 'dark', 'dark');
     assert.deepEqual(errors, []);
@@ -328,9 +353,16 @@ test('the public site renders and a returning signed-in visitor reaches the dash
       Math.abs(sidebarAfterScroll - sidebarTop) <= 1,
       'the sidebar stays anchored while the workspace scrolls',
     );
-    await sidebar
-      .getByRole('button', { name: 'Sign out', exact: true })
-      .click();
+    const signOut = sidebar.getByRole('button', {
+      name: 'Sign out',
+      exact: true,
+    });
+    const prompt = page.getByRole('dialog', { name: 'Sign out', exact: true });
+    await signOut.click();
+    await prompt.getByRole('button', { name: 'Cancel' }).click();
+    assert.equal((await page.request.get('/api/auth/me')).status(), 200);
+    await signOut.click();
+    await prompt.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.waitForURL('**/login');
     await page.goto('/');
     await page
@@ -379,6 +411,93 @@ test('playbooks support keyboard navigation and copying even when clipboard acce
     await assertNoHorizontalOverflow(page);
     await page.setViewportSize({ width: 812, height: 375 });
     await assertNoHorizontalOverflow(page);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('profile and session confirmations distinguish this browser from other devices', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage({
+      baseURL: web,
+      viewport: { width: 360, height: 800 },
+    });
+    const other = await browser.newPage({ baseURL: web });
+    const credentials = {
+      email: `devices-${crypto.randomUUID()}@example.test`,
+      password: 'Teamflow-Devices-2026!',
+    };
+    const headers = { Origin: web, 'X-Teamflow-CSRF': '1' };
+    assert.equal(
+      (
+        await page.request.post('/api/auth/register', {
+          headers,
+          data: { name: 'Session tester', ...credentials },
+        })
+      ).status(),
+      201,
+    );
+    assert.equal(
+      (
+        await other.request.post('/api/auth/login', {
+          headers,
+          data: credentials,
+        })
+      ).status(),
+      200,
+    );
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const dialogButton = (label, name) =>
+      page
+        .getByRole('dialog', { name: label, exact: true })
+        .getByRole('button', { name, exact: true });
+    await page.goto('/profile');
+    await page.getByLabel('Choose a photo').setInputFiles({
+      name: 'profile.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWMQz6jCihiGlgQAOnA+QZfHh9MAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+    await button('Upload picture').click();
+    await button('Remove picture').click();
+    await dialogButton('Remove picture', 'Cancel').click();
+    assert.equal((await page.request.get('/api/auth/avatar')).status(), 200);
+    await button('Remove picture').click();
+    await dialogButton('Remove picture', 'Remove picture').click();
+    await page.getByText('Profile picture removed.', { exact: true }).waitFor();
+    assert.equal((await page.request.get('/api/auth/avatar')).status(), 404);
+    await page.goto('/settings');
+    await page.getByText('Current session', { exact: true }).waitFor();
+    await page.getByText('Browser details', { exact: true }).first().click();
+    await assertNoHorizontalOverflow(page);
+    await button('End session').click();
+    await dialogButton('End session', 'Cancel').click();
+    assert.equal((await other.request.get('/api/auth/me')).status(), 200);
+    await button('End session').click();
+    await dialogButton('End session', 'End session').click();
+    await button('End session').waitFor({ state: 'hidden' });
+    assert.equal((await other.request.get('/api/auth/me')).status(), 401);
+    assert.equal((await page.request.get('/api/auth/me')).status(), 200);
+    assert.equal(
+      (
+        await other.request.post('/api/auth/login', {
+          headers,
+          data: credentials,
+        })
+      ).status(),
+      200,
+    );
+    await button('Sign out on all devices').click();
+    await dialogButton(
+      'Sign out on all devices',
+      'Sign out everywhere',
+    ).click();
+    await page.waitForURL('**/login');
+    assert.equal((await other.request.get('/api/auth/me')).status(), 401);
+    assert.equal((await page.request.get('/api/auth/me')).status(), 401);
   } finally {
     await browser.close();
   }

@@ -106,13 +106,52 @@ test('team admins and invitees complete invitation workflows from the browser th
       .waitFor();
     await send(admin, secondAddress, 'TEAM_MEMBER');
     const secondLink = await messageLink(secondAddress, '/invitations');
+    await repeatPage.goto(secondLink.href);
+    await repeatPage
+      .getByRole('button', { name: 'Use a different account' })
+      .click();
+    const switchDialog = repeatPage.getByRole('dialog', {
+      name: 'Use a different account',
+    });
+    await switchDialog.getByRole('button', { name: 'Cancel' }).click();
+    assert.equal((await repeatPage.request.get('/api/auth/me')).status(), 200);
+    await repeatPage
+      .getByRole('button', { name: 'Use a different account' })
+      .click();
+    await switchDialog
+      .getByRole('button', { name: 'Sign out', exact: true })
+      .click();
+    await repeatPage.waitForURL(
+      (url) =>
+        url.pathname === '/login' &&
+        url.searchParams.get('next') === '/invitations',
+    );
     await existing.goto(secondLink.href);
     await existing.getByRole('button', { name: 'Decline invitation' }).click();
+    const decline = existing.getByRole('dialog', {
+      name: 'Decline invitation',
+    });
+    await decline.getByRole('button', { name: 'Cancel' }).click();
+    await existing.getByRole('button', { name: 'Decline invitation' }).click();
+    await decline.getByRole('button', { name: 'Decline invitation' }).click();
     await existing
       .getByRole('status')
       .filter({ hasText: 'Invitation declined.' })
       .waitFor();
     await go(admin, 'Members', 'Members (2)');
+    const member = admin.getByRole('listitem').filter({
+      has: admin.getByRole('heading', {
+        name: 'Project Manager',
+        exact: true,
+      }),
+    });
+    await member.getByRole('combobox').selectOption('TEAM_MEMBER');
+    await member.getByRole('button', { name: 'Save role' }).click();
+    await member
+      .getByRole('dialog', { name: 'Save role' })
+      .getByRole('button', { name: 'Change role' })
+      .click();
+    await member.getByText('Team role updated.', { exact: true }).waitFor();
     assert.equal(
       await admin
         .getByRole('heading', { name: 'Existing Student', exact: true })

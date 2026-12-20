@@ -1,14 +1,11 @@
 'use client';
 
-import { Check, CheckCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
-import {
-  AuthButton,
-  FormNotice,
-  textLink,
-} from '../../components/ui/auth-button';
+import { FormNotice, textLink } from '../../components/ui/auth-button';
+import { ConfirmAction } from '../../components/ui/confirm-action';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import { notificationReadEvent } from './contracts';
 
@@ -34,6 +31,7 @@ export function InboxReadButton({
       window.dispatchEvent(new Event(notificationReadEvent));
       router.refresh();
     } catch (failure) {
+      if (!id) throw failure;
       setError(errorMessage(failure));
     } finally {
       setBusy(false);
@@ -54,15 +52,13 @@ export function InboxReadButton({
           {busy ? 'Saving…' : 'Mark as read'}
         </button>
       ) : (
-        <AuthButton
-          type="button"
-          className="gap-2"
-          disabled={busy || disabled}
-          onClick={() => void read()}
-        >
-          <CheckCheck aria-hidden="true" size={17} />{' '}
-          {busy ? 'Saving…' : 'Mark all as read'}
-        </AuthButton>
+        <ConfirmAction
+          intent="readAll"
+          label="Mark all as read"
+          details="Mark notifications on every page as read? They’ll stay in All updates, but you can’t mark them unread again."
+          disabled={disabled}
+          action={read}
+        />
       )}
       <FormNotice error={error} />
     </div>

@@ -1,29 +1,44 @@
 'use client';
 
-import { Archive, ArchiveRestore, Trash2, UserMinus, Ban } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  Trash2,
+  UserMinus,
+  Ban,
+  LogOut,
+  MonitorX,
+  CheckCheck,
+  MailX,
+  ArrowRightLeft,
+  ShieldCheck,
+} from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { errorMessage } from '../../features/auth/auth-api';
 import { AuthButton, FormNotice } from './auth-button';
 
+const destructive = {
+  trigger: 'remove',
+  confirm: 'destructive',
+  iconStyle: 'bg-danger-soft text-danger',
+} as const;
+const standard = {
+  trigger: 'primary',
+  confirm: 'primary',
+  iconStyle: 'bg-accent-soft text-accent',
+} as const;
+
 const intents = {
-  delete: {
-    icon: Trash2,
-    trigger: 'danger',
-    confirm: 'destructive',
-    iconStyle: 'bg-danger-soft text-danger',
-  },
-  remove: {
-    icon: UserMinus,
-    trigger: 'remove',
-    confirm: 'destructive',
-    iconStyle: 'bg-danger-soft text-danger',
-  },
-  revoke: {
-    icon: Ban,
-    trigger: 'remove',
-    confirm: 'destructive',
-    iconStyle: 'bg-danger-soft text-danger',
-  },
+  delete: { ...destructive, icon: Trash2, trigger: 'danger' },
+  remove: { ...destructive, icon: UserMinus },
+  revoke: { ...destructive, icon: Ban },
+  signOut: { ...standard, icon: LogOut, trigger: 'quiet' },
+  switchAccount: { ...standard, icon: ArrowRightLeft, trigger: 'secondary' },
+  signOutAll: { ...destructive, icon: LogOut, trigger: 'danger' },
+  endSession: { ...destructive, icon: MonitorX },
+  decline: { ...destructive, icon: MailX },
+  readAll: { ...standard, icon: CheckCheck },
+  changeRole: { ...standard, icon: ShieldCheck },
   archive: {
     icon: Archive,
     trigger: 'secondary',
@@ -37,15 +52,22 @@ const intents = {
     iconStyle: 'bg-success-soft text-success',
   },
 } as const;
+
 export function ConfirmAction({
   intent,
   compact = false,
+  disabled = false,
+  className = 'w-fit',
+  confirmLabel,
   label,
   details,
   action,
 }: {
   intent: keyof typeof intents;
   compact?: boolean;
+  disabled?: boolean;
+  className?: string;
+  confirmLabel?: string;
   label: string;
   details: string;
   action: () => Promise<void>;
@@ -76,7 +98,8 @@ export function ConfirmAction({
         type="button"
         aria-haspopup="dialog"
         variant={compact && intent === 'delete' ? 'remove' : trigger}
-        className="w-fit"
+        className={className}
+        disabled={disabled}
         onClick={() => {
           setError(undefined);
           dialog.current?.showModal();
@@ -89,6 +112,7 @@ export function ConfirmAction({
         ref={dialog}
         aria-labelledby={title}
         aria-describedby={description}
+        aria-busy={busy}
         onCancel={(event) => {
           if (busy) event.preventDefault();
         }}
@@ -113,7 +137,7 @@ export function ConfirmAction({
         <div className="mt-3">
           <FormNotice error={error} />
         </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2 max-[360px]:[&>button]:grow">
           <AuthButton
             type="button"
             variant="secondary"
@@ -130,7 +154,7 @@ export function ConfirmAction({
             disabled={busy}
             onClick={() => void confirm()}
           >
-            {busy ? 'Working…' : label}
+            {busy ? 'Working…' : (confirmLabel ?? label)}
           </AuthButton>
         </div>
       </dialog>

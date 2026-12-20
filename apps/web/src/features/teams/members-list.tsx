@@ -3,9 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
-import { AuthButton, FormNotice } from '../../components/ui/auth-button';
+import { FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { apiRequest, errorMessage } from '../auth/auth-api';
+import { apiRequest } from '../auth/auth-api';
 import { formatDate, roleLabel, teamRole, type TeamMember } from './contracts';
 
 function MemberRow({
@@ -19,24 +19,16 @@ function MemberRow({
 }) {
   const router = useRouter();
   const [role, setRole] = useState(member.role);
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ error?: string; success?: string }>(
     {},
   );
   const path = '/api/teams/' + teamId + '/members/' + member.id;
 
   async function save() {
-    setBusy(true);
     setNotice({});
-    try {
-      await apiRequest(path, 'PATCH', z.null(), { role });
-      setNotice({ success: 'Team role updated.' });
-      router.refresh();
-    } catch (error) {
-      setNotice({ error: errorMessage(error) });
-    } finally {
-      setBusy(false);
-    }
+    await apiRequest(path, 'PATCH', z.null(), { role });
+    setNotice({ success: 'Team role updated.' });
+    router.refresh();
   }
 
   return (
@@ -55,19 +47,14 @@ function MemberRow({
       </div>
       {manageable && (
         <div className="flex flex-wrap items-end gap-3">
-          <form
-            className="flex flex-wrap items-end gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}
-          >
+          <div className="flex flex-wrap items-end gap-2">
             <label className="grid gap-1 text-xs font-medium">
               Role for {member.name}
               <select
                 className="form-control"
                 value={role}
                 onChange={(event) => {
+                  setNotice({});
                   setRole(teamRole.parse(event.currentTarget.value));
                 }}
               >
@@ -78,10 +65,15 @@ function MemberRow({
                 ))}
               </select>
             </label>
-            <AuthButton disabled={busy || role === member.role}>
-              {busy ? 'Saving…' : 'Save role'}
-            </AuthButton>
-          </form>
+            <ConfirmAction
+              intent="changeRole"
+              label="Save role"
+              confirmLabel="Change role"
+              details={`Change ${member.name}’s role from ${roleLabel[member.role]} to ${roleLabel[role]}? Their team permissions will change immediately.`}
+              disabled={role === member.role}
+              action={save}
+            />
+          </div>
           <ConfirmAction
             intent="remove"
             label="Remove member"

@@ -6,6 +6,7 @@ import { useState, type SubmitEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
+import { ConfirmAction } from '../../components/ui/confirm-action';
 import { FormField } from '../../components/ui/form-field';
 import { authRequest, errorMessage } from './auth-api';
 import { nameField, profileSchema, type Profile } from './contracts';
@@ -38,6 +39,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
 
   async function updatePhoto(data?: FormData) {
     setUpdatingPhoto(true);
+    setNotice({});
     try {
       setProfile(
         await authRequest(
@@ -51,6 +53,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
         success: data ? 'Profile picture updated.' : 'Profile picture removed.',
       });
     } catch (error) {
+      if (!data) throw error;
       setNotice({ error: errorMessage(error) });
     } finally {
       setUpdatingPhoto(false);
@@ -106,7 +109,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
               alt="Your profile picture"
               width={72}
               height={72}
-              className="rounded-full"
+              className="size-18 rounded-full object-cover"
             />
           ) : (
             <span
@@ -136,14 +139,14 @@ export function ProfileForm({ initial }: { initial: Profile }) {
                 {updatingPhoto ? 'Updating…' : 'Upload picture'}
               </AuthButton>
               {profile.avatarUrl && (
-                <AuthButton
-                  type="button"
-                  variant="remove"
+                <ConfirmAction
+                  intent="delete"
+                  compact
+                  label="Remove picture"
+                  details="Your first initial will replace this picture. You can upload a new one at any time."
                   disabled={updatingPhoto || isSubmitting}
-                  onClick={() => void updatePhoto()}
-                >
-                  Remove picture
-                </AuthButton>
+                  action={() => updatePhoto()}
+                />
               )}
             </div>
           </form>

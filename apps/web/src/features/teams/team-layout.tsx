@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   FolderKanban,
   History,
   LayoutDashboard,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { WorkspaceBreadcrumb } from '../../components/layout/workspace-breadcrumb';
 import { SectionLink } from '../../components/layout/section-link';
 import { textLink } from '../../components/ui/auth-button';
 import { roleLabel, type PageMeta, type Team } from './contracts';
@@ -47,21 +47,22 @@ export function TeamHeading({
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
       <header className="min-w-0">
-        <div className="grid gap-4 pb-5">
-          <Link
-            className="inline-flex w-fit items-center gap-2 rounded-sm text-sm text-secondary hover:text-ink"
-            href="/teams"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> All teams
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
-              <UsersRound size={21} aria-hidden="true" />
+        <div className="pb-5">
+          <WorkspaceBreadcrumb
+            teamPath={path}
+            teamName={team.name}
+            sections={navigation
+              .filter(({ visible }) => visible)
+              .map(({ id, label }) => ({ id, label }))}
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+              <UsersRound size={23} aria-hidden="true" />
             </span>
             <h1 className="workspace-title min-w-0 [overflow-wrap:anywhere]">
               {team.name}
             </h1>
-            <span className="rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent">
+            <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
               {roleLabel[team.role]}
             </span>
           </div>
@@ -74,9 +75,6 @@ export function TeamHeading({
                 key={id}
                 href={id === 'overview' ? path : path + '/' + id}
                 exact={id === 'overview'}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-muted"
-                activeClassName="bg-ink text-surface"
-                inactiveClassName="text-secondary"
               >
                 <Icon
                   size={16}

@@ -25,11 +25,11 @@ export default async function SettingsPage() {
         </div>
         <ThemeControl />
       </section>
-      <section className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7">
+      <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7">
         <h2 className="text-base font-semibold">Change password</h2>
         <PasswordForm mode="change" />
       </section>
-      <section className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7">
+      <section className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7">
         <h2 className="text-base font-semibold">Active sessions</h2>
         <SessionsPanel initial={sessions} />
       </section>

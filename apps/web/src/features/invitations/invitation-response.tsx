@@ -9,6 +9,7 @@ import {
   FormNotice,
   textLink,
 } from '../../components/ui/auth-button';
+import { ConfirmAction } from '../../components/ui/confirm-action';
 import {
   apiRequest,
   authRequest,
@@ -64,12 +65,13 @@ export function InvitationResponse() {
   const registerLink = withDestination('/register', '/invitations');
 
   useEffect(() => {
-    let current = true;
+    let latest = 0;
     async function inspect() {
+      const request = ++latest;
       try {
         const token = pendingToken();
         if (!token) {
-          if (current) setState({ kind: 'missing' });
+          setState({ kind: 'missing' });
           return;
         }
         const invitation = await apiRequest(
@@ -78,9 +80,9 @@ export function InvitationResponse() {
           preview,
           { token },
         );
-        if (current) setState({ kind: 'ready', token, invitation });
+        if (request === latest) setState({ kind: 'ready', token, invitation });
       } catch (failure) {
-        if (!current) return;
+        if (request !== latest) return;
         if (failure instanceof AuthRequestError && failure.status === 401) {
           setState({ kind: 'sign-in' });
         } else {
@@ -95,9 +97,17 @@ export function InvitationResponse() {
         }
       }
     }
+    function openLink() {
+      if (!window.location.hash) return;
+      setError(undefined);
+      setState({ kind: 'loading' });
+      void inspect();
+    }
     void inspect();
+    window.addEventListener('hashchange', openLink);
     return () => {
-      current = false;
+      latest++;
+      window.removeEventListener('hashchange', openLink);
     };
   }, []);
 
@@ -112,6 +122,7 @@ export function InvitationResponse() {
         outcome,
         { token: state.token, decision },
       );
+      if (sessionStorage.getItem(storageKey) !== state.token) return;
       sessionStorage.removeItem(storageKey);
       if (result.status === 'ACCEPTED') {
         router.replace('/teams/' + result.teamId);
@@ -120,6 +131,7 @@ export function InvitationResponse() {
         setState({ kind: 'rejected' });
       }
     } catch (failure) {
+      if (sessionStorage.getItem(storageKey) !== state.token) return;
       if (failure instanceof AuthRequestError && failure.status === 410) {
         sessionStorage.removeItem(storageKey);
         setState({
@@ -128,21 +140,9 @@ export function InvitationResponse() {
           switchAccount: false,
         });
       } else {
+        if (decision === 'REJECTED') throw failure;
         setError(errorMessage(failure));
       }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function switchAccount() {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await authRequest('logout', 'POST', z.null());
-      router.replace(loginLink);
-    } catch (failure) {
-      setError(errorMessage(failure));
     } finally {
       setBusy(false);
     }
@@ -181,14 +181,17 @@ export function InvitationResponse() {
       <div className="grid gap-4">
         <FormNotice error={error ?? state.message} />
         {state.switchAccount && (
-          <button
-            className={textLink + ' justify-self-start'}
-            disabled={busy}
-            type="button"
-            onClick={() => void switchAccount()}
-          >
-            Use a different account
-          </button>
+          <ConfirmAction
+            intent="switchAccount"
+            label="Use a different account"
+            confirmLabel="Sign out"
+            details="Sign out of this browser and sign in with the email address that received the invitation."
+            action={async () => {
+              await authRequest('logout', 'POST', z.null());
+              router.replace(loginLink);
+              router.refresh();
+            }}
+          />
         )}
       </div>
     );
@@ -220,14 +223,13 @@ export function InvitationResponse() {
         >
           Accept invitation
         </AuthButton>
-        <AuthButton
-          variant="remove"
-          type="button"
+        <ConfirmAction
+          intent="decline"
+          label="Decline invitation"
+          details={`Decline the invitation to ${state.invitation.teamName}? You’ll need a new invitation to join later.`}
           disabled={busy}
-          onClick={() => void decide('REJECTED')}
-        >
-          Decline invitation
-        </AuthButton>
+          action={() => decide('REJECTED')}
+        />
       </div>
     </div>
   );

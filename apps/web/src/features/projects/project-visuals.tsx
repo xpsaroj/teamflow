@@ -149,8 +149,8 @@ export function ProjectCard({
   path: string;
 }) {
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-3 border-b border-line bg-subtle/80 px-5 py-4">
+    <article className="group relative flex min-w-0 flex-col rounded-xl border border-line bg-surface shadow-xs hover:border-control focus-within:border-focus">
+      <div className="flex items-center justify-between gap-3 px-5 pt-5">
         <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
           <FolderKanban aria-hidden="true" size={21} />
         </div>
@@ -160,9 +160,11 @@ export function ProjectCard({
         <div className="flex-1">
           <Link
             href={path}
-            className="group flex items-start justify-between gap-2 rounded-sm text-base font-semibold text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className="flex items-start justify-between gap-2 text-lg font-bold text-ink after:absolute after:inset-0 after:rounded-xl group-hover:text-accent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
           >
-            <span className="break-words">{project.name}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {project.name}
+            </span>
             <ArrowUpRight
               aria-hidden="true"
               size={18}
@@ -176,7 +178,7 @@ export function ProjectCard({
           )}
         </div>
         <ProjectProgress progress={project.progress} />
-        <p className="flex items-center gap-2 border-t border-line pt-3 text-xs text-quiet">
+        <p className="flex items-center gap-2 text-xs text-quiet">
           <CalendarDays aria-hidden="true" size={15} />
           {project.dueDate
             ? 'Due ' + formatDate(project.dueDate)

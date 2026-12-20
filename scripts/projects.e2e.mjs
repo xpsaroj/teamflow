@@ -26,6 +26,16 @@ test('project cards, progress, member assignment and archive controls work in th
       name: 'Campus Design Lab',
       exact: true,
     });
+    const teamTrail = page.getByRole('navigation', {
+      name: 'Team breadcrumb',
+      exact: true,
+    });
+    await teamTrail.waitFor();
+    const teamPath = new URL(page.url()).pathname;
+    assert.equal(
+      await teamTrail.locator('[aria-current="page"]').textContent(),
+      'Campus Design Lab',
+    );
     const originalTeamHeading = await teamHeading.elementHandle();
     const originalTeamNav = await teamNav.elementHandle();
     await teamNav.getByRole('link', { name: 'Projects', exact: true }).click();
@@ -34,6 +44,22 @@ test('project cards, progress, member assignment and archive controls work in th
       exact: true,
     });
     await projectLink.waitFor();
+    assert.equal(
+      await teamTrail.locator('[aria-current="page"]').textContent(),
+      'Projects',
+    );
+    assert.equal(
+      await teamTrail
+        .getByRole('link', { name: 'Campus Design Lab' })
+        .getAttribute('href'),
+      teamPath,
+    );
+    assert.equal(
+      await teamTrail
+        .getByRole('link', { name: 'All teams' })
+        .getAttribute('href'),
+      '/teams',
+    );
     assert.ok(
       await originalTeamHeading.evaluate((element) => element.isConnected),
     );
@@ -53,7 +79,8 @@ test('project cards, progress, member assignment and archive controls work in th
       await boardGate;
       await route.continue();
     });
-    await projectLink.click();
+    // Clicking the card body opens the same project as its title.
+    await page.getByRole('article').filter({ has: projectLink }).click();
     const progress = page
       .getByRole('region', { name: 'Project task progress' })
       .getByRole('progressbar', { name: 'Task completion' });
@@ -156,6 +183,12 @@ test('project cards, progress, member assignment and archive controls work in th
     await page
       .getByRole('heading', { name: 'New project', exact: true })
       .waitFor();
+    assert.equal(
+      await teamTrail
+        .getByRole('link', { name: 'All projects', exact: true })
+        .getAttribute('href'),
+      teamPath + '/projects',
+    );
     await page.getByLabel('Project name').fill('Browser study group');
     await page
       .getByLabel('Description')

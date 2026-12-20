@@ -7,16 +7,10 @@ import type { ReactNode } from 'react';
 export function SectionLink({
   href,
   exact,
-  className,
-  activeClassName,
-  inactiveClassName,
   children,
 }: {
   href: string;
   exact: boolean;
-  className: string;
-  activeClassName: string;
-  inactiveClassName: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -27,9 +21,7 @@ export function SectionLink({
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={
-        className + ' ' + (active ? activeClassName : inactiveClassName)
-      }
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-2 text-[.8125rem] font-semibold whitespace-nowrap text-secondary -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:bg-ink aria-[current=page]:text-surface sm:px-3 sm:text-sm"
     >
       {children}
     </Link>

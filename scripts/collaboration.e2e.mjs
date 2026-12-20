@@ -122,6 +122,10 @@ test('project teammates collaborate in comments and follow mention links from th
       .getByRole('button', { name: 'Mark all as read', exact: true })
       .click();
     await recipient
+      .getByRole('dialog', { name: 'Mark all as read' })
+      .getByRole('button', { name: 'Mark all as read' })
+      .click();
+    await recipient
       .getByRole('button', { name: 'Mark all as read', exact: true })
       .waitFor({ state: 'hidden' });
     await menu.click();

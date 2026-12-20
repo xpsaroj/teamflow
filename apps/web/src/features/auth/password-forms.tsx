@@ -181,7 +181,10 @@ export function PasswordForm({ mode }: { mode: 'reset' | 'change' }) {
         {...register('confirm')}
         error={errors.confirm?.message}
       />
-      <AuthButton disabled={isSubmitting}>
+      <p className="text-sm text-quiet">
+        Changing your password signs you out on all devices.
+      </p>
+      <AuthButton disabled={isSubmitting} className="sm:justify-self-start">
         {isSubmitting ? 'Saving…' : 'Update password'}
       </AuthButton>
     </form>

@@ -152,8 +152,9 @@ export function WorkspaceSidebar() {
         id="workspace-menu"
         ref={dialog}
         aria-label="Workspace menu"
-        onClose={() => {
-          setOpen(false);
+        onClose={(event) => {
+          // Nested confirmation dialogs also dispatch close events through React.
+          if (event.target === event.currentTarget) setOpen(false);
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) close();

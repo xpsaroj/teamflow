@@ -24,7 +24,9 @@ make up
 
 The public site includes Home, About, Getting started, [project playbooks](http://localhost:3000/playbooks), and service status at `/status`. Playbooks provide copyable checklists for presentations, lab reports and campus events. Copying a checklist leaves your workspace unchanged. Returning to Home with an active session opens the dashboard. Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
-Use the breadcrumb above a project to return to its team or project list. Destructive actions open a confirmation dialog with Cancel focused. Press Escape to dismiss it before confirming.
+Use the breadcrumb above the team tabs to return to All teams or the team overview. From a project, All projects returns to the current or archived list. Select a project card anywhere to open it.
+
+Sign out ends the current browser session. In Settings, review browser details and last activity before ending a specific session or signing out everywhere. The device labels come from browser information and can be approximate. Confirmation dialogs focus Cancel first. Press Escape to dismiss a dialog before confirming.
 
 Choose Light, Dark, or System from the public header, the workspace sidebar, or Settings. On narrow screens, open Workspace menu to reach the sidebar. TeamFlow remembers the choice in your browser and applies it on the initial render.
 

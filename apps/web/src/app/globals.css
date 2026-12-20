@@ -164,12 +164,19 @@
   transform: none;
 }
 
+:root:has(dialog:modal) {
+  overflow: hidden;
+}
+
+@media (width >= 64rem) {
+  :root:has(.workspace-content) {
+    scrollbar-gutter: stable;
+  }
+}
+
 @media (width < 64rem) {
   :root:has(.workspace-content) {
     scroll-padding-top: 4.5rem;
-  }
-  :root:has(#workspace-menu[open]) {
-    overflow: hidden;
   }
 }
 
