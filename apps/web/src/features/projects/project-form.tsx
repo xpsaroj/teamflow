@@ -8,7 +8,11 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { FormField, controlStyle } from '../../components/ui/form-field';
+import {
+  DescriptionField,
+  FormField,
+  controlStyle,
+} from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import {
   liveStatus,
@@ -81,28 +85,16 @@ export function ProjectForm({
         {...register('name')}
         error={errors.name?.message}
       />
-      <div className="grid gap-2">
-        <label htmlFor="project-description" className="text-sm font-medium">
-          Description <span className="font-normal text-quiet">(optional)</span>
-        </label>
-        <textarea
-          id="project-description"
-          rows={4}
-          maxLength={2000}
-          {...register('description')}
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={
-            errors.description ? 'project-description-error' : undefined
-          }
-          className={controlStyle}
-        />
-        {errors.description && (
-          <p id="project-description-error" className="text-sm text-danger">
-            {errors.description.message}
-          </p>
-        )}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <DescriptionField
+        id="project-description"
+        optional
+        rows={4}
+        maxLength={2000}
+        placeholder="Outline the goal and what you’ll deliver."
+        {...register('description')}
+        error={errors.description?.message}
+      />
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField
           id="project-start"
           type="date"
@@ -119,7 +111,7 @@ export function ProjectForm({
         />
       </div>
       <div className="grid max-w-xs gap-2">
-        <label htmlFor={statusId} className="text-sm font-medium">
+        <label htmlFor={statusId} className="text-sm font-semibold">
           Status
         </label>
         <select id={statusId} {...register('status')} className={controlStyle}>
@@ -163,6 +155,7 @@ export function ProjectActions({ project }: { project: Project }) {
           </div>
         </div>
         <ConfirmAction
+          intent={archived ? 'restore' : 'archive'}
           label={archived ? 'Restore project' : 'Archive project'}
           details={
             archived
@@ -192,6 +185,7 @@ export function ProjectActions({ project }: { project: Project }) {
           </div>
         </div>
         <ConfirmAction
+          intent="delete"
           label="Delete project"
           details={'Permanently delete ' + project.name + ' and its tasks?'}
           action={async () => {

@@ -6,7 +6,11 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
-import { FormField, controlStyle } from '../../components/ui/form-field';
+import {
+  DescriptionField,
+  FormField,
+  controlStyle,
+} from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import {
   labelSchema,
@@ -90,141 +94,134 @@ export function TaskEditor({
   return (
     <div className="grid gap-4">
       <form
-        className="grid gap-5 rounded-xl border border-line bg-surface p-5"
+        className="grid min-w-0 gap-5 rounded-xl border border-line bg-surface p-4 sm:p-5"
         onSubmit={(event) => void submit(event)}
         noValidate
       >
         <FormNotice error={failure} />
-        <FormField
-          id="task-title"
-          label="Task title"
-          maxLength={160}
-          {...register('title')}
-          error={errors.title?.message}
-        />
-        <div className="grid gap-2">
-          <label htmlFor="task-description" className="text-sm font-medium">
-            Description
-          </label>
-          <textarea
-            id="task-description"
-            rows={4}
-            maxLength={8000}
-            {...register('description')}
-            aria-invalid={Boolean(errors.description)}
-            aria-describedby={
-              errors.description ? 'task-description-error' : undefined
-            }
-            className={controlStyle}
-          />
-          {errors.description && (
-            <p id="task-description-error" className="text-sm text-danger">
-              {errors.description.message}
-            </p>
-          )}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1.5">
-            <label htmlFor={statusId} className="text-sm font-medium">
-              Status
-            </label>
-            <select
-              id={statusId}
-              {...register('status')}
-              className={controlStyle}
-            >
-              {taskStatus.options.map((status) => (
-                <option key={status} value={status}>
-                  {taskStatusNames[status]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="grid gap-1.5">
-            <label htmlFor={priorityId} className="text-sm font-medium">
-              Priority
-            </label>
-            <select
-              id={priorityId}
-              {...register('priority')}
-              className={controlStyle}
-            >
-              {taskPriority.options.map((priority) => (
-                <option key={priority} value={priority}>
-                  {taskPriorityNames[priority]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <FormField
-            id="task-start-date"
-            label="Start date"
-            type="date"
-            {...register('startDate')}
-            error={errors.startDate?.message}
-          />
-          <FormField
-            id="task-due-date"
-            label="Due date"
-            type="date"
-            {...register('dueDate')}
-            error={errors.dueDate?.message}
-          />
-        </div>
-        <div className="grid gap-4 rounded-lg bg-subtle p-4 sm:grid-cols-2">
-          <div className="min-w-0">
-            <AssigneePicker
-              path={projectPath}
-              initial={members}
-              selected={people}
-              hasMore={hasMore}
-              onChange={(person, checked) => {
-                const updated = checked
-                  ? [...people, person]
-                  : people.filter(({ id }) => id !== person.id);
-                setPeople(updated);
-                setValue(
-                  'assigneeIds',
-                  updated.map(({ id }) => id),
-                  { shouldValidate: true },
-                );
-              }}
+        <div className="grid min-w-0 items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(17rem,32%)]">
+          <div className="grid min-w-0 gap-5">
+            <FormField
+              id="task-title"
+              label="Task title"
+              maxLength={160}
+              {...register('title')}
+              error={errors.title?.message}
             />
-            <FormNotice error={errors.assigneeIds?.message} />
-          </div>
-          <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-semibold">Labels</legend>
-            <div className="grid max-h-52 gap-1.5 overflow-auto">
-              {labels.map((label) => (
-                <label
-                  key={label.id}
-                  className="flex min-w-0 items-center gap-2"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedLabels.includes(label.id)}
-                    className="size-4 shrink-0 accent-primary"
-                    onChange={(event) => {
-                      setValue(
-                        'labelIds',
-                        event.target.checked
-                          ? [...selectedLabels, label.id]
-                          : selectedLabels.filter((id) => id !== label.id),
-                        { shouldValidate: true },
-                      );
-                    }}
-                  />
-                  <TaskTag label={label} />
+            <DescriptionField
+              id="task-description"
+              rows={4}
+              maxLength={8000}
+              placeholder="Add context, requirements or a definition of done."
+              {...register('description')}
+              error={errors.description?.message}
+            />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <label htmlFor={statusId} className="text-sm font-semibold">
+                  Status
                 </label>
-              ))}
-              {labels.length === 0 && (
-                <p className="text-sm text-quiet">
-                  Create a label below to organize this project’s tasks.
-                </p>
-              )}
+                <select
+                  id={statusId}
+                  defaultValue={task?.status ?? 'BACKLOG'}
+                  {...register('status')}
+                  className={controlStyle}
+                >
+                  {taskStatus.options.map((status) => (
+                    <option key={status} value={status}>
+                      {taskStatusNames[status]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-1.5">
+                <label htmlFor={priorityId} className="text-sm font-semibold">
+                  Priority
+                </label>
+                <select
+                  id={priorityId}
+                  defaultValue={task?.priority ?? 'MEDIUM'}
+                  {...register('priority')}
+                  className={controlStyle}
+                >
+                  {taskPriority.options.map((priority) => (
+                    <option key={priority} value={priority}>
+                      {taskPriorityNames[priority]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <FormField
+                id="task-start-date"
+                label="Start date"
+                type="date"
+                {...register('startDate')}
+                error={errors.startDate?.message}
+              />
+              <FormField
+                id="task-due-date"
+                label="Due date"
+                type="date"
+                {...register('dueDate')}
+                error={errors.dueDate?.message}
+              />
             </div>
-            <FormNotice error={errors.labelIds?.message} />
-          </fieldset>
+          </div>
+          <div className="grid min-w-0 gap-5 rounded-xl bg-subtle p-4 @xl:grid-cols-2 @4xl:grid-cols-1">
+            <div className="min-w-0">
+              <AssigneePicker
+                path={projectPath}
+                initial={members}
+                selected={people}
+                hasMore={hasMore}
+                onChange={(person, checked) => {
+                  const updated = checked
+                    ? [...people, person]
+                    : people.filter(({ id }) => id !== person.id);
+                  setPeople(updated);
+                  setValue(
+                    'assigneeIds',
+                    updated.map(({ id }) => id),
+                    { shouldValidate: true },
+                  );
+                }}
+              />
+              <FormNotice error={errors.assigneeIds?.message} />
+            </div>
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-sm font-semibold">Labels</legend>
+              <div className="grid max-h-52 gap-1.5 overflow-auto">
+                {labels.map((label) => (
+                  <label
+                    key={label.id}
+                    className="flex min-w-0 items-center gap-2"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedLabels.includes(label.id)}
+                      className="size-4 shrink-0 accent-primary"
+                      onChange={(event) => {
+                        setValue(
+                          'labelIds',
+                          event.target.checked
+                            ? [...selectedLabels, label.id]
+                            : selectedLabels.filter((id) => id !== label.id),
+                          { shouldValidate: true },
+                        );
+                      }}
+                    />
+                    <TaskTag label={label} />
+                  </label>
+                ))}
+                {labels.length === 0 && (
+                  <p className="text-sm text-quiet">
+                    Create a label below to organize this project’s tasks.
+                  </p>
+                )}
+              </div>
+              <FormNotice error={errors.labelIds?.message} />
+            </fieldset>
+          </div>
         </div>
         <AuthButton
           disabled={isSubmitting}
@@ -307,7 +304,7 @@ function TaskLabelCreator({
               type="color"
               name="color"
               defaultValue="#0E7490"
-              className="h-10 w-14 rounded-md border border-control bg-surface p-1"
+              className="form-control h-11 w-14 cursor-pointer p-1.5"
             />
           </label>
           <AuthButton disabled={busy} className="gap-2">

@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useRef, useState, type SubmitEvent } from 'react';
-import { FormNotice, textLink } from '../../components/ui/auth-button';
+import {
+  FormNotice,
+  textLink,
+  secondaryButton,
+} from '../../components/ui/auth-button';
 import { taskStatusNames, type Task } from '../tasks/contracts';
 import { taskStatusStyles } from '../tasks/task-visuals';
 import { BoardCard } from './board-card';
@@ -211,8 +215,6 @@ export function ColumnControls({
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [changed, setChanged] = useState(false);
-  const secondaryButton =
-    'inline-flex min-h-10 items-center justify-center rounded-lg border border-control px-3 text-sm font-semibold text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-45';
 
   function rename(event: SubmitEvent<HTMLFormElement>, columnId: string) {
     event.preventDefault();

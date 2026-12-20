@@ -85,9 +85,9 @@ function Checklist({
             label="New checklist item"
             action="Add item"
           />
-          <div className="flex flex-wrap items-start gap-4">
+          <div className="flex flex-wrap items-start gap-2">
             <details className="text-sm">
-              <summary className="cursor-pointer font-medium text-accent">
+              <summary className="min-h-9 cursor-pointer py-2 font-semibold text-secondary hover:text-ink">
                 Rename checklist
               </summary>
               <div className="mt-2">
@@ -100,6 +100,8 @@ function Checklist({
               </div>
             </details>
             <ConfirmAction
+              intent="delete"
+              compact
               label="Delete checklist"
               details={'Delete “' + list.title + '” and its items?'}
               action={async () => {
@@ -170,6 +172,8 @@ function ChecklistItem({
               current={item.text}
             />
             <ConfirmAction
+              intent="delete"
+              compact
               label="Delete item"
               details={'Remove “' + item.text + '” from this checklist?'}
               action={async () => {
@@ -237,7 +241,7 @@ function ChecklistTextForm({
           placeholder={label}
           className={controlStyle + ' min-w-32 flex-1'}
         />
-        <AuthButton disabled={busy} className="gap-1.5">
+        <AuthButton variant="secondary" disabled={busy} className="gap-1.5">
           {!editing && <Plus size={15} aria-hidden="true" />}{' '}
           {busy ? 'Saving…' : action}
         </AuthButton>

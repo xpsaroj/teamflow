@@ -155,7 +155,7 @@ test('project teammates collaborate in comments and follow mention links from th
       .click();
     await authored
       .getByRole('dialog')
-      .getByRole('button', { name: 'Confirm', exact: true })
+      .getByRole('button', { name: 'Delete comment', exact: true })
       .click();
     await authored.waitFor({ state: 'hidden' });
     await author.getByText('deleted a comment').waitFor();

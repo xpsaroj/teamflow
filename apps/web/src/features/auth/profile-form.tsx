@@ -5,11 +5,7 @@ import Image from 'next/image';
 import { useState, type SubmitEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import {
-  AuthButton,
-  FormNotice,
-  textLink,
-} from '../../components/ui/auth-button';
+import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { FormField } from '../../components/ui/form-field';
 import { authRequest, errorMessage } from './auth-api';
 import { nameField, profileSchema, type Profile } from './contracts';
@@ -129,7 +125,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
               type="file"
               name="avatar"
               accept="image/jpeg,image/png,image/webp"
-              className="w-full max-w-72 text-sm"
+              className="file-control w-full max-w-72"
               required
             />
             <p className="text-xs text-quiet">
@@ -140,14 +136,14 @@ export function ProfileForm({ initial }: { initial: Profile }) {
                 {updatingPhoto ? 'Updating…' : 'Upload picture'}
               </AuthButton>
               {profile.avatarUrl && (
-                <button
+                <AuthButton
                   type="button"
-                  className={textLink}
+                  variant="remove"
                   disabled={updatingPhoto || isSubmitting}
                   onClick={() => void updatePhoto()}
                 >
                   Remove picture
-                </button>
+                </AuthButton>
               )}
             </div>
           </form>

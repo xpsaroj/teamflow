@@ -35,6 +35,7 @@ export function ProjectMemberRow({
         project.status !== 'ARCHIVED' &&
         member.id !== project.ownerId && (
           <ConfirmAction
+            intent="remove"
             label="Remove member"
             details={
               'Remove ' +

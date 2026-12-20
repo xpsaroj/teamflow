@@ -4,7 +4,7 @@ import { LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
-import { FormNotice, textLink } from '../../components/ui/auth-button';
+import { FormNotice, AuthButton } from '../../components/ui/auth-button';
 import { authRequest, errorMessage } from './auth-api';
 import type { Session } from './contracts';
 
@@ -109,26 +109,27 @@ export function SessionsPanel({ initial }: { initial: Session[] }) {
               </p>
             </div>
             {!session.current && (
-              <button
+              <AuthButton
                 type="button"
-                className={textLink}
+                variant="remove"
                 disabled={busy}
                 onClick={() => void endSession(session)}
               >
                 End session
-              </button>
+              </AuthButton>
             )}
           </li>
         ))}
       </ul>
-      <button
+      <AuthButton
         type="button"
-        className={textLink + ' justify-self-start'}
+        variant="danger"
+        className="justify-self-start"
         disabled={busy}
         onClick={() => void endSession()}
       >
         Sign out on all devices
-      </button>
+      </AuthButton>
     </div>
   );
 }

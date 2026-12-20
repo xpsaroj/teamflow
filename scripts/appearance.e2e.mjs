@@ -97,6 +97,9 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
       name: 'Create account',
       exact: true,
     });
+    await page
+      .getByText('Use at least 15 characters.', { exact: true })
+      .waitFor();
     await create.click();
     const name = page.getByLabel('Name', { exact: true });
     await page.waitForFunction(
@@ -109,9 +112,18 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
     await page
       .getByLabel('Email', { exact: true })
       .fill(`appearance-${crypto.randomUUID()}@example.test`);
+    const password = page.getByLabel('Password', { exact: true });
+    await password.fill('Teamflow-Appearance-2026!');
+    assert.equal(await password.getAttribute('type'), 'password');
     await page
-      .getByLabel('Password', { exact: true })
-      .fill('Teamflow-Appearance-2026!');
+      .getByRole('button', { name: 'Show password', exact: true })
+      .click();
+    assert.equal(await password.getAttribute('type'), 'text');
+    await page
+      .getByRole('button', { name: 'Hide password', exact: true })
+      .click();
+    assert.equal(await password.getAttribute('type'), 'password');
+    assert.equal(await password.inputValue(), 'Teamflow-Appearance-2026!');
     await create.click();
     await page
       .getByRole('heading', { name: 'Dashboard', exact: true })

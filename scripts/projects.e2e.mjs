@@ -58,6 +58,22 @@ test('project cards, progress, member assignment and archive controls work in th
       .getByRole('region', { name: 'Project task progress' })
       .getByRole('progressbar', { name: 'Task completion' });
     await progress.waitFor();
+    const breadcrumb = page.getByRole('navigation', {
+      name: 'Project breadcrumb',
+      exact: true,
+    });
+    assert.equal(
+      await breadcrumb
+        .getByRole('link', { name: 'All teams', exact: true })
+        .getAttribute('href'),
+      '/teams',
+    );
+    assert.equal(
+      await breadcrumb
+        .getByRole('link', { name: 'Campus Design Lab', exact: true })
+        .getAttribute('href'),
+      boardPath.split('/projects/')[0],
+    );
     assert.equal(await progress.getAttribute('aria-valuenow'), '20');
     assert.equal(
       await progress.getAttribute('aria-valuetext'),
@@ -173,7 +189,7 @@ test('project cards, progress, member assignment and archive controls work in th
       .click();
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Confirm', exact: true })
+      .getByRole('button', { name: 'Archive project', exact: true })
       .click();
     await page
       .getByRole('button', { name: 'Restore project', exact: true })
@@ -191,7 +207,7 @@ test('project cards, progress, member assignment and archive controls work in th
       .click();
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Confirm', exact: true })
+      .getByRole('button', { name: 'Restore project', exact: true })
       .click();
     await page
       .getByRole('heading', { name: 'Edit project', exact: true })

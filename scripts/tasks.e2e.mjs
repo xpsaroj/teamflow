@@ -192,6 +192,38 @@ test('task screens support creation, editing, assignment, checklists, files and 
         .count(),
       1,
     );
+    const report = page.getByRole('link', {
+      name: 'Prepare a library field report',
+      exact: true,
+    });
+    const reportPath = await report.getAttribute('href');
+    await report.click();
+    const deletion = page.getByRole('button', {
+      name: 'Delete task',
+      exact: true,
+    });
+    await deletion.click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Delete task',
+      exact: true,
+    });
+    await dialog.waitFor();
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+    assert.ok(
+      await cancel.evaluate((button) => button === document.activeElement),
+    );
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(
+      await deletion.evaluate((button) => button === document.activeElement),
+    );
+    await deletion.click();
+    await dialog
+      .getByRole('button', { name: 'Delete task', exact: true })
+      .click();
+    await page.waitForURL('**/tasks');
+    await report.waitFor({ state: 'hidden' });
+    assert.equal((await page.request.get('/api' + reportPath)).status(), 404);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -5,11 +5,7 @@ import { AtSign, Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
-import {
-  AuthButton,
-  FormNotice,
-  textLink,
-} from '../../components/ui/auth-button';
+import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import {
   mentionCandidateSchema,
@@ -270,25 +266,25 @@ export function CommentComposer({
           <Send aria-hidden="true" size={15} />{' '}
           {busy ? 'Saving…' : comment ? 'Save comment' : 'Post comment'}
         </AuthButton>
-        <button
+        <AuthButton
           type="button"
-          className={textLink + ' inline-flex items-center gap-1'}
+          variant="quiet"
           aria-expanded={query !== null}
           onClick={() => {
             setQuery(query === null ? '' : null);
           }}
         >
           <AtSign aria-hidden="true" size={15} /> Mention someone
-        </button>
+        </AuthButton>
         {onCancel && (
-          <button
+          <AuthButton
             type="button"
-            className={textLink}
+            variant="quiet"
             onClick={onCancel}
             disabled={busy}
           >
             Cancel
-          </button>
+          </AuthButton>
         )}
       </div>
       <FormNotice error={error} />

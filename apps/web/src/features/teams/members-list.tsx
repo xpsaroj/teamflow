@@ -65,7 +65,7 @@ function MemberRow({
             <label className="grid gap-1 text-xs font-medium">
               Role for {member.name}
               <select
-                className="min-h-10 rounded-md border border-control bg-surface px-2 text-sm"
+                className="form-control"
                 value={role}
                 onChange={(event) => {
                   setRole(teamRole.parse(event.currentTarget.value));
@@ -83,6 +83,7 @@ function MemberRow({
             </AuthButton>
           </form>
           <ConfirmAction
+            intent="remove"
             label="Remove member"
             details={`Remove ${member.name} from this team and its projects?`}
             action={async () => {

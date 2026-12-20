@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { FormField } from '../../components/ui/form-field';
+import { FormField, controlStyle } from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import { emailField } from '../auth/contracts';
 import {
@@ -76,10 +76,7 @@ export function InviteForm({
       />
       <label className="grid gap-1.5 text-sm font-medium">
         Invitation role
-        <select
-          className="rounded-md border border-control bg-surface px-3 py-2 text-sm"
-          {...register('role')}
-        >
+        <select className={controlStyle} {...register('role')}>
           {teamRole.options
             .filter((role) => actorRole === 'ADMIN' || role === 'TEAM_MEMBER')
             .map((role) => (
@@ -132,6 +129,7 @@ export function InvitationsList({
             </p>
           </div>
           <ConfirmAction
+            intent="revoke"
             label="Revoke invitation"
             details={`Revoke the invitation sent to ${invitation.email}?`}
             action={async () => {

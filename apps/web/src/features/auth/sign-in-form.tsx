@@ -103,6 +103,7 @@ export function SignInForm({
         )}
         <FormField
           id="email"
+          placeholder="you@example.com"
           label="Email"
           disabled={!ready}
           type="email"
@@ -113,6 +114,7 @@ export function SignInForm({
         <FormField
           id="password"
           label="Password"
+          hint={registering ? 'Use at least 15 characters.' : undefined}
           disabled={!ready}
           type="password"
           autoComplete={registering ? 'new-password' : 'current-password'}
@@ -120,7 +122,10 @@ export function SignInForm({
           error={errors.password?.message}
         />
         {!registering && (
-          <Link href="/forgot-password" className={textLink}>
+          <Link
+            href="/forgot-password"
+            className={textLink + ' w-fit justify-self-end'}
+          >
             Forgot password?
           </Link>
         )}

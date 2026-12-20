@@ -32,7 +32,7 @@ export function BoardFilters({
           <Search
             aria-hidden="true"
             size={17}
-            className="pointer-events-none absolute top-3 left-2.5 text-quiet"
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 left-3 text-quiet"
           />
           <input
             name="search"
@@ -91,7 +91,9 @@ export function BoardFilters({
         Overdue only
       </label>
       <div className="col-start-2 row-start-3 flex flex-wrap items-center gap-2 @xl:col-auto @xl:row-auto">
-        <AuthButton className="px-3">Apply filters</AuthButton>
+        <AuthButton variant="secondary" className="px-3">
+          Apply filters
+        </AuthButton>
         {Object.values(filters).some(Boolean) && (
           <Link href={path} className={textLink}>
             Clear filters

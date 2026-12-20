@@ -76,6 +76,10 @@
   --ui-success: light-dark(#126044, #a5e6c2);
   --ui-success-soft: light-dark(#e3f5e9, #233c31);
   --ui-danger: light-dark(#9e302b, #ffb9b4);
+  --ui-destructive: light-dark(#be303d, #c63543);
+  --ui-destructive-hover: light-dark(#a31e2c, #ac2634);
+  --ui-positive: light-dark(#137550, #107352);
+  --ui-field: light-dark(#fcfcfd, #15171d);
   --ui-danger-soft: light-dark(#fbece9, #482c2e);
   --ui-warning: light-dark(#795207, #ffd79e);
   --ui-warning-soft: light-dark(#faf1dc, #473820);
@@ -170,6 +174,104 @@
 }
 
 @layer components {
+  .form-control {
+    border-color: light-dark(#868e9a, #707889);
+    @apply min-h-11 w-full min-w-0 rounded-[.625rem] border px-3.5 py-2.5 text-base leading-5 font-medium text-ink sm:text-sm;
+    background-color: var(--ui-field);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 4%);
+  }
+  .form-control::placeholder {
+    @apply font-normal text-quiet;
+  }
+  .form-control:enabled:hover {
+    border-color: var(--ui-quiet);
+  }
+  .form-control[aria-invalid='true'] {
+    --ui-focus: var(--ui-danger);
+    border-color: var(--ui-danger);
+  }
+  .form-control:focus {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-focus);
+    outline: 1px solid var(--ui-focus);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-focus) 16%, transparent);
+  }
+  .form-control:disabled {
+    @apply cursor-not-allowed border-line bg-muted text-quiet;
+  }
+  textarea.form-control {
+    @apply resize-y leading-6;
+  }
+  select.form-control {
+    @apply cursor-pointer appearance-none pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23788090' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    @media (forced-colors: active) {
+      appearance: auto;
+      background-image: none;
+    }
+  }
+  .file-control {
+    @apply min-w-0 max-w-full rounded-lg text-sm text-quiet;
+  }
+  .file-control::file-selector-button {
+    @apply mr-3 min-h-10 cursor-pointer rounded-lg border border-line bg-surface px-3 text-sm font-bold text-ink;
+  }
+  .file-control:hover::file-selector-button {
+    @apply bg-muted;
+  }
+  .ui-action {
+    @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-[.625rem] border border-transparent px-4 py-2 text-sm font-bold;
+  }
+  .ui-action:disabled {
+    @apply cursor-not-allowed opacity-55 shadow-none;
+  }
+  .ui-action-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-hover;
+    border-color: color-mix(in srgb, var(--ui-on-primary) 12%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  }
+  .ui-action-secondary {
+    @apply border-line bg-surface text-secondary shadow-xs hover:border-control hover:bg-subtle;
+  }
+  .ui-action-danger {
+    @apply bg-danger-soft text-danger;
+    border-color: color-mix(in srgb, var(--ui-danger) 23%, transparent);
+  }
+  .ui-action-danger:enabled:hover {
+    border-color: var(--ui-danger);
+  }
+  .ui-action-destructive {
+    background: var(--ui-destructive);
+    color: white;
+  }
+  .ui-action-destructive:enabled:hover {
+    background: var(--ui-destructive-hover);
+  }
+  .ui-action-positive {
+    background: var(--ui-positive);
+    color: white;
+  }
+  .ui-action-positive:enabled:hover {
+    background: #0d5c40;
+  }
+  .ui-action-warning {
+    @apply bg-warning-soft text-warning hover:border-warning;
+  }
+  .ui-action-quiet {
+    @apply min-h-9 rounded-lg px-2.5 font-semibold text-secondary hover:bg-muted hover:text-ink;
+  }
+  .ui-action-remove {
+    @apply min-h-9 rounded-lg px-2.5 font-semibold text-danger hover:bg-danger-soft;
+  }
+  .ui-action:is(.ui-action-remove, .ui-action-danger, .ui-action-destructive) {
+    --ui-focus: var(--ui-danger);
+  }
+  .ui-action:enabled:active {
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 12%);
+  }
   .editorial {
     font-family: Fraunces, Georgia, serif;
     font-weight: 500;

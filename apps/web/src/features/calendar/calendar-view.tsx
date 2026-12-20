@@ -141,7 +141,7 @@ export function CalendarView({
               ))}
             </select>
           </div>
-          <AuthButton>Apply project filter</AuthButton>
+          <AuthButton variant="secondary">Apply project filter</AuthButton>
         </Form>
         <div
           className="grid min-w-0 grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-strong"

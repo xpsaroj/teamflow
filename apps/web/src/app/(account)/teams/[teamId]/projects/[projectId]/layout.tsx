@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ProjectPage } from '../../../../../../features/projects/project-page';
 import { projectDetail } from '../../../../../../features/projects/queries';
 
+import { teamDetail } from '../../../../../../features/teams/team-queries';
 export default async function ProjectLayout({
   params,
   children,
@@ -10,6 +11,13 @@ export default async function ProjectLayout({
   children: ReactNode;
 }) {
   const { teamId, projectId } = await params;
-  const project = await projectDetail(teamId, projectId);
-  return <ProjectPage project={project}>{children}</ProjectPage>;
+  const [project, team] = await Promise.all([
+    projectDetail(teamId, projectId),
+    teamDetail(teamId),
+  ]);
+  return (
+    <ProjectPage project={project} teamName={team.name}>
+      {children}
+    </ProjectPage>
+  );
 }

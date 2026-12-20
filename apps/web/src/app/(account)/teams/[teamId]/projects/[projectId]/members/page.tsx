@@ -80,9 +80,9 @@ export default async function ProjectMembers({
               defaultValue={search}
               maxLength={100}
               placeholder="Search by name or email"
-              className="min-w-0 flex-1 rounded-md border border-control px-2.5 text-sm focus-visible:outline-2 focus-visible:outline-focus"
+              className="form-control flex-1 basis-40"
             />
-            <AuthButton className="gap-1.5 px-2.5">
+            <AuthButton variant="secondary" className="gap-1.5 px-2.5">
               <Search aria-hidden="true" size={16} /> Search
             </AuthButton>
           </Form>

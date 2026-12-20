@@ -88,6 +88,8 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
               )}
               {file.canRemove && (
                 <ConfirmAction
+                  intent="delete"
+                  compact
                   label="Remove file"
                   details={'Remove “' + file.fileName + '” from this task?'}
                   action={async () => {
@@ -105,7 +107,7 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
       {task.canEdit && (
         <form
           onSubmit={(event) => void upload(event)}
-          className="grid gap-2 rounded-lg bg-subtle p-3"
+          className="grid min-w-0 grid-cols-1 gap-2 rounded-lg bg-subtle p-3"
         >
           <label htmlFor="task-file" className="text-sm font-medium">
             Choose an attachment
@@ -118,7 +120,7 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
               required
               accept=".pdf,.png,.jpg,.jpeg,.txt,.csv"
               aria-describedby="task-file-types"
-              className="min-w-0 flex-1 rounded-md text-sm file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-strong file:px-2.5 file:py-2 file:font-medium"
+              className="file-control w-0 flex-1 basis-48"
             />
             <AuthButton disabled={busy} className="gap-2">
               <Upload aria-hidden="true" size={15} />{' '}

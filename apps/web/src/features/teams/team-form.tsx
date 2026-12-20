@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
-import { FormField, controlStyle } from '../../components/ui/form-field';
+import { DescriptionField, FormField } from '../../components/ui/form-field';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import { teamInput, teamSchema, type Team } from './contracts';
 
@@ -58,27 +58,15 @@ export function TeamForm({ initial }: { initial?: Team }) {
         {...register('name')}
         error={errors.name?.message}
       />
-      <div className="grid gap-1.5">
-        <label htmlFor="team-description" className="text-sm font-medium">
-          Description <span className="font-normal text-quiet">(optional)</span>
-        </label>
-        <textarea
-          id="team-description"
-          rows={3}
-          maxLength={500}
-          {...register('description')}
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={
-            errors.description ? 'team-description-error' : undefined
-          }
-          className={controlStyle}
-        />
-        {errors.description && (
-          <p id="team-description-error" className="text-sm text-danger">
-            {errors.description.message}
-          </p>
-        )}
-      </div>
+      <DescriptionField
+        id="team-description"
+        optional
+        rows={3}
+        maxLength={500}
+        placeholder="What will your team work on?"
+        {...register('description')}
+        error={errors.description?.message}
+      />
       <AuthButton disabled={isSubmitting} className="justify-self-start">
         {isSubmitting ? 'Saving…' : initial ? 'Save team' : 'Create team'}
       </AuthButton>
@@ -90,6 +78,7 @@ export function DeleteTeam({ team }: { team: Team }) {
   const router = useRouter();
   return (
     <ConfirmAction
+      intent="delete"
       label="Delete team"
       details={`Delete ${team.name} and its projects, tasks, and invitations? This is permanent.`}
       action={async () => {

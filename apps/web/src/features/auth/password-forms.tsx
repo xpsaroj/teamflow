@@ -167,6 +167,7 @@ export function PasswordForm({ mode }: { mode: 'reset' | 'change' }) {
       <FormField
         id="new-password"
         label="New password"
+        hint="Use at least 15 characters."
         type="password"
         autoComplete="new-password"
         {...register('password')}

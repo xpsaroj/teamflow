@@ -56,7 +56,7 @@ export function TaskFilter({
             <Search
               aria-hidden="true"
               size={16}
-              className="absolute top-3 left-2.5 text-quiet"
+              className="pointer-events-none absolute top-1/2 -translate-y-1/2 left-3 text-quiet"
             />
             <input
               name="search"
@@ -64,7 +64,7 @@ export function TaskFilter({
               defaultValue={filters.search}
               maxLength={120}
               placeholder="Search by title or description"
-              className={controlStyle + ' pl-8'}
+              className={controlStyle + ' pl-9'}
             />
           </span>
         </label>
@@ -153,7 +153,7 @@ export function TaskFilter({
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <AuthButton className="gap-2">
+        <AuthButton variant="secondary" className="gap-2">
           <Filter aria-hidden="true" size={14} /> Apply filters
         </AuthButton>
         <Link href={path} className={textLink}>

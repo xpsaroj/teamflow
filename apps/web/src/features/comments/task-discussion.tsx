@@ -4,7 +4,7 @@ import { MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
-import { textLink } from '../../components/ui/auth-button';
+import { AuthButton } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
 import { apiRequest } from '../auth/auth-api';
 import { TaskAvatar } from '../tasks/task-visuals';
@@ -78,16 +78,18 @@ function CommentCard({
           <CommentBody comment={comment} />
           {editable && (
             <div className="flex flex-wrap gap-4">
-              <button
+              <AuthButton
                 type="button"
-                className={textLink}
+                variant="quiet"
                 onClick={() => {
                   setEditing(true);
                 }}
               >
                 Edit comment
-              </button>
+              </AuthButton>
               <ConfirmAction
+                intent="delete"
+                compact
                 label="Delete comment"
                 details="Permanently delete this comment?"
                 action={async () => {

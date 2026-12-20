@@ -213,20 +213,21 @@ export function InvitationResponse() {
       </p>
       <div className="flex flex-wrap gap-4">
         <AuthButton
+          variant="positive"
           type="button"
           disabled={busy}
           onClick={() => void decide('ACCEPTED')}
         >
           Accept invitation
         </AuthButton>
-        <button
-          className={textLink}
+        <AuthButton
+          variant="remove"
           type="button"
           disabled={busy}
           onClick={() => void decide('REJECTED')}
         >
           Decline invitation
-        </button>
+        </AuthButton>
       </div>
     </div>
   );

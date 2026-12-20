@@ -17,6 +17,7 @@ export function TaskDelete({
   const router = useRouter();
   return (
     <ConfirmAction
+      intent="delete"
       label="Delete task"
       details={
         'Permanently delete “' +

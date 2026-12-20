@@ -65,7 +65,7 @@ export function ThemeControl({ compact = false }: { compact?: boolean }) {
           'min-h-10 cursor-pointer appearance-none rounded-md border border-line bg-surface text-sm font-medium hover:bg-subtle ' +
           (compact
             ? 'w-14 pl-9 text-transparent border-transparent! bg-transparent! hover:bg-muted!'
-            : 'min-w-36 pr-9 pl-9 text-ink')
+            : 'min-h-11 min-w-36 rounded-[.625rem] border-control pr-9 pl-9 text-ink')
         }
       >
         {themeOptions.map((option) => (
