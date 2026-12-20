@@ -52,11 +52,8 @@ export function ProjectPage({
   ];
   return (
     <div data-workspace-page className="@container grid min-w-0 gap-5">
-      <header
-        data-project-header
-        className="min-w-0 rounded-2xl bg-surface p-2.5 ring-1 ring-line sm:p-3"
-      >
-        <div className="px-3 pt-2 pb-4 sm:px-4 sm:pt-3 sm:pb-5">
+      <header data-project-header className="min-w-0">
+        <div className="pb-5">
           <Link
             href={
               project.status === 'ARCHIVED' ? parent + '?view=archived' : parent
@@ -75,17 +72,14 @@ export function ProjectPage({
             <ProjectStatus status={project.status} />
           </div>
         </div>
-        <nav
-          aria-label="Project"
-          className="flex min-w-0 flex-wrap gap-1 rounded-xl bg-subtle p-1.5"
-        >
+        <nav aria-label="Project" className="flex min-w-0 flex-wrap gap-1">
           {tabs.map(({ id, label, icon: Icon, href }) => (
             <SectionLink
               key={id}
               href={href}
               exact={id === 'overview'}
-              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus"
-              activeClassName="bg-accent-soft text-accent"
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap -outline-offset-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus"
+              activeClassName="bg-ink text-surface"
               inactiveClassName="text-secondary"
             >
               <Icon aria-hidden="true" size={16} className="hidden sm:block" />{' '}

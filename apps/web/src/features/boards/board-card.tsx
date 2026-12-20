@@ -59,7 +59,7 @@ export function BoardCard({
         ref={setNodeRef}
         data-task-id={task.id}
         className={
-          'grid min-w-0 gap-2 rounded-lg border bg-surface p-3 shadow-xs ' +
+          'grid min-w-0 gap-3 rounded-xl border bg-surface p-3 shadow-xs hover:border-control ' +
           (isOver && !isDragging
             ? 'border-focus ring-2 ring-focus'
             : 'border-line') +
@@ -69,7 +69,7 @@ export function BoardCard({
         <div className="flex min-w-0 items-start gap-2">
           <Link
             href={path + '/' + task.id}
-            className="min-w-0 flex-1 rounded-sm text-sm font-semibold text-ink [overflow-wrap:anywhere] hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+            className="min-w-0 flex-1 rounded-sm text-sm font-bold text-ink [overflow-wrap:anywhere] hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
           >
             {task.title}
           </Link>
@@ -181,7 +181,7 @@ function MoveMenu({
     <details>
       <summary
         aria-label={'Move ' + task.title}
-        className="inline-flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md bg-subtle px-2 text-xs font-medium text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
+        className="inline-flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
       >
         <ArrowLeftRight size={13} aria-hidden="true" /> Move
       </summary>

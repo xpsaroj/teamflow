@@ -16,7 +16,7 @@ export default async function TeamsPage({
   const result = await teamsPage(pageNumber((await searchParams).page));
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
+      <header className="workspace-header">
         <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
           <UsersRound size={23} aria-hidden="true" />
         </span>
@@ -45,12 +45,15 @@ export default async function TeamsPage({
                     aria-label={team.name}
                     className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-line bg-surface p-4 hover:border-focus hover:bg-subtle sm:p-5"
                   >
-                    <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
-                      <UsersRound size={18} aria-hidden="true" />
+                    <span
+                      aria-hidden="true"
+                      className="grid size-11 place-items-center rounded-xl bg-violet-soft text-lg font-extrabold text-violet-ink"
+                    >
+                      {Array.from(team.name)[0]?.toUpperCase()}
                     </span>
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="min-w-0 break-words font-semibold text-ink group-hover:text-accent">
+                        <span className="min-w-0 break-words font-bold text-ink group-hover:text-accent">
                           {team.name}
                         </span>
                         <span className="rounded bg-muted px-2 py-1 text-xs text-secondary">

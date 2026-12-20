@@ -21,10 +21,11 @@ async function apiIsAvailable(): Promise<boolean> {
 export default async function StatusPage() {
   await connection();
   const available = await apiIsAvailable();
+  const checked = new Date();
   const StatusIcon = available ? CircleCheck : CircleAlert;
 
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       <SiteIntro title="Service status">
         <p>Check whether TeamFlow’s workspace API can reach the database.</p>
       </SiteIntro>
@@ -32,7 +33,10 @@ export default async function StatusPage() {
         aria-labelledby="status-checks"
         className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-7"
       >
-        <h2 id="status-checks" className="site-section-title">
+        <h2
+          id="status-checks"
+          className="text-2xl font-extrabold tracking-tight"
+        >
           Current availability
         </h2>
         <dl className="rounded-xl bg-subtle p-4">
@@ -55,15 +59,16 @@ export default async function StatusPage() {
           </div>
         </dl>
         <p className="text-sm leading-6 text-secondary">
-          TeamFlow runs this check each time you open the page.
+          Last checked{' '}
+          <time dateTime={checked.toISOString()}>{checked.toUTCString()}</time>
         </p>
       </section>
       <nav
         aria-label="Status resources"
-        className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-accent"
+        className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold text-accent"
       >
         <form action="/status" method="get">
-          <button className="cursor-pointer hover:underline">
+          <button className="min-h-11 rounded-lg bg-primary px-4 font-bold text-on-primary hover:bg-primary-hover">
             Check again
           </button>
         </form>

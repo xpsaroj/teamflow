@@ -31,7 +31,7 @@ const account = [
 ] as const;
 
 const navItem =
-  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-secondary hover:bg-muted hover:text-ink aria-[current]:bg-accent-soft aria-[current]:font-semibold aria-[current]:text-accent';
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-secondary hover:bg-muted hover:text-ink aria-[current]:bg-primary aria-[current]:font-bold aria-[current]:text-on-primary';
 
 function SidebarContents({ close }: { close?: () => void }) {
   const pathname = usePathname();
@@ -62,7 +62,7 @@ function SidebarContents({ close }: { close?: () => void }) {
 
   return (
     <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
-      <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-6">
+      <div className="flex items-center justify-between gap-2 px-5 pt-6 pb-9">
         <Brand href="/dashboard" onNavigate={close} />
         {close && (
           <button
@@ -80,9 +80,7 @@ function SidebarContents({ close }: { close?: () => void }) {
         className="grid content-start gap-6 overflow-y-auto overscroll-contain px-3 py-1"
       >
         <div>
-          <p className="mb-2 px-3 text-xs font-semibold text-quiet">
-            Workspace
-          </p>
+          <p className="kicker mb-2 px-3">Workspace</p>
           <ul className="grid gap-1">
             {links(work)}
             <li>
@@ -91,12 +89,12 @@ function SidebarContents({ close }: { close?: () => void }) {
           </ul>
         </div>
         <div>
-          <p className="mb-2 px-3 text-xs font-semibold text-quiet">Account</p>
+          <p className="kicker mb-2 px-3">Account</p>
           <ul className="grid gap-1">{links(account)}</ul>
         </div>
       </nav>
-      <div className="grid gap-2 bg-surface p-4">
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-subtle px-3 py-2">
+      <div className="grid gap-1 p-3">
+        <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-1">
           <span className="text-sm font-medium text-secondary">Appearance</span>
           <ThemeControl compact />
         </div>
@@ -133,20 +131,23 @@ export function WorkspaceSidebar() {
       >
         <SidebarContents />
       </aside>
-      <button
-        type="button"
-        aria-label="Workspace menu"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-controls="workspace-menu"
-        onClick={() => {
-          dialog.current?.showModal();
-          setOpen(true);
-        }}
-        className="fixed right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-ink shadow-sm hover:bg-muted lg:hidden"
-      >
-        <Menu size={20} aria-hidden="true" /> Menu
-      </button>
+      <div className="sticky top-0 z-20 flex min-h-15 items-center justify-between gap-2 bg-surface px-4 sm:px-6 lg:hidden">
+        <Brand href="/dashboard" />
+        <button
+          type="button"
+          aria-label="Workspace menu"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-controls="workspace-menu"
+          onClick={() => {
+            dialog.current?.showModal();
+            setOpen(true);
+          }}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-ink hover:bg-muted"
+        >
+          <Menu size={20} aria-hidden="true" /> Menu
+        </button>
+      </div>
       <dialog
         id="workspace-menu"
         ref={dialog}

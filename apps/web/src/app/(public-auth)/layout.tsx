@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import { PaperFlight } from '../../components/layout/paper-flight';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Brand } from '../../components/layout/brand';
@@ -22,18 +22,13 @@ export default function AuthenticationLayout({
           tabIndex={-1}
           className="mx-auto grid w-full max-w-md content-center py-7 sm:py-10 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.72fr)] lg:items-center lg:gap-12"
         >
-          <aside className="hidden overflow-hidden rounded-2xl bg-subtle lg:block">
-            <Image
-              src="/images/student-team.webp"
-              alt=""
-              width={1440}
-              height={960}
-              sizes="(min-width: 1152px) 35rem, (min-width: 1024px) 50vw, 1px"
-              className="aspect-[3/2] w-full object-cover"
-            />
-            <div className="p-6">
-              <p className="text-lg font-extrabold tracking-tight">
-                Give your group a shared place to work.
+          <aside className="hidden lg:block">
+            <div className="mx-auto max-w-md">
+              <PaperFlight />
+            </div>
+            <div className="mt-5 text-center">
+              <p className="text-3xl font-extrabold tracking-tight">
+                Group work, <em className="editorial">less guesswork.</em>
               </p>
               <Link
                 href="/guide"
@@ -43,7 +38,7 @@ export default function AuthenticationLayout({
               </Link>
             </div>
           </aside>
-          <div className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+          <div className="min-w-0 rounded-2xl sm:border sm:border-line sm:bg-surface sm:p-8 sm:shadow-sm [&_form>button]:min-h-12 [&_input]:min-h-11">
             {children}
           </div>
         </main>

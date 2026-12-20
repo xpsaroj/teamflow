@@ -226,6 +226,12 @@ test('Kanban dragging persists order, rejected moves roll back, and keyboard con
     await page
       .getByText('Moved Write the brief in Done.', { exact: true })
       .waitFor();
+    const filters = page.getByRole('button', {
+      name: 'Search and filter',
+      exact: true,
+    });
+    assert.equal(await filters.getAttribute('aria-expanded'), 'false');
+    await filters.click();
     await page
       .getByLabel('Search board', { exact: true })
       .fill('Write the brief');

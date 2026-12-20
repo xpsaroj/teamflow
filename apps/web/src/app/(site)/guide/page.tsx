@@ -59,8 +59,8 @@ export default function GuidePage() {
     <>
       <SiteIntro title="Getting started">
         <p>
-          Set up one project, invite your teammates, and decide what needs doing
-          first.
+          From your first invitation to your first review, here’s how to get a
+          group project moving.
         </p>
       </SiteIntro>
       <div className="grid items-start gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
@@ -91,30 +91,37 @@ export default function GuidePage() {
           </ul>
         </nav>
         <article className="grid min-w-0 gap-9">
-          <ol className="grid gap-3">
+          <ol className="grid gap-8">
             {steps.map(({ id, title, detail }, index) => (
               <li
                 key={id}
                 id={id}
-                className="flex scroll-mt-5 items-start gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6"
+                className="flex scroll-mt-5 items-start gap-5"
               >
                 <span
-                  className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-soft text-sm font-extrabold text-accent"
+                  className="editorial shrink-0 text-3xl text-accent"
                   aria-hidden="true"
                 >
-                  {index + 1}
+                  0{index + 1}
                 </span>
                 <div>
                   <h2 className="text-base font-extrabold sm:text-lg">
                     {title}
                   </h2>
-                  <p className="mt-1.5 max-w-2xl text-sm leading-6 text-secondary">
+                  <p className="mt-1.5 max-w-2xl text-base leading-7 text-secondary">
                     {detail}
                   </p>
                 </div>
               </li>
             ))}
           </ol>
+          <Link
+            href="/playbooks"
+            className="flex items-center justify-between gap-3 rounded-xl bg-accent-soft p-5 font-bold text-accent hover:underline"
+          >
+            Need ideas for your first tasks? Browse project playbooks{' '}
+            <ArrowRight aria-hidden="true" size={19} />
+          </Link>
           <section id="common-questions" className="scroll-mt-5">
             <h2 className="site-section-title">Common questions</h2>
             <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">

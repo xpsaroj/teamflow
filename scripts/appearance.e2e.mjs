@@ -212,8 +212,15 @@ test('the public site renders and a returning signed-in visitor reaches the dash
     });
     await page.goto('/');
     await page
-      .getByRole('heading', { name: 'Good work grows together.' })
+      .getByRole('heading', { name: 'Group work, less guesswork.' })
       .waitFor();
+    assert.equal(
+      await page.evaluate(
+        async () =>
+          (await document.fonts.load('italic 500 32px Fraunces')).length,
+      ),
+      1,
+    );
     const photo = page.getByRole('img', {
       name: 'Three students planning their project together around a table',
     });
@@ -229,6 +236,12 @@ test('the public site renders and a returning signed-in visitor reaches the dash
     await page.emulateMedia({ colorScheme: 'dark' });
     await preview.evaluate((image) => image.decode());
     assert.match(await preview.getAttribute('src'), /workspace-board-dark/);
+    assert.equal(
+      await page
+        .getByRole('link', { name: 'View sample board at full size' })
+        .getAttribute('href'),
+      '/images/workspace-board-dark.webp',
+    );
     await assertNoHorizontalOverflow(page);
 
     const site = page.getByRole('navigation', { name: 'Site', exact: true });
@@ -288,7 +301,7 @@ test('the public site renders and a returning signed-in visitor reaches the dash
     await page
       .getByRole('heading', { name: 'Dashboard', exact: true })
       .waitFor();
-    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.setViewportSize({ width: 1280, height: 540 });
     const sidebar = page.getByRole('complementary', {
       name: 'Workspace sidebar',
       exact: true,
@@ -309,8 +322,51 @@ test('the public site renders and a returning signed-in visitor reaches the dash
     await page.waitForURL('**/login');
     await page.goto('/');
     await page
-      .getByRole('heading', { name: 'Good work grows together.' })
+      .getByRole('heading', { name: 'Group work, less guesswork.' })
       .waitFor();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('playbooks support keyboard navigation and copying even when clipboard access is unavailable', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage({
+      baseURL: web,
+      viewport: { width: 320, height: 750 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+      reducedMotion: 'reduce',
+    });
+    await page.goto('/');
+    await assertNoHorizontalOverflow(page);
+    await page.getByRole('link', { name: 'Playbooks', exact: true }).click();
+    await page
+      .getByRole('heading', { name: 'Project playbooks', exact: true })
+      .waitFor();
+    const first = page.getByRole('tab', { name: 'Presentation' });
+    await first.focus();
+    await first.press('ArrowRight');
+    await page.getByRole('heading', { name: 'Lab report checklist' }).waitFor();
+    const copy = page.getByRole('button', { name: 'Copy checklist' });
+    await copy.click();
+    await page.getByText('Checklist copied.', { exact: true }).waitFor();
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(clipboard, /^Lab report\n- \[ \] Write the research question/);
+    assert.equal(clipboard.split('\n').length, 7);
+    await page.getByRole('tab', { name: 'Campus event' }).click();
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+    );
+    await copy.click();
+    const manual = page.getByRole('textbox', { name: 'Checklist text' });
+    assert.match(
+      await manual.inputValue(),
+      /^Campus event\n- \[ \] Confirm the date/,
+    );
+    await assertNoHorizontalOverflow(page);
+    await page.setViewportSize({ width: 812, height: 375 });
+    await assertNoHorizontalOverflow(page);
   } finally {
     await browser.close();
   }

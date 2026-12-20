@@ -46,8 +46,8 @@ export function TeamHeading({
   ] as const;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="min-w-0 rounded-2xl bg-surface p-2.5 ring-1 ring-line sm:p-3">
-        <div className="grid gap-4 px-3 pt-2 pb-4 sm:px-4 sm:pt-3 sm:pb-5">
+      <header className="min-w-0">
+        <div className="grid gap-4 pb-5">
           <Link
             className="inline-flex w-fit items-center gap-2 rounded-sm text-sm text-secondary hover:text-ink"
             href="/teams"
@@ -66,10 +66,7 @@ export function TeamHeading({
             </span>
           </div>
         </div>
-        <nav
-          aria-label="Team"
-          className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1.5"
-        >
+        <nav aria-label="Team" className="flex flex-wrap gap-1">
           {navigation
             .filter(({ visible }) => visible)
             .map(({ id, label, icon: Icon }) => (
@@ -78,7 +75,7 @@ export function TeamHeading({
                 href={id === 'overview' ? path : path + '/' + id}
                 exact={id === 'overview'}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-muted"
-                activeClassName="bg-accent-soft text-accent"
+                activeClassName="bg-ink text-surface"
                 inactiveClassName="text-secondary"
               >
                 <Icon

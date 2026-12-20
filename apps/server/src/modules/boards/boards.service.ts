@@ -290,35 +290,35 @@ export class BoardsService {
     const matchByStatus = new Map(
       filteredCounts.map((row) => [row.status, row.total]),
     );
-    const lanes = await Promise.all(
-      columns.map(async (column) => {
-        const total = countByStatus.get(column.status) ?? 0;
-        const matching = matchByStatus.get(column.status) ?? 0;
-        const lastPage = Math.max(1, Math.ceil(matching / query.limit));
-        const page = Math.min(query[pageKey[column.status]], lastPage);
-        const rows = matching
-          ? await tx
-              .select()
-              .from(tasks)
-              .where(and(filter, eq(tasks.status, column.status)))
-              .orderBy(asc(tasks.position), asc(tasks.id))
-              .limit(query.limit)
-              .offset((page - 1) * query.limit)
-          : [];
-        return {
-          column: {
-            id: column.id,
-            name: column.name,
-            status: column.status,
-            total,
-            matching,
-            page,
-            lastPage,
-          },
-          rows,
-        };
-      }),
-    );
+    // A transaction uses one PostgreSQL connection. Read each lane in turn.
+    const lanes = [];
+    for (const column of columns) {
+      const total = countByStatus.get(column.status) ?? 0;
+      const matching = matchByStatus.get(column.status) ?? 0;
+      const lastPage = Math.max(1, Math.ceil(matching / query.limit));
+      const page = Math.min(query[pageKey[column.status]], lastPage);
+      const rows = matching
+        ? await tx
+            .select()
+            .from(tasks)
+            .where(and(filter, eq(tasks.status, column.status)))
+            .orderBy(asc(tasks.position), asc(tasks.id))
+            .limit(query.limit)
+            .offset((page - 1) * query.limit)
+        : [];
+      lanes.push({
+        column: {
+          id: column.id,
+          name: column.name,
+          status: column.status,
+          total,
+          matching,
+          page,
+          lastPage,
+        },
+        rows,
+      });
+    }
     const cards = await this.taskService.cardViews(
       tx,
       lanes.flatMap(({ rows }) => rows),

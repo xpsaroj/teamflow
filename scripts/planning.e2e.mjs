@@ -87,6 +87,20 @@ test('dashboard charts and the responsive calendar use real deadlines and naviga
     await page
       .getByRole('progressbar', { name: 'Other lab task progress' })
       .waitFor();
+    await page
+      .getByRole('tab', { name: 'Status', exact: true })
+      .press('ArrowRight');
+    const priorities = page.getByRole('region', { name: 'Tasks by priority' });
+    await priorities.locator('svg.recharts-surface').waitFor();
+    assert.match(
+      await priorities
+        .getByRole('listitem')
+        .filter({ hasText: 'Urgent' })
+        .textContent(),
+      /Urgent\s*1/,
+    );
+    await page.getByRole('tab', { name: 'Status', exact: true }).click();
+    await page.getByRole('region', { name: 'Tasks by status' }).waitFor();
     if (process.env.PLANNING_SCREENSHOT)
       await page.screenshot({
         path: process.env.PLANNING_SCREENSHOT + '/dashboard.png',

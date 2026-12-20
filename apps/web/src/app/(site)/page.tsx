@@ -1,11 +1,15 @@
 import {
+  ArrowDown,
   ArrowRight,
+  BookOpen,
   CalendarDays,
-  LayoutDashboard,
+  ZoomIn,
+  MessagesSquare,
   PanelsTopLeft,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PaperFlight } from '../../components/layout/paper-flight';
 import { SiteCTA } from '../../components/layout/site-content';
 import { primaryLink } from '../../components/ui/auth-button';
 import { continueSignedIn } from '../../features/auth/server-session';
@@ -13,84 +17,82 @@ import { continueSignedIn } from '../../features/auth/server-session';
 const features = [
   {
     icon: PanelsTopLeft,
-    title: 'One board for the team',
+    title: 'Divide the work',
     detail:
-      'Assign work, move cards between stages, and keep comments and files with the task.',
+      'Give each card a due date and an owner. Drag it into review when it’s ready.',
     color: 'bg-accent-soft text-accent',
   },
   {
-    icon: CalendarDays,
-    title: 'Deadlines in view',
+    icon: MessagesSquare,
+    title: 'Keep feedback close',
     detail:
-      'See what’s due this week across projects, and get reminders when deadlines are close.',
-    color: 'bg-info-soft text-info',
-  },
-  {
-    icon: LayoutDashboard,
-    title: 'Progress you can check',
-    detail:
-      'Open the dashboard to see your assignments, overdue work, and each project’s progress.',
+      'Attach a draft and tag your reviewer. The conversation stays with the task.',
     color: 'bg-violet-soft text-violet-ink',
   },
+  {
+    icon: CalendarDays,
+    title: 'See the week ahead',
+    detail:
+      'Check upcoming deadlines across classes and clubs in one calendar.',
+    color: 'bg-warning-soft text-warning',
+  },
 ];
-
 export default async function Home() {
   await continueSignedIn('/dashboard', true);
   return (
-    <div className="grid gap-12 pb-2 sm:gap-16 lg:gap-20">
-      <section className="grid items-center gap-7 pt-9 sm:gap-10 sm:pt-13 lg:grid-cols-[0.95fr_1.05fr] lg:pt-14">
-        <div className="max-w-2xl">
-          <p className="mb-3 text-sm font-extrabold text-accent">
-            Project management for student teams
-          </p>
-          <h1 className="site-title">
-            Good work <span className="lg:block">grows together.</span>
+    <div className="grid min-w-0 gap-14 sm:gap-20 lg:gap-24">
+      <section className="grid min-w-0 items-center gap-6 pt-8 sm:pt-12 md:grid-cols-[1fr_1.05fr] lg:pt-14">
+        <div>
+          <h1 className="site-title text-[clamp(2.5rem,6.2vw,4.75rem)]!">
+            Group work,
+            <br />{' '}
+            <em className="editorial relative isolate inline-block">
+              less guesswork.
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 400 20"
+                preserveAspectRatio="none"
+                className="absolute -bottom-[.09em] left-0 -z-10 h-[.26em] w-full fill-primary"
+              >
+                <path d="M1 16Q180 -11 400 9L393 18Q199 7 5 20Z" />
+              </svg>
+            </em>
           </h1>
-          <p className="mt-5 max-w-md text-base leading-7 text-secondary sm:text-lg sm:leading-8">
-            Plan group projects, share the workload, and see what’s due in one
-            workspace.
+          <p className="mt-7 max-w-md text-base leading-7 text-secondary lg:text-lg lg:leading-8">
+            TeamFlow gives student teams one place to split up tasks, share
+            drafts and keep track of deadlines.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 min-[375px]:gap-x-6 gap-y-2">
             <Link
               href="/register"
-              className={primaryLink + ' min-h-11 gap-2 px-5'}
+              className={
+                primaryLink +
+                ' rounded-full! min-h-12 gap-2 px-4 min-[375px]:px-6'
+              }
             >
-              Create an account <ArrowRight size={17} aria-hidden="true" />
+              Get started <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link
+            <a
               href="#workspace-preview"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-secondary hover:text-accent"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:text-accent"
             >
-              Explore the workspace <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+              See the board <ArrowDown size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
-        <Image
-          src="/images/student-team.webp"
-          alt="Three students planning their project together around a table"
-          width={1440}
-          height={960}
-          sizes="(min-width: 1280px) 36rem, (min-width: 1024px) 50vw, 94vw"
-          className="aspect-[3/2] w-full rounded-2xl object-cover"
-          preload
-        />
+        <div className="mx-auto w-full max-w-[34rem]">
+          <PaperFlight />
+        </div>
       </section>
-
       <section
         id="workspace-preview"
         aria-labelledby="preview-title"
-        className="scroll-mt-4"
+        className="min-w-0 scroll-mt-6"
       >
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="preview-title" className="site-section-title">
-              See how the work moves
-            </h2>
-            <p className="mt-2 max-w-xl leading-7 text-secondary">
-              The board shows who’s doing what and which tasks are ready for
-              review.
-            </p>
-          </div>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+          <h2 id="preview-title" className="site-section-title">
+            One board. <em className="editorial">Everyone’s part.</em>
+          </h2>
           <Link
             href="/guide"
             className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-accent hover:underline"
@@ -98,49 +100,84 @@ export default async function Home() {
             Read the setup guide <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <figure className="rounded-2xl bg-[light-dark(#e2ebff,#29263a)] p-3 sm:p-7 lg:p-10">
           {(['light', 'dark'] as const).map((theme) => (
-            <Image
+            <a
               key={theme}
-              src={'/images/workspace-board-' + theme + '.webp'}
-              alt="TeamFlow’s Kanban board with five task columns and an overdue task marked in red"
-              width={1440}
-              height={900}
-              sizes="(min-width: 1280px) 71rem, 94vw"
-              className={'h-auto w-full workspace-preview-' + theme}
-            />
+              href={'/images/workspace-board-' + theme + '.webp'}
+              aria-label="View sample board at full size"
+              className={
+                'block rounded-lg cursor-zoom-in workspace-preview-' + theme
+              }
+            >
+              <Image
+                src={'/images/workspace-board-' + theme + '.webp'}
+                alt="TeamFlow’s Kanban board with five task columns and an overdue task marked in red"
+                width={1440}
+                height={900}
+                sizes="(min-width: 1280px) 71rem, 94vw"
+                className="h-auto w-full rounded-lg shadow-md"
+              />
+              <span className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-ink hover:underline">
+                <ZoomIn size={16} aria-hidden="true" />
+                View full size
+              </span>
+            </a>
           ))}
-          <figcaption className="border-t border-line px-4 py-3 text-xs leading-5 text-secondary sm:px-5">
-            Library Wayfinding, a sample project in TeamFlow.
+
+          <figcaption className="mt-1 text-center text-xs font-semibold text-secondary">
+            Library Wayfinding · Sample project board
           </figcaption>
         </figure>
-      </section>
-
-      <section aria-labelledby="features-title">
-        <h2 id="features-title" className="site-section-title">
-          What your group can do
-        </h2>
-        <ul className="mt-5 grid gap-3 md:grid-cols-3">
-          {features.map(({ title, icon: Icon, detail, color }) => (
-            <li
-              key={title}
-              className="rounded-xl border border-line bg-surface p-5 sm:p-6"
-            >
-              <span
-                className={
-                  'mb-4 grid size-10 place-items-center rounded-lg ' + color
-                }
-              >
-                <Icon size={20} aria-hidden="true" />
-              </span>
-              <h3 className="font-extrabold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-secondary">{detail}</p>
+        <ul className="mt-9 grid gap-7 md:grid-cols-3 lg:gap-14">
+          {features.map(({ icon: Icon, title, detail, color }) => (
+            <li key={title}>
+              <h3 className="flex items-center gap-3 text-lg font-extrabold tracking-tight">
+                <span
+                  className={
+                    'grid size-10 place-items-center rounded-xl ' + color
+                  }
+                >
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                {title}
+              </h3>
+              <p className="mt-3 leading-7 text-secondary">{detail}</p>
             </li>
           ))}
         </ul>
       </section>
-      <SiteCTA title="Start with your next project">
-        Invite your teammates and decide what needs doing first.
+      <section className="grid items-center gap-7 md:grid-cols-2 md:gap-14">
+        <Image
+          src="/images/student-team.webp"
+          alt="Three students planning their project together around a table"
+          width={1440}
+          height={960}
+          sizes="(min-width: 1280px) 34rem, (min-width: 768px) 45vw, 94vw"
+          className="rounded-2xl"
+        />
+        <div>
+          <p className="kicker mb-4 flex items-center gap-2">
+            <BookOpen aria-hidden="true" size={17} /> Project playbooks
+          </p>
+          <h2 className="site-section-title">
+            What’s due before <em className="editorial">the due date?</em>
+          </h2>
+          <p className="my-4 max-w-md leading-7 text-secondary">
+            Start your first meeting with a plan. Pick a checklist for a
+            presentation, a lab report or a campus event and share it with your
+            team.
+          </p>
+          <Link
+            href="/playbooks"
+            className="inline-flex min-h-11 items-center gap-2 font-bold text-accent hover:underline"
+          >
+            Find a playbook <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+      <SiteCTA title="Ready for your first project?">
+        Invite your classmates and choose your first task.
       </SiteCTA>
     </div>
   );

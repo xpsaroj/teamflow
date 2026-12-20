@@ -1,4 +1,3 @@
-import { Sprout } from 'lucide-react';
 import Link from 'next/link';
 
 export function Brand({
@@ -12,11 +11,15 @@ export function Brand({
     <Link
       href={href}
       onNavigate={onNavigate}
-      className="inline-flex w-fit shrink-0 items-center gap-2.5 rounded-lg text-xl font-bold tracking-tight text-ink"
+      className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg text-xl min-[360px]:text-[1.35rem] font-extrabold tracking-[-.055em] text-ink"
     >
-      <span className="grid size-10 place-items-center rounded-xl bg-primary text-on-primary">
-        <Sprout size={20} aria-hidden="true" />
-      </span>
+      <svg
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        className="size-8 min-[360px]:size-9 rounded-[11px] bg-primary fill-on-primary"
+      >
+        <path d="M5 19 43 8 27 40l-6-12 15-15-19 12zM17 28l4 5-4 4z" />
+      </svg>
       TeamFlow
     </Link>
   );

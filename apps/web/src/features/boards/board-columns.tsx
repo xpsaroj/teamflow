@@ -56,7 +56,7 @@ export function BoardLane({
       aria-labelledby={id + '-title'}
       tabIndex={-1}
       data-column-status={column.status}
-      className="grid min-w-0 content-start gap-2 rounded-xl bg-subtle p-2.5 ring-1 ring-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+      className="grid min-w-0 content-start gap-2 rounded-xl bg-muted/80 p-2.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
     >
       <header className="flex min-w-0 items-start gap-2 px-0.5 pt-0.5 pb-1">
         <span
@@ -69,7 +69,7 @@ export function BoardLane({
         <div className="min-w-0 flex-1">
           <h3
             id={id + '-title'}
-            className="text-sm leading-7 font-semibold text-ink [overflow-wrap:anywhere]"
+            className="text-sm leading-7 font-bold text-ink [overflow-wrap:anywhere]"
           >
             {column.name}
           </h3>
@@ -89,7 +89,7 @@ export function BoardLane({
                 ' tasks'
           }
           role="img"
-          className="mt-0.5 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums text-secondary"
+          className="mt-0.5 rounded-md bg-surface px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums text-secondary"
         >
           {column.matching === column.total
             ? column.total

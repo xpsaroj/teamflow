@@ -8,6 +8,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Fraunces;
+  src: url('/fonts/fraunces-latin-italic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme inline {
   --font-sans: Manrope, system-ui, sans-serif;
   --color-site: var(--ui-site);
@@ -47,7 +55,7 @@
 
 :root {
   color-scheme: light dark;
-  --ui-site: light-dark(#fcfbf7, #111216);
+  --ui-site: light-dark(#fffefb, #111216);
   --ui-canvas: light-dark(#f6f7f9, #101114);
   --ui-surface: light-dark(#ffffff, #191b20);
   --ui-subtle: light-dark(#f2f3f6, #202228);
@@ -58,12 +66,12 @@
   --ui-ink: light-dark(#17191e, #f4f4f6);
   --ui-secondary: light-dark(#3d4450, #d1d3de);
   --ui-quiet: light-dark(#555e6d, #aaafbd);
-  --ui-accent: light-dark(#365824, #d0c2ff);
+  --ui-accent: light-dark(#325820, #d0c2ff);
   --ui-accent-soft: light-dark(#e9f5db, #302748);
   --ui-accent-faint: light-dark(#f1f8e9, #271f3b);
   --ui-focus: light-dark(#4e7635, #bcabff);
-  --ui-primary: light-dark(#c9ed9d, #c7b7ff);
-  --ui-primary-hover: light-dark(#b6e383, #daceff);
+  --ui-primary: light-dark(#baf47a, #c7b7ff);
+  --ui-primary-hover: light-dark(#a4eb57, #daceff);
   --ui-on-primary: light-dark(#1e3217, #221938);
   --ui-success: light-dark(#126044, #a5e6c2);
   --ui-success-soft: light-dark(#e3f5e9, #233c31);
@@ -77,7 +85,11 @@
   --ui-violet-soft: light-dark(#f1ebfa, #382e47);
   --ui-indigo: light-dark(#484b9a, #c6ceff);
   --ui-indigo-soft: light-dark(#eeeffa, #30364f);
-  --ui-chart-primary: light-dark(#537d3b, #b6a0f2);
+  --ui-chart-blue: light-dark(#468ada, #76b6ff);
+  --ui-chart-green: light-dark(#148868, #53d9a5);
+  --ui-chart-orange: light-dark(#cb7a17, #ffb655);
+  --ui-chart-red: light-dark(#d34d55, #ff818a);
+  --ui-chart-primary: light-dark(#93c549, #c5a4ff);
   --ui-chart-secondary: light-dark(#7662a6, #90b4ef);
 }
 
@@ -90,6 +102,20 @@
 }
 
 @layer base {
+  button:enabled,
+  select:enabled,
+  summary {
+    cursor: pointer;
+  }
+  :where(a, button, summary, input, select, textarea) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color 150ms,
+        border-color 150ms,
+        color 150ms,
+        box-shadow 150ms;
+    }
+  }
   html {
     background: var(--ui-canvas);
     color: var(--ui-ink);
@@ -135,18 +161,30 @@
 }
 
 @media (width < 64rem) {
+  :root:has(.workspace-content) {
+    scroll-padding-top: 4.5rem;
+  }
   :root:has(#workspace-menu[open]) {
     overflow: hidden;
   }
 }
 
 @layer components {
+  .editorial {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: -0.055em;
+  }
+  .kicker {
+    @apply text-xs font-extrabold tracking-[.12em] uppercase text-quiet;
+  }
   .site-title {
     @apply text-[clamp(2.4rem,6vw,4.125rem)] leading-[1.06] font-extrabold tracking-[-0.05em] text-balance;
   }
 
   .site-section-title {
-    @apply text-2xl leading-tight font-extrabold tracking-[-0.035em] text-balance sm:text-3xl;
+    @apply text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.12] font-extrabold tracking-[-0.045em] text-balance;
   }
 
   .workspace-title {
@@ -155,6 +193,16 @@
 
   .workspace-content :where(h1, h2) {
     text-wrap: balance;
+  }
+  .workspace-content :where(h2) {
+    letter-spacing: -0.025em;
+    font-weight: 750;
+  }
+  .workspace-header {
+    @apply flex flex-wrap items-center justify-between gap-4 pb-1;
+  }
+  .workspace-content :where(section, ul, form).bg-surface:where(.border) {
+    box-shadow: 0 2px 3px rgb(0 0 0 / 2%);
   }
 }
 

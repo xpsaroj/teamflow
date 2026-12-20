@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from '../../../components/ui/empty-state';
-import { textLink } from '../../../components/ui/auth-button';
 import { protectedResponse } from '../../../features/auth/server-session';
 import {
   inboxSchema,
@@ -46,7 +45,7 @@ function NotificationCard({ entry }: { entry: InboxItem }) {
         (entry.readAt ? 'bg-surface' : 'bg-accent-faint/55')
       }
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-focus bg-surface text-accent">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-accent">
         <Icon aria-hidden="true" size={18} />
       </span>
       <div className="grid min-w-0 gap-1.5">
@@ -102,7 +101,7 @@ export default async function NotificationsPage({
   );
   return (
     <section className="grid min-w-0 gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
+      <header className="workspace-header">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
             <Bell aria-hidden="true" size={22} />
@@ -116,21 +115,18 @@ export default async function NotificationsPage({
         </div>
         {result.unreadCount > 0 && <InboxReadButton />}
       </header>
-      <nav
-        aria-label="Notification filter"
-        className="flex items-center gap-4 rounded-lg border border-line bg-surface px-4 py-3"
-      >
+      <nav aria-label="Notification filter" className="flex items-center gap-2">
         <Link
           href={endpoint}
           aria-current={view === 'all' ? 'page' : undefined}
-          className={textLink + (view === 'all' ? ' font-semibold' : '')}
+          className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold text-secondary hover:bg-muted aria-[current=page]:bg-ink aria-[current=page]:text-surface"
         >
           All updates
         </Link>
         <Link
           href={endpoint + '?view=unread'}
           aria-current={view === 'unread' ? 'page' : undefined}
-          className={textLink + (view === 'unread' ? ' font-semibold' : '')}
+          className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold text-secondary hover:bg-muted aria-[current=page]:bg-ink aria-[current=page]:text-surface"
         >
           Unread
         </Link>

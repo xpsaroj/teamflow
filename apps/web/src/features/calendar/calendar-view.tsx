@@ -37,7 +37,7 @@ const daysOfWeek = [
   'Sunday',
 ];
 const navButton =
-  'grid size-9 place-items-center rounded-md border border-control bg-surface text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus';
+  'grid size-10 place-items-center rounded-md border border-line bg-surface text-secondary hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus';
 
 export function CalendarView({
   range,
@@ -57,7 +57,7 @@ export function CalendarView({
   if (projectId) filter.project = projectId;
   return (
     <div data-workspace-page className="grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-ink sm:p-6">
+      <header className="workspace-header">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
             <CalendarDays size={22} aria-hidden="true" />
@@ -112,7 +112,7 @@ export function CalendarView({
                 className={
                   'rounded-md px-3 py-1.5 text-sm font-medium capitalize focus-visible:outline-2 focus-visible:outline-focus ' +
                   (view === mode
-                    ? 'bg-accent-soft text-accent'
+                    ? 'bg-ink text-surface'
                     : 'text-secondary hover:bg-strong')
                 }
               >

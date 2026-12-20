@@ -1,4 +1,4 @@
-import { ArrowLeft, FileQuestion } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Brand } from '../components/layout/brand';
 import { primaryLink } from '../components/ui/auth-button';
@@ -12,10 +12,8 @@ export default function NotFound() {
     >
       <div className="mx-auto grid max-w-5xl gap-12 sm:gap-20">
         <Brand />
-        <section className="max-w-xl rounded-2xl border border-line bg-surface p-6 sm:p-9">
-          <span className="mb-5 grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
-            <FileQuestion size={22} aria-hidden="true" />
-          </span>
+        <section className="max-w-xl">
+          <p className="editorial mb-4 text-7xl text-accent">404</p>
           <h1 className="site-section-title">Page not found</h1>
           <p className="mt-3 max-w-sm leading-7 text-secondary">
             Check the link, or ask a teammate to confirm you have access to the

@@ -8,20 +8,20 @@ import { ThemeControl } from '../../features/theme/theme-control';
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-site">
-      <header className="border-b border-line">
+      <header>
         <div
           className={
             siteWidth +
-            ' grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 md:grid-cols-[1fr_auto_1fr] md:py-4'
+            ' grid grid-cols-[1fr_auto] items-center gap-x-1 gap-y-2 sm:gap-x-3 py-3 md:grid-cols-[1fr_auto_1fr] md:py-5'
           }
         >
           <Brand />
           <SiteNav />
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:col-start-3">
+          <div className="col-start-2 row-start-1 flex items-center justify-end sm:gap-2 md:col-start-3">
             <ThemeControl compact />
             <Link
               href="/login"
-              className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 text-sm font-semibold whitespace-nowrap hover:bg-muted sm:px-4"
+              className="inline-flex min-h-11 items-center rounded-full bg-ink px-3 sm:px-5 text-sm font-bold whitespace-nowrap text-surface hover:bg-secondary"
             >
               Sign in
             </Link>
@@ -35,7 +35,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-      <footer className="mt-16 border-t border-line bg-subtle">
+      <footer className="mt-20 bg-subtle">
         <div
           className={
             siteWidth +
@@ -45,13 +45,16 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           <div>
             <Brand />
             <p className="mt-3 text-sm text-secondary">
-              A shared workspace for student teams.
+              Built for student teams.
             </p>
           </div>
           <nav
             aria-label="Footer"
             className="flex flex-wrap items-center gap-x-6 gap-y-3 py-2 text-sm font-semibold text-secondary"
           >
+            <Link href="/playbooks" className="hover:text-accent">
+              Project playbooks
+            </Link>
             <Link href="/about" className="hover:text-accent">
               About
             </Link>

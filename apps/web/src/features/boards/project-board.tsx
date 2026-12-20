@@ -10,6 +10,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
+import { ListFilter } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { z } from 'zod';
@@ -93,6 +94,9 @@ export function ProjectBoard({
   labels: TaskLabel[];
 }) {
   const router = useRouter();
+  const filterId = useId();
+  const [showFilters, setShowFilters] = useState(false);
+  const filtered = Object.values(filters).some(Boolean);
   const contextId = useId();
   const columnsViewport = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
@@ -225,7 +229,25 @@ export function ProjectBoard({
   return (
     <div className="grid min-w-0 gap-4">
       <div className="grid min-w-0 gap-3 rounded-xl bg-surface p-3 ring-1 ring-line sm:p-4 @min-[68rem]:grid-cols-[minmax(0,1fr)_auto] @min-[68rem]:items-end">
-        <BoardFilters path={path} filters={filters} labels={labels} />
+        <button
+          type="button"
+          aria-expanded={showFilters}
+          aria-controls={filterId}
+          onClick={() => {
+            setShowFilters(!showFilters);
+          }}
+          className="inline-flex min-h-10 items-center gap-2 rounded-md px-1 text-sm font-bold text-secondary hover:bg-muted @xl:hidden"
+        >
+          <ListFilter size={17} aria-hidden="true" />{' '}
+          {showFilters ? 'Hide filters' : 'Search and filter'}
+          {filtered ? ' · Filters active' : ''}
+        </button>
+        <div
+          id={filterId}
+          className={showFilters ? 'min-w-0' : 'hidden min-w-0 @xl:block'}
+        >
+          <BoardFilters path={path} filters={filters} labels={labels} />
+        </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <label className="min-w-0 @min-[68rem]:hidden">
             <span className="sr-only">Jump to column</span>

@@ -1,98 +1,78 @@
 'use client';
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Pie, PieChart } from 'recharts';
+import { ViewTabs } from '../../components/ui/view-tabs';
 
+type Segment = { name: string; count: number; fill: string };
+
+function Distribution({ title, data }: { title: string; data: Segment[] }) {
+  const total = data.reduce((sum, entry) => sum + entry.count, 0);
+  return (
+    <section aria-label={title} className="@container">
+      <div className="grid items-center justify-items-center gap-5 @min-[18rem]:grid-cols-[auto_minmax(0,1fr)]">
+        <div aria-hidden="true" className="relative">
+          <PieChart width={140} height={140} accessibilityLayer={false}>
+            <Pie
+              data={data.filter((entry) => entry.count > 0)}
+              nameKey="name"
+              dataKey="count"
+              startAngle={90}
+              endAngle={-270}
+              innerRadius={51}
+              outerRadius={65}
+              stroke="var(--ui-surface)"
+              strokeWidth={2}
+              isAnimationActive={false}
+            />
+          </PieChart>
+          <div className="absolute inset-0 grid place-content-center text-center text-xs text-quiet">
+            <strong className="text-2xl font-extrabold tracking-tight text-ink">
+              {total}
+            </strong>
+            {total === 1 ? 'task' : 'tasks'}
+          </div>
+        </div>
+        <ul
+          className="grid w-full gap-2.5 text-sm text-secondary"
+          aria-label={title + ' counts'}
+        >
+          {data.map(({ name, count, fill }) => (
+            <li key={name} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-[3px]"
+                style={{ backgroundColor: fill }}
+              />
+              {name}
+              <strong className="ml-auto tabular-nums text-ink">{count}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 export function DistributionChart({
-  title,
-  data,
-  color,
+  statuses,
+  priorities,
 }: {
-  title: string;
-  data: { name: string; count: number }[];
-  color: string;
+  statuses: Segment[];
+  priorities: Segment[];
 }) {
   return (
-    <section
-      aria-label={title}
-      className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
-    >
-      <h2 className="font-semibold">{title}</h2>
-      {data.some(({ count }) => count > 0) ? (
-        <>
-          <div className="h-48 min-w-0">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-              minWidth={0}
-              initialDimension={{ width: 300, height: 192 }}
-            >
-              <BarChart
-                layout="vertical"
-                data={data}
-                title={title}
-                margin={{ top: 2, right: 14, bottom: 0, left: 0 }}
-              >
-                <CartesianGrid horizontal={false} stroke="var(--ui-line)" />
-                <XAxis
-                  type="number"
-                  allowDecimals={false}
-                  tick={{ fontSize: 12, fill: 'var(--ui-quiet)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={82}
-                  tick={{ fontSize: 12, fill: 'var(--ui-secondary)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: 'var(--ui-muted)' }}
-                  contentStyle={{
-                    backgroundColor: 'var(--ui-surface)',
-                    borderColor: 'var(--ui-line)',
-                    borderRadius: 8,
-                    color: 'var(--ui-ink)',
-                  }}
-                  itemStyle={{ color: 'var(--ui-ink)' }}
-                />
-                <Bar
-                  dataKey="count"
-                  name="Tasks"
-                  fill={color}
-                  radius={[0, 4, 4, 0]}
-                  maxBarSize={20}
-                  isAnimationActive={false}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <ul className="flex flex-wrap gap-2" aria-label={title + ' counts'}>
-            {data.map(({ name, count }) => (
-              <li
-                className="rounded-md bg-muted px-2 py-1 text-xs text-secondary"
-                key={name}
-              >
-                {name} <strong className="ml-1 tabular-nums">{count}</strong>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className="rounded-md bg-subtle p-3 text-sm text-quiet">
-          No tasks to chart yet.
-        </p>
-      )}
-    </section>
+    <ViewTabs
+      label="Group tasks by"
+      compact
+      views={[
+        {
+          title: 'Status',
+          panel: <Distribution title="Tasks by status" data={statuses} />,
+        },
+        {
+          title: 'Priority',
+          panel: <Distribution title="Tasks by priority" data={priorities} />,
+        },
+      ]}
+    />
   );
 }

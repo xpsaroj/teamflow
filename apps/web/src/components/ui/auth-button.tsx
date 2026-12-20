@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 export const primaryLink =
   'inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 export const textLink =
-  'text-sm font-medium text-accent underline decoration-control underline-offset-3 hover:decoration-current';
+  'text-sm font-semibold text-accent underline decoration-control underline-offset-3 hover:decoration-current';
 
 export function AuthButton({
   className = '',

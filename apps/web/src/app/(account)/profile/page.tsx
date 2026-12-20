@@ -6,9 +6,11 @@ export const metadata = { title: 'Profile' };
 export default async function ProfilePage() {
   const profile = await requireProfile('/profile');
   return (
-    <section className="grid gap-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
+    <>
       <h1 className="workspace-title">Profile</h1>
-      <ProfileForm initial={profile} />
-    </section>
+      <section className="rounded-xl border border-line bg-surface p-5 sm:p-7">
+        <ProfileForm initial={profile} />
+      </section>
+    </>
   );
 }

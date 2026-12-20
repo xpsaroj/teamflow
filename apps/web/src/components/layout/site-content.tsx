@@ -30,12 +30,15 @@ export function SiteCTA({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-subtle p-6 sm:p-9">
+    <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-ink text-surface p-7 sm:p-12">
       <div className="max-w-lg">
         <h2 className="site-section-title">{title}</h2>
-        <p className="mt-2 leading-7 text-secondary">{children}</p>
+        <p className="mt-3 leading-7 text-surface/80">{children}</p>
       </div>
-      <Link href="/register" className={primaryLink + ' min-h-11 gap-2 px-5'}>
+      <Link
+        href="/register"
+        className={primaryLink + ' min-h-12 gap-2 px-6 rounded-full!'}
+      >
         Create an account <ArrowRight size={17} aria-hidden="true" />
       </Link>
     </section>
