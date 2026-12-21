@@ -3,8 +3,10 @@ import Link from 'next/link';
 export function Brand({
   href = '/',
   onNavigate,
+  iconOnly = false,
 }: {
   href?: string;
+  iconOnly?: boolean;
   onNavigate?: () => void;
 }) {
   return (
@@ -20,7 +22,7 @@ export function Brand({
       >
         <path d="M5 19 43 8 27 40l-6-12 15-15-19 12zM17 28l4 5-4 4z" />
       </svg>
-      TeamFlow
+      <span className={iconOnly ? 'sr-only' : undefined}>TeamFlow</span>
     </Link>
   );
 }

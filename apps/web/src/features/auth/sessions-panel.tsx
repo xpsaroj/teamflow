@@ -14,14 +14,19 @@ const formatSessionDate = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 
-export function SignOutButton() {
+export function SignOutButton({ iconOnly = false }: { iconOnly?: boolean }) {
   const router = useRouter();
   return (
     <ConfirmAction
       intent="signOut"
       label="Sign out"
       details="Sign out of this browser? Unsaved changes will be lost. Your other sessions will stay active."
-      className="min-h-11 w-full justify-start gap-3 px-3 hover:text-ink"
+      iconOnly={iconOnly}
+      className={
+        iconOnly
+          ? 'size-11 p-0 hover:text-ink'
+          : 'min-h-11 w-full justify-start gap-3 border-0 px-3 hover:text-ink [&>svg]:size-5'
+      }
       action={async () => {
         await authRequest('logout', 'POST', z.null());
         router.replace('/login');

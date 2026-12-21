@@ -28,7 +28,9 @@ Use the breadcrumb above the team tabs to return to All teams or the team overvi
 
 Sign out ends the current browser session. In Settings, review browser details and last activity before ending a specific session or signing out everywhere. The device labels come from browser information and can be approximate. Confirmation dialogs focus Cancel first. Press Escape to dismiss a dialog before confirming.
 
-Choose Light, Dark, or System from the public header, the workspace sidebar, or Settings. On narrow screens, open Workspace menu to reach the sidebar. TeamFlow remembers the choice in your browser and applies it on the initial render.
+On desktop, use **Collapse sidebar** beside the TeamFlow logo to make more room for your work. Hover over an icon or focus it with Tab to see its label. Use **Expand sidebar** at the edge of the sidebar to restore the labels. On narrow screens, **Menu** always opens the full navigation.
+
+Choose Light, Dark, or System from the public header, the workspace sidebar, or Settings. TeamFlow remembers the sidebar width and theme in this browser and applies them on the first render.
 
 Sign in to see the dashboard or open Calendar for task deadlines. Use the Status and Priority tabs on the dashboard to compare task counts. The dashboard and playbooks share Radix Tabs. Manrope and Fraunces are served locally with licenses in `apps/web/public/fonts`. See [dashboard and calendar](docs/planning.md) for date rules, visibility, and contribution metrics.
 

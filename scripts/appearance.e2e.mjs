@@ -502,3 +502,130 @@ test('profile and session confirmations distinguish this browser from other devi
     await browser.close();
   }
 });
+
+test('desktop sidebar reclaims space, remembers its width and leaves the mobile drawer expanded', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const desktop = { width: 1120, height: 750 };
+    const page = await browser.newPage({ baseURL: web, viewport: desktop });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const registered = await page.request.post('/api/auth/register', {
+      headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
+      data: {
+        name: 'Sidebar tester',
+        email: `sidebar-${crypto.randomUUID()}@example.test`,
+        password: 'Teamflow-Sidebar-2026!',
+      },
+    });
+    assert.equal(registered.status(), 201);
+    await page.goto('/teams');
+    const draft = page.getByLabel('Team name', { exact: true });
+    await draft.fill('Work in progress');
+    const sidebar = page.getByRole('complementary', {
+      name: 'Workspace sidebar',
+    });
+    const collapse = sidebar.getByRole('button', { name: 'Collapse sidebar' });
+    const expand = sidebar.getByRole('button', { name: 'Expand sidebar' });
+    const width = async (locator) => (await locator.boundingBox()).width;
+    const iconPositions = () =>
+      sidebar
+        .locator(
+          'nav a svg, [data-sidebar-hint="Appearance"] svg:first-of-type, button[aria-haspopup="dialog"] svg',
+        )
+        .evaluateAll((icons) =>
+          icons.map((icon) => {
+            const { x, y } = icon.getBoundingClientRect();
+            return { x, y };
+          }),
+        );
+    const expandedIcons = await iconPositions();
+    assert.equal(expandedIcons.length, 9);
+    const full = await width(sidebar);
+    const main = page.getByRole('main');
+    const narrow = await width(main);
+    await collapse.press('Enter');
+    assert.equal(await expand.getAttribute('aria-expanded'), 'false');
+    const compact = await width(sidebar);
+    assert.deepEqual(await iconPositions(), expandedIcons);
+    assert.ok(compact < full / 2);
+    assert.ok((await width(main)) > narrow);
+    assert.equal(await draft.inputValue(), 'Work in progress');
+    const teams = sidebar.getByRole('link', { name: 'Teams', exact: true });
+    assert.equal(await teams.getAttribute('aria-current'), 'page');
+    const hint = sidebar.locator('[data-sidebar-tooltip]');
+    await teams.hover();
+    assert.equal(await hint.textContent(), 'Teams');
+    await page.keyboard.press('Escape');
+    await hint.waitFor({ state: 'hidden' });
+    await page.mouse.move(400, 400);
+    await expand.focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await hint.textContent(), 'Dashboard');
+    await sidebar
+      .getByRole('combobox', { name: 'Quick theme' })
+      .selectOption('dark');
+    await appearance(page, 'dark', 'dark');
+    await sidebar.getByRole('link', { name: 'Calendar', exact: true }).click();
+    await page.waitForURL('**/calendar');
+    assert.equal(await width(sidebar), compact);
+    await page.reload();
+    await expand.waitFor();
+    assert.equal(await width(sidebar), compact);
+    const noScript = await browser.newContext({
+      baseURL: web,
+      javaScriptEnabled: false,
+      viewport: desktop,
+      storageState: await page.context().storageState(),
+    });
+    const initial = await noScript.newPage();
+    await initial.goto('/teams');
+    assert.equal(
+      await width(
+        initial.getByRole('complementary', { name: 'Workspace sidebar' }),
+      ),
+      compact,
+    );
+    await noScript.close();
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page
+      .getByRole('button', { name: 'Workspace menu', exact: true })
+      .click();
+    const menu = page.getByRole('dialog', { name: 'Workspace menu' });
+    await menu.getByText('Appearance', { exact: true }).waitFor();
+    assert.equal(
+      await menu.getByRole('button', { name: /sidebar/i }).count(),
+      0,
+    );
+    assert.ok((await width(menu.getByText('Teams', { exact: true }))) > 20);
+    await assertNoHorizontalOverflow(page);
+    await page.setViewportSize({ width: 1024, height: 460 });
+    await menu.waitFor({ state: 'hidden' });
+    await expand.waitFor();
+    assert.equal(await width(sidebar), compact);
+    await sidebar.getByRole('link', { name: 'Getting started' }).focus();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-sidebar-tooltip]')?.textContent ===
+        'Getting started',
+    );
+    await sidebar
+      .getByRole('button', { name: 'Sign out', exact: true })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'Sign out', exact: true })
+      .getByRole('button', { name: 'Cancel' })
+      .click();
+    const scrolledIcons = await iconPositions();
+    await expand.press('Space');
+    assert.equal(await collapse.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual(await iconPositions(), scrolledIcons);
+    await page.reload();
+    await collapse.waitFor();
+    assert.equal(await width(sidebar), full);
+    await assertNoHorizontalOverflow(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

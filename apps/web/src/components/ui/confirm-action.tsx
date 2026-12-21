@@ -56,6 +56,7 @@ const intents = {
 export function ConfirmAction({
   intent,
   compact = false,
+  iconOnly = false,
   disabled = false,
   className = 'w-fit',
   confirmLabel,
@@ -65,6 +66,7 @@ export function ConfirmAction({
 }: {
   intent: keyof typeof intents;
   compact?: boolean;
+  iconOnly?: boolean;
   disabled?: boolean;
   className?: string;
   confirmLabel?: string;
@@ -105,8 +107,8 @@ export function ConfirmAction({
           dialog.current?.showModal();
         }}
       >
-        <Icon size={16} aria-hidden="true" />
-        {label}
+        <Icon size={iconOnly ? 20 : 16} aria-hidden="true" />
+        <span className={iconOnly ? 'sr-only' : undefined}>{label}</span>
       </AuthButton>
       <dialog
         ref={dialog}

@@ -9,9 +9,11 @@ import { notificationReadEvent, unreadCountSchema } from './contracts';
 
 export function NotificationBell({
   className,
+  iconOnly = false,
   onNavigate,
 }: {
   className: string;
+  iconOnly?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -56,12 +58,17 @@ export function NotificationBell({
       className={className}
       onNavigate={onNavigate}
     >
-      <Bell aria-hidden="true" size={18} />
-      <span>Notifications</span>
+      <Bell aria-hidden="true" size={20} />
+      <span className={iconOnly ? 'sr-only' : undefined}>Notifications</span>
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="ml-auto min-w-5 rounded-full bg-primary-hover px-1 py-0.5 text-center text-[10px] font-semibold tabular-nums text-on-primary"
+          className={
+            'rounded-full px-1 text-center text-[10px] font-bold tabular-nums ' +
+            (iconOnly
+              ? 'absolute -top-0.5 -right-1 min-w-4 bg-ink leading-4 text-surface ring-2 ring-surface'
+              : 'ml-auto min-w-5 bg-primary-hover py-0.5 text-on-primary')
+          }
         >
           {unread > 99 ? '99+' : unread}
         </span>

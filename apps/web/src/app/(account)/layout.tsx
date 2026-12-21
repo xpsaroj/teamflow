@@ -1,12 +1,19 @@
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { sidebarCookie } from '../../components/layout/sidebar-preference';
 import { WorkspaceSidebar } from '../../components/layout/workspace-nav';
 import { LiveUpdates } from '../../features/realtime/live-updates';
 
-export default function AccountLayout({ children }: { children: ReactNode }) {
+export default async function AccountLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const collapsed = (await cookies()).get(sidebarCookie)?.value === 'compact';
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-rows-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-rows-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)]">
       <LiveUpdates />
-      <WorkspaceSidebar />
+      <WorkspaceSidebar initiallyCollapsed={collapsed} />
       <main
         id="main-content"
         tabIndex={-1}

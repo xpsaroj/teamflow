@@ -73,6 +73,23 @@ test('project teammates collaborate in comments and follow mention links from th
     await recipient
       .getByRole('heading', { name: 'Notifications', exact: true })
       .waitFor();
+    await recipient.setViewportSize({ width: 1120, height: 750 });
+    const sidebar = recipient.getByRole('complementary', {
+      name: 'Workspace sidebar',
+    });
+    await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+    const bell = sidebar.getByRole('link', {
+      name: /^Notifications, \d+ unread$/,
+    });
+    await bell.waitFor();
+    const count = bell.getByText(/^\d+\+?$/);
+    await count.waitFor();
+    const badge = await count.boundingBox();
+    assert.ok(
+      badge.x >= 0 &&
+        badge.x + badge.width <= (await sidebar.boundingBox()).width,
+    );
+    await recipient.setViewportSize({ width: 390, height: 844 });
     const menu = recipient.getByRole('button', {
       name: 'Workspace menu',
       exact: true,
