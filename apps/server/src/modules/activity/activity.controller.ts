@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -13,6 +14,7 @@ import { ProjectTaskParams } from '../tasks/tasks.dto';
 import { ActivityService } from './activity.service';
 
 @Controller('teams/:teamId')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class ActivityController {
   constructor(private readonly activities: ActivityService) {}

@@ -2,6 +2,7 @@ import { ConsoleLogger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { HttpExceptionFilter } from './common/http-exception.filter';
 import { AppModule } from './app.module';
 import { AuthConfig } from './config/auth';
 import { observeHttp } from './metrics/api-metrics';
@@ -18,10 +19,17 @@ async function bootstrap() {
     abortOnError: false,
     logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
   });
-  const { origin } = app.get(AuthConfig);
+  const { origin, production, cookiePrefix } = app.get(AuthConfig);
   app.useWebSocketAdapter(new RealtimeAdapter(app, origin));
   app.use(observeHttp);
-  app.use(helmet());
+  // Local HTTP origins cannot serve Swagger assets over HTTPS.
+  app.use(
+    helmet({
+      contentSecurityPolicy: origin.startsWith('https://')
+        ? true
+        : { directives: { upgradeInsecureRequests: null } },
+    }),
+  );
   app.enableCors({
     origin,
     credentials: true,
@@ -37,6 +45,7 @@ async function bootstrap() {
     ) {
       response.status(403).json({
         success: false,
+        statusCode: 403,
         message: 'Request origin or CSRF header is invalid',
       });
       return;
@@ -50,7 +59,12 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+  app.useGlobalFilters(new HttpExceptionFilter());
   app.setGlobalPrefix('api');
+  if (!production) {
+    const { setupOpenApi } = await import('./common/openapi.js');
+    setupOpenApi(app, cookiePrefix);
+  }
   app.enableShutdownHooks();
   await app.listen(port, '0.0.0.0');
 }

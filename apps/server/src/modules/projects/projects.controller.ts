@@ -1,3 +1,4 @@
+import { ApiCookieAuth, ApiProperty } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -17,20 +18,24 @@ import { AccessGuard, CurrentPrincipal } from '../auth/access.strategy';
 import type { Principal } from '../auth/auth-tokens';
 import {
   CandidateListDto,
+  CreateProjectDto,
   ProjectInputDto,
   ProjectListDto,
 } from './projects.dto';
 import { ProjectsService } from './projects.service';
 
 class ProjectParams {
+  @ApiProperty({ format: 'uuid' })
   @IsUUID()
   teamId!: string;
 
+  @ApiProperty({ format: 'uuid' })
   @IsUUID()
   projectId!: string;
 }
 
 class MemberParams extends ProjectParams {
+  @ApiProperty({ format: 'uuid' })
   @IsUUID()
   userId!: string;
 }
@@ -38,6 +43,7 @@ class MemberParams extends ProjectParams {
 const success = <T>(data: T) => ({ success: true, data });
 
 @Controller('teams/:teamId/projects')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
@@ -55,7 +61,7 @@ export class ProjectsController {
   async create(
     @Param('teamId', ParseUUIDPipe) teamId: string,
     @CurrentPrincipal() user: Principal,
-    @Body() input: ProjectInputDto,
+    @Body() input: CreateProjectDto,
   ) {
     return success(await this.projects.create(teamId, user.userId, input));
   }

@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -24,6 +25,7 @@ import {
 import { CommentsService } from './comments.service';
 
 @Controller('teams/:teamId/projects/:projectId/tasks/:taskId/comments')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class CommentsController {
   constructor(

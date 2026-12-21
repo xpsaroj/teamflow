@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Controller, Get, Module, UseGuards } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
 import { RedisModule } from '../../redis/redis.module';
@@ -8,6 +9,7 @@ import type { Principal } from '../auth/auth-tokens';
 import { DashboardService } from './dashboard.service';
 
 @Controller('dashboard')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 class DashboardController {
   constructor(private readonly service: DashboardService) {}

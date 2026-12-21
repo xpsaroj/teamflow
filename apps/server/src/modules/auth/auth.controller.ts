@@ -1,4 +1,10 @@
 import {
+  ApiCookieAuth,
+  ApiConsumes,
+  ApiBody,
+  ApiOkResponse,
+} from '@nestjs/swagger';
+import {
   Body,
   Controller,
   Delete,
@@ -73,6 +79,7 @@ export class AuthController {
     return ok(result.user);
   }
 
+  @ApiCookieAuth('refresh')
   @Post('refresh')
   @HttpCode(200)
   async refresh(
@@ -91,6 +98,7 @@ export class AuthController {
     return ok(null);
   }
 
+  @ApiCookieAuth('refresh')
   @Post('logout')
   @HttpCode(200)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -101,6 +109,7 @@ export class AuthController {
 
   @Post('logout-all')
   @HttpCode(200)
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async logoutAll(
     @CurrentPrincipal() user: Principal,
@@ -112,12 +121,14 @@ export class AuthController {
   }
 
   @Get('sessions')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async listSessions(@CurrentPrincipal() user: Principal) {
     return ok(await this.sessions.list(user));
   }
 
   @Delete('sessions/:id')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async revokeSession(
     @CurrentPrincipal() user: Principal,
@@ -151,12 +162,14 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async profile(@CurrentPrincipal() user: Principal) {
     return ok(await this.accounts.profile(user.userId));
   }
 
   @Patch('me')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async updateProfile(
     @CurrentPrincipal() user: Principal,
@@ -167,6 +180,7 @@ export class AuthController {
 
   @Post('change-password')
   @HttpCode(200)
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async changePassword(
     @CurrentPrincipal() user: Principal,
@@ -180,7 +194,11 @@ export class AuthController {
     return ok(null);
   }
 
+  @ApiOkResponse({
+    content: { 'image/webp': { schema: { type: 'string', format: 'binary' } } },
+  })
   @Get('avatar')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async avatar(@CurrentPrincipal() user: Principal) {
     return new StreamableFile(await this.accounts.avatar(user.userId), {
@@ -188,8 +206,17 @@ export class AuthController {
     });
   }
 
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['avatar'],
+      properties: { avatar: { type: 'string', format: 'binary' } },
+    },
+  })
   @Post('avatar')
   @HttpCode(200)
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   @UseInterceptors(
     FileInterceptor('avatar', {
@@ -206,6 +233,7 @@ export class AuthController {
   }
 
   @Delete('avatar')
+  @ApiCookieAuth('session')
   @UseGuards(AccessGuard)
   async removeAvatar(@CurrentPrincipal() user: Principal) {
     return ok(await this.accounts.removeAvatar(user.userId));

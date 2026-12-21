@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -22,6 +23,7 @@ import { BoardsService } from './boards.service';
 const success = <T>(data: T) => ({ success: true, data });
 
 @Controller('teams/:teamId/projects/:projectId/board')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class BoardsController {
   constructor(private readonly boards: BoardsService) {}

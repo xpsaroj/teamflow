@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsString,
@@ -12,16 +13,19 @@ import { TaskParams } from '../tasks/tasks.dto';
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 export class CommentInputDto {
+  @ApiProperty({ minLength: 1, maxLength: 4000 })
   @Transform(trim)
   @IsString()
   @Length(1, 4000)
   body!: string;
 }
 export class CommentParams extends TaskParams {
+  @ApiProperty({ format: 'uuid' })
   @IsUUID()
   commentId!: string;
 }
 export class MentionSearchDto {
+  @ApiProperty({ required: false, maxLength: 100 })
   @Transform(trim)
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @IsString()
@@ -30,6 +34,7 @@ export class MentionSearchDto {
 }
 
 export class CommentPageDto extends PaginationDto {
+  @ApiProperty({ required: false, format: 'uuid' })
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @IsUUID()
   focus?: string;

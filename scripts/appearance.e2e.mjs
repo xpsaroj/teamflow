@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { web } from './test-client.mjs';
+import { api, web } from './test-client.mjs';
 
 async function appearance(page, preference, scheme) {
   await page.waitForFunction(
@@ -625,6 +625,25 @@ test('desktop sidebar reclaims space, remembers its width and leaves the mobile 
     assert.equal(await width(sidebar), full);
     await assertNoHorizontalOverflow(page);
     assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('local API reference renders operations with submission disabled', async () => {
+  const browser = await chromium.launch({ args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL('/api/docs', api).href);
+    const operation = page
+      .locator('.opblock')
+      .filter({ hasText: '/api/auth/register' });
+    await operation.locator('.opblock-summary').click();
+    await operation.getByText('Request body', { exact: true }).waitFor();
+    assert.equal(
+      await operation.getByRole('button', { name: 'Try it out' }).count(),
+      0,
+    );
   } finally {
     await browser.close();
   }

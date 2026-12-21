@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -24,6 +25,7 @@ import {
 import { InvitationsService } from './invitations.service';
 
 @Controller('teams/:teamId/invitations')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class TeamInvitationsController {
   constructor(
@@ -66,6 +68,7 @@ export class TeamInvitationsController {
 }
 
 @Controller('invitations')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class InvitationsController {
   constructor(

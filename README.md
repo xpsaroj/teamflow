@@ -1,6 +1,15 @@
 # TeamFlow
 
-TeamFlow is a project and task manager for student teams. The Docker environment runs the Next.js frontend, NestJS API, PostgreSQL, and Redis. Drizzle manages the database schema and migrations.
+TeamFlow is a project and task manager for student teams. Invite classmates, share project boards, assign work, and follow deadlines from a personal dashboard and calendar. Task details include subtasks, checklists, attachments, discussion, mentions, and activity history.
+
+## Architecture
+
+- The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. The browser connects to the web origin for both HTTP and Socket.IO.
+- One NestJS application owns the API and authorization rules. A separate process from the same server image handles BullMQ jobs. Both applications use strict TypeScript.
+- PostgreSQL holds accounts, team and project membership, tasks, attachments, notifications, and audit history. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
+- Prometheus collects application and worker metrics. Grafana provisions four dashboards. Mailpit captures invitations and password resets locally.
+
+See the [release checklist](docs/release.md) for verification, deployment, and recovery.
 
 ## Prerequisites
 
@@ -15,12 +24,15 @@ make up
 
 - Web app at http://localhost:3000
 - Web health at http://localhost:3000/health
+- [Swagger UI](http://localhost:4000/api/docs) and [OpenAPI JSON](http://localhost:4000/api/docs-json) on the development API
 - API health at http://localhost:4000/api/health
 - API database readiness at http://localhost:4000/api/health/ready
-- Development email inbox at http://localhost:8025
+- [Mailpit inbox](http://localhost:8025) for all development email. Invitations and resets stay here, even for a Gmail recipient.
 - API metrics at http://localhost:4000/api/metrics
 - Prometheus at http://localhost:9090
 - Grafana at http://localhost:3001
+
+The API reference is read-only. Development and test servers expose it directly. The web proxy excludes it, and production disables it. See [API access and errors](docs/release.md#api-access-and-errors).
 
 The public site includes Home, About, Getting started, [project playbooks](http://localhost:3000/playbooks), and service status at `/status`. Playbooks provide copyable checklists for presentations, lab reports and campus events. Copying a checklist leaves your workspace unchanged. Returning to Home with an active session opens the dashboard. Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
@@ -125,7 +137,9 @@ On Linux, Redis expects the Docker host to set `vm.overcommit_memory=1` for reli
 
 - `apps/web` contains the Next.js App Router frontend and Tailwind styles.
 - `apps/server` contains the NestJS API, Drizzle schema and migrations, database tools, and integration tests.
-- `scripts` contains containerized smoke tests.
+- `infrastructure` contains monitoring, Grafana provisioning, and the Playwright image.
+- `scripts` contains containerized API, integration, and browser tests.
+- `docs` covers the data model, access rules, background jobs, monitoring, and release procedures.
 - The repository root contains the pnpm workspace, shared TypeScript and formatting settings, and Compose files.
 
 Build stages install dependencies from the pnpm lockfile. Production uses the Next.js standalone output and NestJS runtime dependencies. Both app processes run as the unprivileged Node user.

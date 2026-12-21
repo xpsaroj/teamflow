@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -17,6 +18,7 @@ import { TeamInputDto, TeamRoleDto } from './teams.dto';
 import { TeamsService } from './teams.service';
 
 @Controller('teams')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class TeamsController {
   constructor(private readonly teams: TeamsService) {}

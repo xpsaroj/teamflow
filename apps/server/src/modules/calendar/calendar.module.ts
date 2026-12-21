@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Controller, Get, Module, Query, UseGuards } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
 import { AccessGuard, CurrentPrincipal } from '../auth/access.strategy';
@@ -7,6 +8,7 @@ import { CalendarQuery } from './calendar.dto';
 import { CalendarService } from './calendar.service';
 
 @Controller('calendar')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 class CalendarController {
   constructor(private readonly service: CalendarService) {}

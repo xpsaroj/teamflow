@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 import { teamRole } from '../../database/schema';
@@ -8,11 +9,18 @@ function trimText({ value }: { value: unknown }): unknown {
 }
 
 export class TeamInputDto {
+  @ApiProperty({ minLength: 1, maxLength: 80 })
   @Transform(trimText)
   @IsString()
   @Length(1, 80)
   name!: string;
 
+  @ApiProperty({
+    required: false,
+    type: String,
+    nullable: true,
+    maxLength: 500,
+  })
   @Transform(trimText)
   @IsOptional()
   @IsString()
@@ -21,6 +29,7 @@ export class TeamInputDto {
 }
 
 export class TeamRoleDto {
+  @ApiProperty({ enum: teamRole.enumValues })
   @IsIn(teamRole.enumValues)
   role!: TeamRole;
 }

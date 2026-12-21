@@ -98,10 +98,16 @@ test('registration validates UTF-8 password length and CSRF on both request path
     ).status,
     400,
   );
-  assert.equal(
-    (await browser.auth('register', 'POST', { ...body, role: 'ADMIN' })).status,
-    400,
-  );
+  const rejected = await browser.auth('register', 'POST', {
+    ...body,
+    role: 'ADMIN',
+  });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(await rejected.json(), {
+    success: false,
+    statusCode: 400,
+    message: ['property role should not exist'],
+  });
   assert.equal(
     (await browser.auth('register', 'POST', { ...body, email: 'invalid' }))
       .status,

@@ -23,11 +23,8 @@ export class HealthController {
       await this.database.checkReadiness();
     } catch {
       throw new ServiceUnavailableException({
-        success: false,
-        error: {
-          code: 'DATABASE_UNAVAILABLE',
-          message: 'Database is unavailable',
-        },
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Database is unavailable',
       });
     }
 

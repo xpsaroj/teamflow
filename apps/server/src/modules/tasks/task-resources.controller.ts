@@ -1,4 +1,10 @@
 import {
+  ApiCookieAuth,
+  ApiConsumes,
+  ApiBody,
+  ApiOkResponse,
+} from '@nestjs/swagger';
+import {
   Body,
   Controller,
   Delete,
@@ -54,6 +60,7 @@ export class AttachmentUploadLimit implements CanActivate {
 }
 
 @Controller('teams/:teamId/projects/:projectId/tasks/:taskId')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class TaskResourcesController {
   constructor(
@@ -122,6 +129,14 @@ export class TaskResourcesController {
     return success(null);
   }
 
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
   @Post('attachments')
   @UseGuards(AttachmentUploadLimit)
   @UseInterceptors(
@@ -139,6 +154,13 @@ export class TaskResourcesController {
     );
   }
 
+  @ApiOkResponse({
+    content: {
+      'application/octet-stream': {
+        schema: { type: 'string', format: 'binary' },
+      },
+    },
+  })
   @Get('attachments/:attachmentId')
   async download(
     @Param() params: AttachmentParams,

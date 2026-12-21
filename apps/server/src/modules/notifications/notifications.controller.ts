@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -13,6 +14,7 @@ import { InboxQueryDto } from './notifications.dto';
 import { NotificationsService } from './notifications.service';
 
 @Controller('notifications')
+@ApiCookieAuth('session')
 @UseGuards(AccessGuard)
 export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
