@@ -86,7 +86,6 @@ prod-build:
 	$(PROD) build
 
 prod-migrate: prod-build
-	$(PROD) up -d --no-build --wait postgres storage
 	$(PROD) stop worker server
 	$(PROD) run --rm --no-deps server node dist/database/migrate.js
 

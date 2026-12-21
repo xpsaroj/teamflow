@@ -1,6 +1,9 @@
 x-storage-production: &storage-production
+  OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:?Configure OBJECT_STORAGE_BUCKET in the production environment file}
   OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:?Configure OBJECT_STORAGE_ACCESS_KEY in the production environment file}
   OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:?Configure OBJECT_STORAGE_SECRET_KEY in the production environment file}
+  OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:?Configure OBJECT_STORAGE_ENDPOINT in the production environment file}
+  OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
 
 x-auth-production: &auth-production
   <<: *storage-production
@@ -13,13 +16,12 @@ x-auth-production: &auth-production
 
 services:
   storage:
-    environment: *storage-production
-    restart: unless-stopped
+    profiles:
+      - local-infrastructure
 
   postgres:
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD in the production environment file}
-    restart: unless-stopped
+    profiles:
+      - local-infrastructure
 
   redis:
     environment:
@@ -28,6 +30,13 @@ services:
 
   server:
     environment: *auth-production
+    networks: !override
+      - default
+      - postgres-network
+      - seaweedfs-network
+    depends_on: !override
+      redis:
+        condition: service_healthy
     restart: unless-stopped
 
   worker:
@@ -35,6 +44,10 @@ services:
       <<: *auth-production
       SMTP_HOST: ${SMTP_HOST:?Configure SMTP_HOST in the production environment file}
       SMTP_FROM: ${SMTP_FROM:?Configure SMTP_FROM in the production environment file}
+    networks: !override
+      - default
+      - postgres-network
+      - seaweedfs-network
     restart: unless-stopped
 
   web:
@@ -49,3 +62,12 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Configure GRAFANA_ADMIN_PASSWORD in the production environment file}
     restart: unless-stopped
+
+networks:
+  postgres-network:
+    external: true
+    name: postgres-network
+
+  seaweedfs-network:
+    external: true
+    name: seaweedfs-network
