@@ -6,10 +6,12 @@ import { DeadlineWorker } from './queues/deadline.worker';
 import { InvitationEmailWorker } from './queues/invitation-email.worker';
 import { MailSender } from './queues/mail-sender';
 import { PasswordResetWorker } from './queues/password-reset.worker';
+import { ObjectStorageModule } from './storage/object-storage.module';
+import { UploadCleanup } from './storage/upload-cleanup';
 import { WorkerHealth } from './queues/worker-health';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, ObjectStorageModule],
   providers: [
     AuthConfig,
     MailSender,
@@ -17,6 +19,7 @@ import { WorkerHealth } from './queues/worker-health';
     InvitationEmailWorker,
     DeadlineWorker,
     WorkerHealth,
+    UploadCleanup,
   ],
 })
 class WorkerModule {}

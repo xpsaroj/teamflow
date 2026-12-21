@@ -245,7 +245,7 @@ export class TasksService {
       const attachments = await tx
         .select({
           ...attachmentFields,
-          available: sql<boolean>`${taskAttachmentContents.attachmentId} is not null`,
+          available: sql<boolean>`${taskAttachments.objectKey} is not null or ${taskAttachmentContents.attachmentId} is not null`,
         })
         .from(taskAttachments)
         .leftJoin(

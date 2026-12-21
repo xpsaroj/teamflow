@@ -5,10 +5,12 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { DatabaseService } from '../../database/database.service';
 import { userAvatars, users } from '../../database/schema';
+import { ObjectStorage } from '../../storage/object-storage';
+import { Uploads } from '../../storage/uploads';
 import {
   lockInvitationInbox,
   notifyPendingInvitations,
@@ -38,6 +40,8 @@ export class AccountService {
   constructor(
     private readonly database: DatabaseService,
     private readonly sessions: SessionService,
+    private readonly storage: ObjectStorage,
+    private readonly uploads: Uploads,
   ) {}
 
   async register(input: RegisterDto, userAgent?: string) {
@@ -132,14 +136,21 @@ export class AccountService {
 
   async avatar(userId: string): Promise<Buffer> {
     const [avatar] = await this.database.db
-      .select({ image: userAvatars.image })
+      .select({
+        objectKey: userAvatars.objectKey,
+        image: sql<Buffer | null>`case when ${userAvatars.objectKey} is null then ${userAvatars.image} end`,
+      })
       .from(userAvatars)
       .where(eq(userAvatars.userId, userId));
-    if (!avatar) throw new NotFoundException();
+    if (avatar?.objectKey) return this.storage.get(avatar.objectKey, 262144);
+    if (!avatar?.image) throw new NotFoundException();
     return avatar.image;
   }
 
-  async updateAvatar(userId: string, file: Express.Multer.File | undefined) {
+  async updateAvatar(
+    userId: string,
+    file: Pick<Express.Multer.File, 'buffer'> | undefined,
+  ) {
     if (!file || !supportedImage(file.buffer)) {
       throw new BadRequestException('Choose a valid JPEG, PNG, or WebP image');
     }
@@ -162,14 +173,18 @@ export class AccountService {
       throw new BadRequestException('Choose a valid JPEG, PNG, or WebP image');
     }
 
+    if (image.length > 262144)
+      throw new BadRequestException('Choose a smaller profile image');
+    const objectKey = await this.uploads.reserve('avatars');
     return this.database.db.transaction(async (tx) => {
       if (!(await lockAccount(tx, userId))) throw new UnauthorizedException();
+      await this.uploads.write(tx, objectKey, image, 'image/webp');
       await tx
         .insert(userAvatars)
-        .values({ userId, image })
+        .values({ userId, objectKey })
         .onConflictDoUpdate({
           target: userAvatars.userId,
-          set: { image, updatedAt: new Date() },
+          set: { objectKey, image: null, updatedAt: new Date() },
         });
       const [user] = await tx
         .update(users)

@@ -1,8 +1,11 @@
+import 'reflect-metadata';
 import { resolve } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client } from 'pg';
 import { databaseUrl } from '../config/database';
+import { migrateUploads } from '../storage/migrate-uploads';
+import { DatabaseService } from './database.service';
 
 async function runMigrations(): Promise<void> {
   const client = new Client({
@@ -20,6 +23,14 @@ async function runMigrations(): Promise<void> {
       migrationsFolder: resolve(process.cwd(), 'drizzle'),
     });
     console.info('Database migrations applied');
+    const database = new DatabaseService();
+    try {
+      await migrateUploads(database, false);
+      if (process.argv.includes('--prune-legacy-files'))
+        await migrateUploads(database, true);
+    } finally {
+      await database.onApplicationShutdown();
+    }
   } finally {
     await client.end();
   }

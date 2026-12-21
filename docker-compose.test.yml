@@ -12,7 +12,18 @@ x-test-auth-environment: &test-auth
   ACCESS_TOKEN_TTL: '15m'
   REFRESH_TOKEN_TTL: '30d'
 
+x-test-storage: &test-storage
+  OBJECT_STORAGE_BUCKET: teamflow-test-uploads
+  OBJECT_STORAGE_ACCESS_KEY: teamflow_test_access
+  OBJECT_STORAGE_SECRET_KEY: teamflow_test_secret
+
 services:
+  storage:
+    environment: *test-storage
+    volumes: !reset []
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700
+
   postgres:
     volumes: !override
       - type: tmpfs
@@ -30,7 +41,9 @@ services:
       REDIS_PASSWORD: teamflow_test
 
   server:
-    environment: *test-auth
+    environment:
+      <<: [*test-auth, *test-storage]
+      OBJECT_STORAGE_ENDPOINT: http://storage:8333
 
   mailpit:
     image: axllent/mailpit:v1.35.1
@@ -44,7 +57,8 @@ services:
 
   worker:
     environment:
-      <<: *test-auth
+      <<: [*test-auth, *test-storage]
+      OBJECT_STORAGE_ENDPOINT: http://storage:8333
       TASK_REMINDER_INTERVAL_SECONDS: '1'
       TASK_REMINDER_LEAD_DAYS: '2'
       SMTP_HOST: mailpit
@@ -85,8 +99,10 @@ services:
       target: development
     init: true
     profiles: [test]
+    networks: [default, uploads]
     environment:
-      <<: *test-auth
+      <<: [*test-auth, *test-storage]
+      OBJECT_STORAGE_ENDPOINT: http://storage:8333
     command: ['pnpm', 'test:db']
 
   smoke:

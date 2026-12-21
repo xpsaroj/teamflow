@@ -12,6 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { bytea, createdAt, id, timestampWithZone, updatedAt } from './columns';
+import { storedObjects } from './storage';
 import { users } from './identity';
 import { projectMembers, projects } from './workspaces';
 
@@ -237,6 +238,9 @@ export const taskAttachments = pgTable(
     mediaType: text('media_type').notNull(),
     sizeBytes: integer('size_bytes').notNull(),
     storageKey: text('storage_key').notNull().unique(),
+    objectKey: text('object_key')
+      .unique()
+      .references(() => storedObjects.key),
     createdAt: createdAt(),
   },
   (table) => [

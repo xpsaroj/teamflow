@@ -11,7 +11,33 @@ x-server-environment: &server-environment
   ACCESS_TOKEN_TTL: ${ACCESS_TOKEN_TTL:-15m}
   REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-30d}
 
+x-storage-environment: &storage-environment
+  OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-teamflow-uploads}
+  OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:-teamflow_dev}
+  OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:-teamflow_dev_files_local}
+
 services:
+  storage:
+    build:
+      context: .
+      dockerfile: infrastructure/seaweedfs/Dockerfile
+    init: true
+    environment: *storage-environment
+    networks: [uploads]
+    tmpfs:
+      - /tmp/teamflow:uid=1000,gid=1000,mode=0700
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'curl -fsS -o /dev/null http://127.0.0.1:8888/readyz && curl -fsS -o /dev/null http://127.0.0.1:8333/status && test "$$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8333/)" = 403',
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
   postgres:
     image: postgres:16-alpine
     environment:
@@ -57,9 +83,14 @@ services:
       target: production
     init: true
     environment:
-      <<: *server-environment
+      <<: [*server-environment, *storage-environment]
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-http://storage:8333}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
       PORT: '4000'
+    networks: [default, uploads]
     depends_on:
+      storage:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       redis:
@@ -84,7 +115,9 @@ services:
     command: ['node', 'dist/worker.js']
     stop_grace_period: 45s
     environment:
-      <<: *server-environment
+      <<: [*server-environment, *storage-environment]
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-http://storage:8333}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
       TASK_REMINDER_INTERVAL_SECONDS: ${TASK_REMINDER_INTERVAL_SECONDS:-300}
       TASK_REMINDER_LEAD_DAYS: ${TASK_REMINDER_LEAD_DAYS:-2}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -98,6 +131,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks: [default, uploads]
     healthcheck:
       test:
         [
@@ -193,7 +227,12 @@ services:
       timeout: 3s
       retries: 12
 
+networks:
+  uploads:
+    internal: true
+
 volumes:
+  storage-data:
   prometheus-data:
   grafana-data:
   postgres-data:

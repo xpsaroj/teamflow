@@ -1,5 +1,4 @@
 import { isUtf8 } from 'node:buffer';
-import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import {
   BadRequestException,
@@ -7,6 +6,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
@@ -15,6 +15,8 @@ import {
   taskAttachments,
   users,
 } from '../../database/schema';
+import { ObjectStorage } from '../../storage/object-storage';
+import { Uploads } from '../../storage/uploads';
 import type { AttachmentParams, TaskParams } from './tasks.dto';
 import { TasksService } from './tasks.service';
 
@@ -54,9 +56,13 @@ function mediaTypeFor(name: string, bytes: Buffer): string | undefined {
 
 @Injectable()
 export class TaskAttachmentsService {
-  constructor(private readonly tasks: TasksService) {}
+  constructor(
+    private readonly tasks: TasksService,
+    private readonly storage: ObjectStorage,
+    private readonly uploads: Uploads,
+  ) {}
 
-  upload(
+  async upload(
     context: TaskParams & { actor: string },
     file: Express.Multer.File | undefined,
   ) {
@@ -77,6 +83,7 @@ export class TaskAttachmentsService {
         'Choose a PDF, PNG, JPEG, TXT, or CSV file with matching content',
       );
 
+    const objectKey = await this.uploads.reserve('attachments');
     return this.tasks.writeTask(context, async (tx, task) => {
       if (
         (await tx.$count(
@@ -106,6 +113,7 @@ export class TaskAttachmentsService {
           'You have reached your 100 MiB attachment quota',
         );
 
+      await this.uploads.write(tx, objectKey, file.buffer, mediaType);
       const [attachment] = await tx
         .insert(taskAttachments)
         .values({
@@ -114,26 +122,26 @@ export class TaskAttachmentsService {
           fileName,
           mediaType,
           sizeBytes: file.buffer.length,
-          storageKey: randomUUID(),
+          storageKey: objectKey,
+          objectKey,
         })
         .returning({ id: taskAttachments.id });
       if (!attachment) throw new Error('Attachment insert returned no row');
-      await tx
-        .insert(taskAttachmentContents)
-        .values({ attachmentId: attachment.id, content: file.buffer });
       return attachment;
     });
   }
 
-  download(context: AttachmentParams & { actor: string }) {
-    return this.tasks.readTask(context, async (tx, task) => {
+  async download(context: AttachmentParams & { actor: string }) {
+    const attachment = await this.tasks.readTask(context, async (tx, task) => {
       const [attachment] = await tx
         .select({
           name: taskAttachments.fileName,
-          content: taskAttachmentContents.content,
+          objectKey: taskAttachments.objectKey,
+          legacyContent: sql<Buffer | null>`case when ${taskAttachments.objectKey} is null then ${taskAttachmentContents.content} end`,
+          sizeBytes: taskAttachments.sizeBytes,
         })
         .from(taskAttachments)
-        .innerJoin(
+        .leftJoin(
           taskAttachmentContents,
           eq(taskAttachmentContents.attachmentId, taskAttachments.id),
         )
@@ -143,9 +151,22 @@ export class TaskAttachmentsService {
             eq(taskAttachments.taskId, task.id),
           ),
         );
-      if (!attachment) throw new NotFoundException('Attachment not found');
       return attachment;
     });
+    if (attachment?.objectKey) {
+      const content = await this.storage.get(
+        attachment.objectKey,
+        attachment.sizeBytes,
+      );
+      if (content.length !== attachment.sizeBytes)
+        throw new ServiceUnavailableException(
+          'Attachment content is incomplete',
+        );
+      return { name: attachment.name, content };
+    }
+    if (!attachment?.legacyContent)
+      throw new NotFoundException('Attachment not found');
+    return { name: attachment.name, content: attachment.legacyContent };
   }
 
   async remove(context: AttachmentParams & { actor: string }) {

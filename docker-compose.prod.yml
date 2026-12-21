@@ -1,4 +1,9 @@
+x-storage-production: &storage-production
+  OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:?Configure OBJECT_STORAGE_ACCESS_KEY in the production environment file}
+  OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:?Configure OBJECT_STORAGE_SECRET_KEY in the production environment file}
+
 x-auth-production: &auth-production
+  <<: *storage-production
   WEB_URL: ${WEB_URL:?Configure WEB_URL in the production environment file}
   CORS_ORIGIN: ${CORS_ORIGIN:?Configure CORS_ORIGIN in the production environment file}
   DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL in the production environment file}
@@ -7,6 +12,10 @@ x-auth-production: &auth-production
   PASSWORD_RESET_SECRET: ${PASSWORD_RESET_SECRET:?Configure PASSWORD_RESET_SECRET in the production environment file}
 
 services:
+  storage:
+    environment: *storage-production
+    restart: unless-stopped
+
   postgres:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD in the production environment file}

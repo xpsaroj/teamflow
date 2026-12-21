@@ -6,7 +6,7 @@ TeamFlow is a project and task manager for student teams. Invite classmates, sha
 
 - The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. The browser connects to the web origin for both HTTP and Socket.IO.
 - One NestJS application owns the API and authorization rules. A separate process from the same server image handles BullMQ jobs. Both applications use strict TypeScript.
-- PostgreSQL holds accounts, team and project membership, tasks, attachments, notifications, and audit history. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
+- PostgreSQL holds accounts, team and project membership, tasks, upload metadata, notifications, and audit history. SeaweedFS stores profile pictures and task attachments in a private S3 bucket. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
 - Prometheus collects application and worker metrics. Grafana provisions four dashboards. Mailpit captures invitations and password resets locally.
 
 See the [release checklist](docs/release.md) for verification, deployment, and recovery.
@@ -50,7 +50,7 @@ Project views and dashboards use Redis to cache frequently requested data. See [
 
 Prometheus collects API, Redis, and worker metrics. Grafana provisions four dashboards in the TeamFlow folder. See [operational monitoring](docs/monitoring.md) for credentials, ports, and metric definitions.
 
-Compose uses its internal network for web-to-API requests. PostgreSQL and Redis have named volumes and no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
+Compose uses its internal network for web-to-API requests. PostgreSQL, Redis and SeaweedFS use named volumes and have no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
 The development containers watch source files through read-only bind mounts. Run `make up` again after changing dependency manifests or build configuration. It applies pending migrations before starting the application. To start without Make, run:
 
@@ -59,7 +59,7 @@ dev() {
   docker compose -p teamflow -f docker-compose.base.yml -f docker-compose.yml "$@"
 }
 dev build
-dev up -d --wait postgres
+dev up -d --wait postgres storage
 dev run --rm --no-deps server pnpm db:migrate
 dev up -d --no-build --wait
 ```
@@ -102,17 +102,19 @@ See [teams and invitations](docs/teams.md) for team permissions, invitation expi
 
 ## Production containers
 
-Use a separate environment file. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `POSTGRES_PASSWORD`, `DATABASE_URL`, and `REDIS_PASSWORD`. The database URL must match the configured PostgreSQL user, password, and database. Percent-encode special characters in the URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
+Clone the repository on a host with Docker and Compose. Point your domain at the host and create a separate `.env.production` file using `.env.example` as a reference. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `POSTGRES_PASSWORD`, `DATABASE_URL`, and `REDIS_PASSWORD`. The database URL must match the configured PostgreSQL user, password, and database. Percent-encode special characters in the URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
 
-Generate three independent keys for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `PASSWORD_RESET_SECRET` using Docker:
+Generate independent signing and storage credentials with Docker on first setup.
 
 ```sh
 docker run --rm node:24-bookworm-slim node -e '
   const { randomBytes } = require("node:crypto");
-  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "PASSWORD_RESET_SECRET"])
+  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "PASSWORD_RESET_SECRET", "OBJECT_STORAGE_ACCESS_KEY", "OBJECT_STORAGE_SECRET_KEY"])
     console.log(key + "=" + randomBytes(32).toString("hex"));
 '
 ```
+
+Set `OBJECT_STORAGE_ACCESS_KEY` and `OBJECT_STORAGE_SECRET_KEY` to unique production credentials and choose an `OBJECT_STORAGE_BUCKET` for the environment. Back up PostgreSQL and the bucket together. Follow the [upload storage guide](docs/storage.md) when upgrading an existing installation.
 
 Set `GRAFANA_ADMIN_PASSWORD` to a unique password before first start. Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
 
@@ -122,12 +124,13 @@ prod() {
     -f docker-compose.base.yml -f docker-compose.prod.yml "$@"
 }
 prod build
-prod up -d --wait postgres
+prod up -d --wait postgres storage
 prod run --rm --no-deps server node dist/database/migrate.js
 prod up -d --no-build --wait
+prod ps
 ```
 
-Expose the web listener through a TLS-terminating reverse proxy. Set `CORS_ORIGIN` to the public HTTPS origin. Only the web port is published by the production configuration.
+Configure a TLS-terminating reverse proxy on the host to forward your domain to `127.0.0.1:3000` or the configured `WEB_PORT`. Forward WebSocket upgrades at `/realtime/socket`. The production Compose configuration publishes only the loopback web listener. Open the public `/status` page, sign in, and check invitation delivery through your SMTP provider.
 
 See [authentication and sessions](docs/authentication.md) for cookie behavior, password reset delivery, and rate limits.
 

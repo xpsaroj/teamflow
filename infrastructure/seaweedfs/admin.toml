@@ -1,0 +1,3 @@
+# The bundled worker already runs the maintenance plugins.
+[maintenance]
+enabled = false

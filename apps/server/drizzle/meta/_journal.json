@@ -71,6 +71,13 @@
       "when": 1797516880335,
       "tag": "0009_track_reset_email_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797867007243,
+      "tag": "0010_object_storage",
+      "breakpoints": true
     }
   ]
 }

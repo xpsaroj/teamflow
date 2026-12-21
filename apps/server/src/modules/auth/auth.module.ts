@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthConfig } from '../../config/auth';
+import { ObjectStorageModule } from '../../storage/object-storage.module';
 import { DatabaseModule } from '../../database/database.module';
 import { PasswordResetQueue } from '../../queues/password-reset.queue';
 import { RedisModule } from '../../redis/redis.module';
@@ -17,6 +18,7 @@ import { SessionService } from './session.service';
 @Module({
   imports: [
     DatabaseModule,
+    ObjectStorageModule,
     RedisModule,
     PassportModule,
     JwtModule.register({}),

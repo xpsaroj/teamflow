@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { storedObjects } from './storage';
 import { bytea, createdAt, id, timestampWithZone, updatedAt } from './columns';
 
 export const users = pgTable(
@@ -37,10 +38,17 @@ export const userAvatars = pgTable(
       .notNull()
       .unique()
       .references(() => users.id, { onDelete: 'cascade' }),
-    image: bytea('image').notNull(),
+    image: bytea('image'),
+    objectKey: text('object_key')
+      .unique()
+      .references(() => storedObjects.key),
     updatedAt: updatedAt(),
   },
   (table) => [
+    check(
+      'user_avatar_has_content',
+      sql`${table.image} is not null or ${table.objectKey} is not null`,
+    ),
     check(
       'user_avatar_size',
       sql`octet_length(${table.image}) between 1 and 262144`,

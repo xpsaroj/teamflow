@@ -6,7 +6,7 @@ FORMAT := $(TOOL) --workdir /project --volume "$(CURDIR):/project" web /workspac
 .PHONY: up down logs build db-generate migrate seed test test-e2e audit lint typecheck format format-check shell-web shell-server
 
 up: build
-	$(DEV) up -d --wait postgres
+	$(DEV) up -d --wait postgres storage
 	$(DEV) run --rm --no-deps server pnpm db:migrate
 	$(DEV) up -d --no-build --wait
 
@@ -23,7 +23,7 @@ db-generate:
 	$(TOOL) --volume "$(CURDIR)/apps/server/drizzle:/workspace/apps/server/drizzle" server pnpm db:generate $(if $(NAME),--name "$(NAME)")
 
 migrate:
-	$(DEV) up -d --wait postgres
+	$(DEV) up -d --wait postgres storage
 	$(TOOL) server pnpm db:migrate
 
 seed:
@@ -32,10 +32,11 @@ seed:
 
 test:
 	@set -eu; trap 'status=$$?; if [ "$$status" -ne 0 ]; then $(TEST) logs --no-color; fi; $(TEST) down; exit "$$status"' EXIT; \
-		$(TEST) --profile test build server web database-test; \
-		$(TEST) up -d --wait postgres redis; \
+		$(TEST) --profile test build server web database-test storage; \
+		$(TEST) up -d --wait postgres redis storage; \
 		$(TEST) run --rm --no-deps server sh -ec 'node dist/database/migrate.js & first=$$!; node dist/database/migrate.js; wait "$$first"'; \
 		$(TEST) --profile test run --rm --no-deps database-test; \
+		$(TEST) --profile test run --rm --no-deps database-test pnpm test:storage; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:auth-unit; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:invitations; \
 		$(TEST) --profile test run --rm --no-deps database-test pnpm test:projects; \

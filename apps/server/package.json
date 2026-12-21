@@ -10,6 +10,7 @@
     "db:migrate": "pnpm build && node dist/database/migrate.js",
     "db:seed": "tsx scripts/seed.ts",
     "test:db": "tsx --test scripts/database.test.ts",
+    "test:storage": "tsx --test scripts/storage.test.ts",
     "test:auth-unit": "tsx --test scripts/auth.test.ts",
     "test:invitations": "tsx --test scripts/invitations.test.ts",
     "test:projects": "tsx --test scripts/projects.test.ts",
@@ -22,6 +23,7 @@
     "typecheck": "tsc --noEmit && tsc --project tsconfig.tools.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1194.0",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/jwt": "^11.0.0",
