@@ -13,10 +13,10 @@ For a shared S3 service, give each application its own bucket and credentials. S
 Migration `0011_remove_legacy_uploads` removes the PostgreSQL file copies automatically. Allow time for a read of every object. The migration holds write locks on the upload tables during verification.
 
 1. Build the new images, stop the API and worker, and take a coordinated backup of PostgreSQL and the bucket as described below. Keep writers stopped until the migration finishes.
-2. Start PostgreSQL and storage. Run `make migrate` in development or `prod run --rm --no-deps server node dist/database/migrate.js` using the production function in the README.
+2. In development, run `make migrate` to start PostgreSQL and storage and apply the migration. In production, run `make prod-migrate`.
 3. The migration uploads files that lack object keys, reads every referenced object, checks attachment sizes, and compares any remaining PostgreSQL copies byte for byte. A missing object, unreadable file or mismatch stops verification and rolls back the database changes to the uploads. Restore the affected data from a trusted backup and rerun the command.
 4. After verification, the migration clears the duplicate bytes, drops `user_avatars.image`, `task_attachment_contents` and `task_attachments.storage_key`, and requires both tables to have an `object_key`. Later runs skip the file scan.
-5. Restart the application using the new images. Check known avatars and attachments and test a new upload and download before reopening traffic.
+5. Restart the application using the new images. In production, run `make prod-start`. Check known avatars and attachments and test a new upload and download before reopening traffic.
 
 To roll back to an earlier schema, restore matching versions of the database, bucket and application together. PostgreSQL may reuse space internally before returning it to the host.
 

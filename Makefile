@@ -1,9 +1,13 @@
 DEV := docker compose -p teamflow -f docker-compose.base.yml -f docker-compose.yml
 TEST := docker compose -p teamflow-test -f docker-compose.base.yml -f docker-compose.test.yml
+PROD_ENV_FILE ?= .env.production
+PROD_PROJECT ?= teamflow-prod
+PROD := docker compose --env-file "$(PROD_ENV_FILE)" -p "$(PROD_PROJECT)" -f docker-compose.base.yml -f docker-compose.prod.yml
 TOOL := $(DEV) run --rm --no-deps --build
 FORMAT := $(TOOL) --workdir /project --volume "$(CURDIR):/project" web /workspace/node_modules/.bin/prettier
 
 .PHONY: up down logs build db-generate migrate seed test test-e2e audit lint typecheck format format-check shell-web shell-server
+.PHONY: prod-up prod-down prod-build prod-migrate prod-start prod-ps prod-logs
 
 up: build
 	$(DEV) up -d --wait postgres storage
@@ -74,3 +78,26 @@ shell-web:
 
 shell-server:
 	$(DEV) exec server sh
+
+prod-up: prod-migrate
+	$(PROD) up -d --no-build --wait
+
+prod-build:
+	$(PROD) build
+
+prod-migrate: prod-build
+	$(PROD) up -d --no-build --wait postgres storage
+	$(PROD) stop worker server
+	$(PROD) run --rm --no-deps server node dist/database/migrate.js
+
+prod-start:
+	$(PROD) up -d --no-build --wait
+
+prod-ps:
+	$(PROD) ps
+
+prod-logs:
+	$(PROD) logs --tail=100 --follow $(SERVICES)
+
+prod-down:
+	$(PROD) down

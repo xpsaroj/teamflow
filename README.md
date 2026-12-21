@@ -118,17 +118,25 @@ Set `OBJECT_STORAGE_ACCESS_KEY` and `OBJECT_STORAGE_SECRET_KEY` to unique produc
 
 Set `GRAFANA_ADMIN_PASSWORD` to a unique password before first start. Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
 
+With Docker Compose and Make available, run the following from the repository root. For an upgrade, follow the [release checklist](docs/release.md#deploy-and-recover) before deploying.
+
 ```sh
-prod() {
-  docker compose --env-file .env.production -p teamflow-prod \
-    -f docker-compose.base.yml -f docker-compose.prod.yml "$@"
-}
-prod build
-prod up -d --wait postgres storage
-prod run --rm --no-deps server node dist/database/migrate.js
-prod up -d --no-build --wait
-prod ps
+make prod-up
+make prod-ps
+make prod-logs SERVICES="server worker web"
 ```
+
+| Command             | What it does                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `make prod-up`      | Builds production images, starts PostgreSQL and storage, pauses the API and worker, applies migrations, and starts the full stack. |
+| `make prod-build`   | Builds the production images.                                                                                                      |
+| `make prod-migrate` | Builds the images and applies migrations with the API and worker stopped.                                                          |
+| `make prod-start`   | Starts the stack with built images after a successful standalone migration.                                                        |
+| `make prod-ps`      | Shows production container status and health.                                                                                      |
+| `make prod-logs`    | Follows recent production logs. Use `SERVICES` to select services.                                                                 |
+| `make prod-down`    | Stops and removes production containers and retains named data volumes.                                                            |
+
+The targets use `.env.production` and the `teamflow-prod` Compose project. Use `PROD_ENV_FILE` and `PROD_PROJECT` for a separate deployment. If migrations fail during an upgrade, the API and worker stay stopped. Follow the recovery steps in the release checklist before resuming.
 
 Configure a TLS-terminating reverse proxy on the host to forward your domain to `127.0.0.1:3000` or the configured `WEB_PORT`. Forward WebSocket upgrades at `/realtime/socket`. The production Compose configuration publishes only the loopback web listener. Open the public `/status` page, sign in, and check invitation delivery through your SMTP provider.
 
