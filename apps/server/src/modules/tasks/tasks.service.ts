@@ -32,7 +32,6 @@ import {
   taskChecklists,
   taskLabels,
   tasks,
-  taskAttachmentContents,
   users,
 } from '../../database/schema';
 import { activityPage } from '../activity/activity.service';
@@ -243,15 +242,8 @@ export class TasksService {
         else groupedItems.set(item.checklistId, [item]);
       }
       const attachments = await tx
-        .select({
-          ...attachmentFields,
-          available: sql<boolean>`${taskAttachments.objectKey} is not null or ${taskAttachmentContents.attachmentId} is not null`,
-        })
+        .select(attachmentFields)
         .from(taskAttachments)
-        .leftJoin(
-          taskAttachmentContents,
-          eq(taskAttachmentContents.attachmentId, taskAttachments.id),
-        )
         .where(eq(taskAttachments.taskId, task.id))
         .orderBy(asc(taskAttachments.createdAt), asc(taskAttachments.id));
       return {
@@ -268,6 +260,7 @@ export class TasksService {
         })),
         attachments: attachments.map(({ uploadedById, ...file }) => ({
           ...file,
+          available: true,
           canRemove:
             !archived &&
             (uploadedById === context.actor ||

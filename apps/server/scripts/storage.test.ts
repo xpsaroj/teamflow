@@ -1,15 +1,21 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { after, test } from 'node:test';
+import { after, before, test } from 'node:test';
+import { promisify } from 'node:util';
 import { JwtService } from '@nestjs/jwt';
 import { eq, sql } from 'drizzle-orm';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
+import { NodePgSession } from 'drizzle-orm/node-postgres';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { Client } from 'pg';
 import sharp from 'sharp';
+import { databaseUrl } from '../src/config/database';
 import { AuthConfig } from '../src/config/auth';
 import { DatabaseService } from '../src/database/database.service';
 import {
   storedObjects,
-  taskAttachmentContents,
   taskAttachments,
   tasks,
   userAvatars,
@@ -21,15 +27,29 @@ import { SessionService } from '../src/modules/auth/session.service';
 import { TaskAttachmentsService } from '../src/modules/tasks/task-attachments.service';
 import { AttachmentParams } from '../src/modules/tasks/tasks.dto';
 import { TasksService } from '../src/modules/tasks/tasks.service';
-import { migrateUploads } from '../src/storage/migrate-uploads';
 import { ObjectStorage } from '../src/storage/object-storage';
 import { Uploads } from '../src/storage/uploads';
-import { demo } from './fixtures';
+import { demo, seedDevelopment } from './fixtures';
 
 if (process.env.NODE_ENV !== 'test') {
   throw new Error('The storage suite requires NODE_ENV=test');
 }
 
+// Rehearse an upgrade in a separate database on the temporary test server.
+const testUrl = new URL(databaseUrl());
+if (testUrl.pathname !== '/teamflow_test')
+  throw new Error('Expected isolated test database');
+const admin = new Client({ connectionString: testUrl.href });
+const name = 'uploads_' + randomUUID().replaceAll('-', '');
+testUrl.pathname = '/' + name;
+process.env.DATABASE_URL = testUrl.href;
+const client = new Client({ connectionString: testUrl.href });
+const migrate = () =>
+  promisify(execFile)(process.execPath, [
+    '--import',
+    'tsx',
+    'src/database/migrate.ts',
+  ]);
 const database = new DatabaseService();
 const { db } = database;
 const storage = new ObjectStorage();
@@ -41,7 +61,29 @@ const sessions = new SessionService(
   auth,
 );
 const accounts = new AccountService(database, sessions, storage, uploads);
-after(async () => database.onApplicationShutdown());
+before(async () => {
+  await admin.connect();
+  await admin.query('create database ' + name);
+  await client.connect();
+  const dialect = new PgDialect();
+  const config = { migrationsFolder: 'drizzle' };
+  await dialect.migrate(
+    readMigrationFiles(config).slice(0, 11),
+    new NodePgSession<Record<string, never>, Record<string, never>>(
+      client,
+      dialect,
+      undefined,
+    ),
+    config,
+  );
+  await seedDevelopment(db);
+});
+after(async () => {
+  await database.onApplicationShutdown();
+  await client.end();
+  await admin.query('drop database ' + name);
+  await admin.end();
+});
 
 void test('legacy uploads cut over byte-for-byte and cleanup respects references', async () => {
   const taskId = randomUUID();
@@ -67,43 +109,49 @@ void test('legacy uploads cut over byte-for-byte and cleanup respects references
       content: document,
     });
   }
-  await db.transaction(async (tx) => {
-    await tx.insert(tasks).values({
-      id: taskId,
-      projectId: demo.library,
-      title: 'Legacy file migration',
-    });
-    await tx.insert(userAvatars).values({ userId: demo.sahana, image: avatar });
-    await tx.insert(taskAttachments).values({
-      id: attachmentId,
-      taskId,
-      fileName: 'legacy.txt',
-      mediaType: 'text/plain',
-      sizeBytes: document.length,
-      storageKey: randomUUID(),
-    });
-    await tx.insert(taskAttachmentContents).values({
-      attachmentId,
-      content: document,
-    });
+  const avatarKey = await uploads.reserve('avatars');
+  await storage.put(avatarKey, Buffer.alloc(avatar.length), 'image/webp');
+  await db.insert(tasks).values({
+    id: taskId,
+    projectId: demo.library,
+    title: 'Legacy file migration',
   });
-
+  await client.query(
+    'insert into user_avatars(user_id, image, object_key) values ($1,$2,$3)',
+    [demo.sahana, avatar, avatarKey],
+  );
+  await client.query(
+    `insert into task_attachments(id,task_id,file_name,media_type,size_bytes,storage_key)
+    values ($1,$2,'legacy.txt','text/plain',$3,$4)`,
+    [attachmentId, taskId, document.length, randomUUID()],
+  );
+  await client.query(
+    'insert into task_attachment_contents(attachment_id,content) values ($1,$2)',
+    [attachmentId, document],
+  );
+  await assert.rejects(migrate(), /does not match/);
+  const retained = await client.query<{ image: Buffer; content: Buffer }>(
+    'select image, content from user_avatars cross join task_attachment_contents where user_id=$1 and attachment_id=$2',
+    [demo.sahana, attachmentId],
+  );
+  assert.deepEqual(retained.rows[0]?.image, avatar);
+  assert.deepEqual(retained.rows[0].content, document);
+  await storage.put(avatarKey, avatar, 'image/webp');
+  await migrate();
+  await migrate();
   await verifyDownloads();
-  await migrateUploads(database, false);
-  await verifyDownloads();
-  const [oldAvatar] = await db
-    .select()
-    .from(userAvatars)
-    .where(eq(userAvatars.userId, demo.sahana));
+  const removed = await client.query(`select 1 from information_schema.columns
+    where table_schema='public' and ((table_name='user_avatars' and column_name='image')
+      or (table_name='task_attachments' and column_name='storage_key')
+      or table_name='task_attachment_contents'
+      or (table_name in ('user_avatars','task_attachments') and column_name='object_key' and is_nullable='YES'))`);
+  assert.equal(removed.rowCount, 0);
   const [oldAttachment] = await db
     .select()
     .from(taskAttachments)
     .where(eq(taskAttachments.id, attachmentId));
-  assert.ok(oldAvatar?.objectKey);
   assert.ok(oldAttachment?.objectKey);
-  const avatarKey = oldAvatar.objectKey;
   const attachmentKey = oldAttachment.objectKey;
-  assert.deepEqual(oldAvatar.image, avatar);
   assert.deepEqual(await storage.get(avatarKey, avatar.length), avatar);
   assert.deepEqual(await storage.get(attachmentKey, document.length), document);
   for (const url of [
@@ -113,25 +161,7 @@ void test('legacy uploads cut over byte-for-byte and cleanup respects references
     const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
     assert.ok([401, 403].includes(response.status));
   }
-  await migrateUploads(database, false);
   assert.equal(await db.$count(storedObjects), 2);
-  await storage.put(avatarKey, Buffer.alloc(avatar.length), 'image/webp');
-  await assert.rejects(migrateUploads(database, true), /does not match/);
-  const [retained] = await db
-    .select()
-    .from(userAvatars)
-    .where(eq(userAvatars.userId, demo.sahana));
-  assert.deepEqual(retained?.image, avatar);
-  await storage.put(avatarKey, avatar, 'image/webp');
-  await migrateUploads(database, true);
-  await verifyDownloads();
-  const [prunedAvatar] = await db
-    .select()
-    .from(userAvatars)
-    .where(eq(userAvatars.userId, demo.sahana));
-  assert.equal(prunedAvatar?.image, null);
-  assert.equal(await db.$count(taskAttachmentContents), 0);
-
   const orphan = await uploads.reserve('attachments');
   await assert.rejects(
     db.transaction(async (tx) => {

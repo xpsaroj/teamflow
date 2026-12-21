@@ -8,7 +8,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { storedObjects } from './storage';
-import { bytea, createdAt, id, timestampWithZone, updatedAt } from './columns';
+import { createdAt, id, timestampWithZone, updatedAt } from './columns';
 
 export const users = pgTable(
   'users',
@@ -30,31 +30,18 @@ export const users = pgTable(
   ],
 );
 
-export const userAvatars = pgTable(
-  'user_avatars',
-  {
-    id: id(),
-    userId: uuid('user_id')
-      .notNull()
-      .unique()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    image: bytea('image'),
-    objectKey: text('object_key')
-      .unique()
-      .references(() => storedObjects.key),
-    updatedAt: updatedAt(),
-  },
-  (table) => [
-    check(
-      'user_avatar_has_content',
-      sql`${table.image} is not null or ${table.objectKey} is not null`,
-    ),
-    check(
-      'user_avatar_size',
-      sql`octet_length(${table.image}) between 1 and 262144`,
-    ),
-  ],
-);
+export const userAvatars = pgTable('user_avatars', {
+  id: id(),
+  userId: uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  objectKey: text('object_key')
+    .notNull()
+    .unique()
+    .references(() => storedObjects.key),
+  updatedAt: updatedAt(),
+});
 
 export const refreshSessions = pgTable(
   'refresh_sessions',

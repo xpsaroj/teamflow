@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { DatabaseService } from '../../database/database.service';
 import { userAvatars, users } from '../../database/schema';
@@ -136,15 +136,11 @@ export class AccountService {
 
   async avatar(userId: string): Promise<Buffer> {
     const [avatar] = await this.database.db
-      .select({
-        objectKey: userAvatars.objectKey,
-        image: sql<Buffer | null>`case when ${userAvatars.objectKey} is null then ${userAvatars.image} end`,
-      })
+      .select({ objectKey: userAvatars.objectKey })
       .from(userAvatars)
       .where(eq(userAvatars.userId, userId));
-    if (avatar?.objectKey) return this.storage.get(avatar.objectKey, 262144);
-    if (!avatar?.image) throw new NotFoundException();
-    return avatar.image;
+    if (!avatar) throw new NotFoundException();
+    return this.storage.get(avatar.objectKey, 262144);
   }
 
   async updateAvatar(
@@ -184,7 +180,7 @@ export class AccountService {
         .values({ userId, objectKey })
         .onConflictDoUpdate({
           target: userAvatars.userId,
-          set: { objectKey, image: null, updatedAt: new Date() },
+          set: { objectKey, updatedAt: new Date() },
         });
       const [user] = await tx
         .update(users)

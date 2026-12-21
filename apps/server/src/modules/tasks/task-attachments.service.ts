@@ -10,11 +10,7 @@ import {
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
-import {
-  taskAttachmentContents,
-  taskAttachments,
-  users,
-} from '../../database/schema';
+import { taskAttachments, users } from '../../database/schema';
 import { ObjectStorage } from '../../storage/object-storage';
 import { Uploads } from '../../storage/uploads';
 import type { AttachmentParams, TaskParams } from './tasks.dto';
@@ -122,7 +118,6 @@ export class TaskAttachmentsService {
           fileName,
           mediaType,
           sizeBytes: file.buffer.length,
-          storageKey: objectKey,
           objectKey,
         })
         .returning({ id: taskAttachments.id });
@@ -137,14 +132,9 @@ export class TaskAttachmentsService {
         .select({
           name: taskAttachments.fileName,
           objectKey: taskAttachments.objectKey,
-          legacyContent: sql<Buffer | null>`case when ${taskAttachments.objectKey} is null then ${taskAttachmentContents.content} end`,
           sizeBytes: taskAttachments.sizeBytes,
         })
         .from(taskAttachments)
-        .leftJoin(
-          taskAttachmentContents,
-          eq(taskAttachmentContents.attachmentId, taskAttachments.id),
-        )
         .where(
           and(
             eq(taskAttachments.id, context.attachmentId),
@@ -153,20 +143,14 @@ export class TaskAttachmentsService {
         );
       return attachment;
     });
-    if (attachment?.objectKey) {
-      const content = await this.storage.get(
-        attachment.objectKey,
-        attachment.sizeBytes,
-      );
-      if (content.length !== attachment.sizeBytes)
-        throw new ServiceUnavailableException(
-          'Attachment content is incomplete',
-        );
-      return { name: attachment.name, content };
-    }
-    if (!attachment?.legacyContent)
-      throw new NotFoundException('Attachment not found');
-    return { name: attachment.name, content: attachment.legacyContent };
+    if (!attachment) throw new NotFoundException('Attachment not found');
+    const content = await this.storage.get(
+      attachment.objectKey,
+      attachment.sizeBytes,
+    );
+    if (content.length !== attachment.sizeBytes)
+      throw new ServiceUnavailableException('Attachment content is incomplete');
+    return { name: attachment.name, content };
   }
 
   async remove(context: AttachmentParams & { actor: string }) {

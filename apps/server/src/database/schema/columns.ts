@@ -1,6 +1,4 @@
-import { customType, timestamp, uuid } from 'drizzle-orm/pg-core';
-
-export const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+import { timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const id = () => uuid('id').defaultRandom().primaryKey();
 

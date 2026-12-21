@@ -78,6 +78,13 @@
       "when": 1797867007243,
       "tag": "0010_object_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797870907633,
+      "tag": "0011_remove_legacy_uploads",
+      "breakpoints": true
     }
   ]
 }

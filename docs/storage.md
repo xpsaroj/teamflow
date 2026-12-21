@@ -10,22 +10,21 @@ For a shared S3 service, give each application its own bucket and credentials. S
 
 ## Upgrade an existing installation
 
-1. Back up PostgreSQL. Pause the API and worker during the upgrade so the previous version cannot write legacy files during the copy.
-2. Build the new images and start PostgreSQL and storage. Run the documented migration command. It copies both file types in batches, reads back each object, verifies its bytes and records its key. If it stops partway through, rerun the migration to resume. The original file bytes remain in PostgreSQL.
-3. Start the API and worker. Confirm that existing images and files load, and that new uploads, downloads and deletions work. Verify a coordinated backup of both PostgreSQL and the storage data. A database-only backup omits new file content.
-4. To reclaim the legacy bytes, run the command below after verification. It verifies the current objects again before removing their old database copies. Releasing disk space to the host depends on PostgreSQL maintenance and is separate from this operation.
+Migration `0011_remove_legacy_uploads` removes the PostgreSQL file copies automatically. Allow time for a read of every object. The migration holds write locks on the upload tables during verification.
 
-```sh
-prod run --rm --no-deps server node dist/database/migrate.js --prune-legacy-files
-```
+1. Build the new images, stop the API and worker, and take a coordinated backup of PostgreSQL and the bucket as described below. Keep writers stopped until the migration finishes.
+2. Start PostgreSQL and storage. Run `make migrate` in development or `prod run --rm --no-deps server node dist/database/migrate.js` using the production function in the README.
+3. The migration uploads files that lack object keys, reads every referenced object, checks attachment sizes, and compares any remaining PostgreSQL copies byte for byte. A missing object, unreadable file or mismatch stops verification and rolls back the database changes to the uploads. Restore the affected data from a trusted backup and rerun the command.
+4. After verification, the migration clears the duplicate bytes, drops `user_avatars.image`, `task_attachment_contents` and `task_attachments.storage_key`, and requires both tables to have an `object_key`. Later runs skip the file scan.
+5. Restart the application using the new images. Check known avatars and attachments and test a new upload and download before reopening traffic.
 
-Use the `prod` function from the README. After accepting new uploads or replacements, restore a coordinated database and bucket backup if recovery is needed. Rolling back application images alone cannot make object-only uploads readable in older releases.
+To roll back to an earlier schema, restore matching versions of the database, bucket and application together. PostgreSQL may reuse space internally before returning it to the host.
 
 ## Backups and recovery
 
 For the bundled service, pause the API and workers, dump PostgreSQL and stop storage before taking a snapshot of the entire `storage-data` volume. Include both the filer metadata and volume files. Keep the bucket name and access configuration with the deployment secrets. Restart storage and wait for health checks before resuming writes. For a shared service, back up TeamFlow's bucket through the provider's snapshot or object-copy tools.
 
-Restore into an isolated stack first. Restore PostgreSQL and the corresponding storage snapshot, run migrations, then download a known attachment and avatar through their authorized accounts. Compare the bytes before opening traffic. If the storage service is unavailable, file operations return HTTP 503. The application uses the legacy database copy only for records without an object key.
+Restore into an isolated stack first. Restore PostgreSQL and the corresponding storage snapshot, run migrations, then download a known attachment and avatar through their authorized accounts. Compare the bytes before opening traffic. If the storage service is unavailable, file operations return HTTP 503.
 
 ## Object cleanup
 

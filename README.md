@@ -85,7 +85,7 @@ dev up -d --no-build --wait
 
 ## Database migrations and sample data
 
-The TypeScript schema lives in `apps/server/src/database/schema`. Generate migrations with `make db-generate NAME=description`, review the SQL, and keep the SQL and generated metadata together. Use `make migrate` to apply pending migrations independently of application startup. The migration command serializes concurrent runs through a PostgreSQL advisory lock.
+The TypeScript schema lives in `apps/server/src/database/schema`. Generate migrations with `make db-generate NAME=description`, review the SQL, and keep the SQL and generated metadata together. Use `make migrate` to apply pending migrations independently of application startup. The migration command serializes concurrent runs through a PostgreSQL advisory lock. Before upgrading through migration `0011`, stop the API and worker and follow the [upload backup and verification instructions](docs/storage.md#upgrade-an-existing-installation). This migration removes the old PostgreSQL file copies.
 
 Run `make seed` after migrating. The seed creates two teams, three projects with boards, and task, checklist, comment, and notification examples. Re-running it inserts missing fixtures and preserves edits to existing rows. The sample accounts use the same development password, `Teamflow-Demo-2026!`.
 
