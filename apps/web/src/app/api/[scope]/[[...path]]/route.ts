@@ -50,6 +50,8 @@ async function forward(request: Request, context: RouteContext) {
     'origin',
     'user-agent',
     'x-teamflow-csrf',
+    'cf-connecting-ip',
+    'x-teamflow-origin',
   ]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);

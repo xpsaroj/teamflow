@@ -7,8 +7,8 @@ x-storage-production: &storage-production
 
 x-auth-production: &auth-production
   <<: *storage-production
-  WEB_URL: ${WEB_URL:?Configure WEB_URL in the production environment file}
-  CORS_ORIGIN: ${CORS_ORIGIN:?Configure CORS_ORIGIN in the production environment file}
+  WEB_URL: &public-origin https://${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}
+  CORS_ORIGIN: *public-origin
   DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL in the production environment file}
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Configure JWT_ACCESS_SECRET in the production environment file}
   JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Configure JWT_REFRESH_SECRET in the production environment file}
@@ -29,7 +29,9 @@ services:
     restart: unless-stopped
 
   server:
-    environment: *auth-production
+    environment:
+      <<: *auth-production
+      TEAMFLOW_ORIGIN_SECRET: ${TEAMFLOW_ORIGIN_SECRET:-}
     networks: !override
       - default
       - postgres-network
@@ -51,8 +53,19 @@ services:
     restart: unless-stopped
 
   web:
-    ports:
-      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    environment:
+      WEB_URL: *public-origin
+      API_URL: http://server:4000
+    networks: [default, proxy]
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: proxy
+      traefik.http.routers.teamflow.rule: Host(`${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}`)
+      traefik.http.routers.teamflow.entrypoints: websecure
+      traefik.http.routers.teamflow.tls: 'true'
+      traefik.http.routers.teamflow.tls.certresolver: cloudflare
+      traefik.http.routers.teamflow.service: teamflow-web
+      traefik.http.services.teamflow-web.loadbalancer.server.port: '3000'
     restart: unless-stopped
 
   prometheus:
@@ -74,6 +87,9 @@ secrets:
     environment: GRAFANA_CLOUD_TOKEN
 
 networks:
+  proxy:
+    external: true
+
   postgres-network:
     external: true
     name: postgres-network

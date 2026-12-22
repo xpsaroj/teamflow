@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { JwtService } from '@nestjs/jwt';
 import { AuthConfig } from '../src/config/auth';
+import { rateLimitAddress } from '../src/modules/auth/auth-rate-limit';
 import {
   AuthTokens,
   resetToken,
@@ -15,6 +16,31 @@ import { openRecipient, sealRecipient } from '../src/queues/reset-recipient';
 const config = new AuthConfig();
 const service = new AuthTokens(new JwtService(), config);
 const principal = { userId: randomUUID(), familyId: randomUUID() };
+
+void test('only authenticated Cloudflare requests get per-visitor rate limits', () => {
+  const secret = 'a'.repeat(64);
+  const peer = '172.18.0.5';
+  const headers = {
+    'x-teamflow-origin': secret,
+    'cf-connecting-ip': '192.0.2.1',
+    'x-forwarded-for': '192.0.2.2',
+  };
+  assert.equal(rateLimitAddress(headers, peer, secret), 'visitor:192.0.2.1');
+  assert.equal(rateLimitAddress(headers, peer, undefined), peer);
+  assert.equal(rateLimitAddress(headers, peer, 'b'.repeat(64)), peer);
+  assert.equal(
+    rateLimitAddress({ 'cf-connecting-ip': '192.0.2.2' }, peer, secret),
+    peer,
+  );
+  for (const ip of ['invalid', '192.0.2.1, 192.0.2.2', 'fe80::1%eth0', '']) {
+    assert.equal(
+      rateLimitAddress({ ...headers, 'cf-connecting-ip': ip }, peer, secret),
+      peer,
+    );
+  }
+  headers['cf-connecting-ip'] = '2001:db8::1';
+  assert.equal(rateLimitAddress(headers, peer, secret), 'visitor:2001:db8::1');
+});
 
 void test('refresh tokens are unique per rotation and verify only before their expiry', () => {
   const expiry = new Date(Date.now() + 60_000);

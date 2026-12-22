@@ -102,7 +102,9 @@ See [teams and invitations](docs/teams.md) for team permissions, invitation expi
 
 ## Production containers
 
-Clone the repository on a host with Docker and Compose. Point your domain at the host and create a separate `.env.production` file using `.env.example` as a reference. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `DATABASE_URL` for the existing TeamFlow database on the shared PostgreSQL server and set `REDIS_PASSWORD` for TeamFlow's Redis. Percent-encode special characters in the database URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
+Clone the repository on a host with Docker and Compose. Create a private `.env.production` using `.env.example` as a reference. Follow the [Cloudflare Tunnel and Traefik guide](docs/tunnel.md) for the shared `proxy` network, public hostname and optional visitor IP verification. Set `APP_DOMAIN` to the bare public hostname. Production derives `WEB_URL` and `CORS_ORIGIN` from it, uses `http://server:4000` internally and routes all browser traffic through Next.js.
+
+Configure `DATABASE_URL` for the existing TeamFlow database on the shared PostgreSQL server and set `REDIS_PASSWORD` for TeamFlow's Redis. Percent-encode special characters in the database URL's password.
 
 Generate independent signing credentials with Docker on first setup.
 
@@ -142,7 +144,7 @@ make prod-logs SERVICES="server worker web"
 
 The targets use `.env.production` and the `teamflow-prod` Compose project. Use `PROD_ENV_FILE` and `PROD_PROJECT` for a separate deployment. If migrations fail during an upgrade, the API and worker stay stopped. Follow the recovery steps in the release checklist before resuming.
 
-Configure a TLS-terminating reverse proxy on the host to forward your domain to `127.0.0.1:3000` or the configured `WEB_PORT`. Forward WebSocket upgrades at `/realtime/socket`. The production Compose configuration publishes only the loopback web listener. Open the public `/status` page, sign in, and check invitation delivery through your SMTP provider.
+After Traefik obtains the certificate, publish the tunnel route to `https://traefik:443`. Check the public `/status` page, sign in, confirm real-time updates in two browsers and check invitation delivery through your SMTP provider.
 
 See [authentication and sessions](docs/authentication.md) for cookie behavior, password reset delivery, and rate limits.
 

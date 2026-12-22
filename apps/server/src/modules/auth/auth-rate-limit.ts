@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import {
   HttpException,
   HttpStatus,
@@ -28,17 +30,51 @@ const perIdentity = {
   commentWrite: 75,
 };
 
+// The tunnel and direct clients can both reach Traefik. Only the edge rule
+// can attest a visitor address. Unverified requests share the peer's limit.
+export function rateLimitAddress(
+  headers: Request['headers'],
+  peer: string | undefined,
+  secret: string | undefined,
+) {
+  const origin = headers['x-teamflow-origin'];
+  const address = headers['cf-connecting-ip'];
+  if (
+    secret &&
+    typeof origin === 'string' &&
+    Buffer.byteLength(origin) === Buffer.byteLength(secret) &&
+    timingSafeEqual(Buffer.from(origin), Buffer.from(secret)) &&
+    typeof address === 'string' &&
+    !address.includes('%') &&
+    isIP(address)
+  ) {
+    return 'visitor:' + address;
+  }
+  return peer ?? 'unknown';
+}
+
 @Injectable()
 export class AuthRateLimit {
-  constructor(private readonly redis: RedisService) {}
+  private readonly originSecret = process.env.TEAMFLOW_ORIGIN_SECRET;
+
+  constructor(private readonly redis: RedisService) {
+    if (this.originSecret && !/^[a-f0-9]{64}$/i.test(this.originSecret)) {
+      throw new Error(
+        'TEAMFLOW_ORIGIN_SECRET must be 64 hexadecimal characters',
+      );
+    }
+  }
 
   async check(
     request: Request,
     action: keyof typeof perIdentity | 'refresh',
     identity?: string,
   ): Promise<void> {
-    // The socket address is trusted even when an upstream proxy forwards client-controlled headers.
-    const socketAddress = request.socket.remoteAddress ?? 'unknown';
+    const socketAddress = rateLimitAddress(
+      request.headers,
+      request.socket.remoteAddress,
+      this.originSecret,
+    );
     await this.consume(
       `socket:${action}:${tokenDigest(socketAddress)}`,
       300,
