@@ -57,11 +57,21 @@ services:
 
   prometheus:
     restart: unless-stopped
-
-  grafana:
+    entrypoint: ['/bin/sh', '/etc/prometheus/start-cloud.sh']
+    command: ['serve']
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Configure GRAFANA_ADMIN_PASSWORD in the production environment file}
-    restart: unless-stopped
+      GRAFANA_CLOUD_METRICS_URL: ${GRAFANA_CLOUD_METRICS_URL:?Set the Grafana Cloud Prometheus remote write URL}
+      GRAFANA_CLOUD_METRICS_ID: ${GRAFANA_CLOUD_METRICS_ID:?Set the Grafana Cloud metrics instance ID}
+    secrets:
+      - grafana_cloud_token
+    volumes:
+      - ./infrastructure/prometheus/start-cloud.sh:/etc/prometheus/start-cloud.sh:ro
+
+  grafana: !reset null
+
+secrets:
+  grafana_cloud_token:
+    environment: GRAFANA_CLOUD_TOKEN
 
 networks:
   postgres-network:

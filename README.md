@@ -7,7 +7,7 @@ TeamFlow is a project and task manager for student teams. Invite classmates, sha
 - The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. The browser connects to the web origin for both HTTP and Socket.IO.
 - One NestJS application owns the API and authorization rules. A separate process from the same server image handles BullMQ jobs. Both applications use strict TypeScript.
 - PostgreSQL holds accounts, team and project membership, tasks, upload metadata, notifications, and audit history. SeaweedFS stores profile pictures and task attachments in a private S3 bucket. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
-- Prometheus collects application and worker metrics. Grafana provisions four dashboards. Mailpit captures invitations and password resets locally.
+- Prometheus collects application and worker metrics. Development provisions four local Grafana dashboards. Production forwards metrics to Grafana Cloud. Mailpit captures invitations and password resets locally.
 
 See the [release checklist](docs/release.md) for verification, deployment, and recovery.
 
@@ -102,21 +102,23 @@ See [teams and invitations](docs/teams.md) for team permissions, invitation expi
 
 ## Production containers
 
-Clone the repository on a host with Docker and Compose. Point your domain at the host and create a separate `.env.production` file using `.env.example` as a reference. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `POSTGRES_PASSWORD`, `DATABASE_URL`, and `REDIS_PASSWORD`. The database URL must match the configured PostgreSQL user, password, and database. Percent-encode special characters in the URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
+Clone the repository on a host with Docker and Compose. Point your domain at the host and create a separate `.env.production` file using `.env.example` as a reference. Set `WEB_URL` and `CORS_ORIGIN` to the same public HTTPS origin. Configure `DATABASE_URL` for the existing TeamFlow database on the shared PostgreSQL server and set `REDIS_PASSWORD` for TeamFlow's Redis. Percent-encode special characters in the database URL's password. Choose a `WEB_PORT` distinct from the development port if both stacks run on the same machine.
 
-Generate independent signing and storage credentials with Docker on first setup.
+Generate independent signing credentials with Docker on first setup.
 
 ```sh
 docker run --rm node:24-bookworm-slim node -e '
   const { randomBytes } = require("node:crypto");
-  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "PASSWORD_RESET_SECRET", "OBJECT_STORAGE_ACCESS_KEY", "OBJECT_STORAGE_SECRET_KEY"])
+  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "PASSWORD_RESET_SECRET"])
     console.log(key + "=" + randomBytes(32).toString("hex"));
 '
 ```
 
-Set `OBJECT_STORAGE_ACCESS_KEY` and `OBJECT_STORAGE_SECRET_KEY` to unique production credentials and choose an `OBJECT_STORAGE_BUCKET` for the environment. Back up PostgreSQL and the bucket together. Follow the [upload storage guide](docs/storage.md) when upgrading an existing installation.
+The external Docker networks `postgres-network` and `seaweedfs-network` must exist before deployment. Use the shared services' DNS names in `DATABASE_URL` and `OBJECT_STORAGE_ENDPOINT`. Set `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY` and `OBJECT_STORAGE_SECRET_KEY` for an existing private bucket. Back up PostgreSQL and the bucket together. Follow the [upload storage guide](docs/storage.md) when upgrading an existing installation.
 
-Set `GRAFANA_ADMIN_PASSWORD` to a unique password before first start. Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
+Follow the [Grafana Cloud setup](docs/monitoring.md#production-with-grafana-cloud) to set `GRAFANA_CLOUD_METRICS_URL`, `GRAFANA_CLOUD_METRICS_ID` and `GRAFANA_CLOUD_TOKEN`. Production runs Prometheus on your server and uses Grafana Cloud for dashboards.
+
+Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
 
 With Docker Compose and Make available, run the following from the repository root. For an upgrade, follow the [release checklist](docs/release.md#deploy-and-recover) before deploying.
 
@@ -126,15 +128,17 @@ make prod-ps
 make prod-logs SERVICES="server worker web"
 ```
 
-| Command             | What it does                                                                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `make prod-up`      | Builds production images, starts PostgreSQL and storage, pauses the API and worker, applies migrations, and starts the full stack. |
-| `make prod-build`   | Builds the production images.                                                                                                      |
-| `make prod-migrate` | Builds the images and applies migrations with the API and worker stopped.                                                          |
-| `make prod-start`   | Starts the stack with built images after a successful standalone migration.                                                        |
-| `make prod-ps`      | Shows production container status and health.                                                                                      |
-| `make prod-logs`    | Follows recent production logs. Use `SERVICES` to select services.                                                                 |
-| `make prod-down`    | Stops and removes production containers and retains named data volumes.                                                            |
+| Command                   | What it does                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `make prod-up`            | Builds images, checks monitoring config, pauses the API and worker, applies migrations, and starts the stack. |
+| `make prod-check-metrics` | Validates the production Prometheus configuration locally with promtool.                                      |
+| `make cloud-dashboards`   | Exports four dashboard JSON files for Grafana Cloud import.                                                   |
+| `make prod-build`         | Builds the production images.                                                                                 |
+| `make prod-migrate`       | Builds the images and applies migrations with the API and worker stopped.                                     |
+| `make prod-start`         | Starts the stack with built images after a successful standalone migration.                                   |
+| `make prod-ps`            | Shows production container status and health.                                                                 |
+| `make prod-logs`          | Follows recent production logs. Use `SERVICES` to select services.                                            |
+| `make prod-down`          | Stops and removes production containers and retains named data volumes.                                       |
 
 The targets use `.env.production` and the `teamflow-prod` Compose project. Use `PROD_ENV_FILE` and `PROD_PROJECT` for a separate deployment. If migrations fail during an upgrade, the API and worker stay stopped. Follow the recovery steps in the release checklist before resuming.
 
