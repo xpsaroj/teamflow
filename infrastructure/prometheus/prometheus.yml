@@ -1,5 +1,5 @@
 global:
-  scrape_interval: 15s
+  scrape_interval: 60s
   scrape_timeout: 5s
 
 storage:
@@ -18,4 +18,4 @@ scrape_configs:
       - names: [worker]
         type: A
         port: 4001
-        refresh_interval: 15s
+        refresh_interval: 60s
