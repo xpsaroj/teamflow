@@ -5,16 +5,19 @@ import { chromium } from 'playwright';
 import { api, web } from './test-client.mjs';
 
 assert.equal(web, 'https://teamflow.example.test');
-assert.equal(api, 'https://api.teamflow.example.test');
-const accessName = '__Secure-teamflow-access';
+assert.equal(api, 'https://api-teamflow.example.test');
+const accessName = '__Host-teamflow-access';
 const refreshName = '__Host-teamflow-refresh';
 
 async function visit(t) {
   const browser = await chromium.launch({ args: ['--no-proxy-server'] });
   t.after(() => browser.close());
-  const page = await browser.newPage({ baseURL: web, ignoreHTTPSErrors: true });
-  page.setDefaultTimeout(15000);
-  return page;
+  const context = await browser.newContext({
+    baseURL: web,
+    ignoreHTTPSErrors: true,
+  });
+  context.setDefaultTimeout(15000);
+  return context.newPage();
 }
 
 test('Traefik limits the API surface and browser writes require the trusted origin and CSRF header', async (t) => {
@@ -61,7 +64,7 @@ test('Traefik limits the API surface and browser writes require the trusted orig
   }
 });
 
-test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private files and logout', async (t) => {
+test('split HTTPS supports browser reads, direct mutations, WebSockets, refresh, private files and logout', async (t) => {
   const page = await visit(t);
   const context = page.context();
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -72,7 +75,8 @@ test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private f
     if (request.url().startsWith(web + '/api/'))
       viaFrontend.push(request.url());
   });
-  await page.goto('/login?next=%2Fprofile');
+  await page.goto('/profile');
+  await page.waitForURL('**/login?next=%2Fprofile');
   await page.getByLabel('Email', { exact: true }).fill('sahana@example.test');
   await page
     .getByLabel('Password', { exact: true })
@@ -80,27 +84,41 @@ test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private f
   const login = page.waitForResponse(api + '/api/auth/login');
   const socket = page.waitForEvent('websocket', {
     predicate: (s) =>
-      s.url().startsWith('wss://api.teamflow.example.test/realtime/socket?'),
+      s.url().startsWith('wss://api-teamflow.example.test/realtime/socket?'),
   });
   const connected = socket.then((s) =>
     s.waitForEvent('framereceived', {
       predicate: (frame) => String(frame.payload).startsWith('40'),
     }),
   );
+  const profileRead = page.waitForResponse(
+    (response) =>
+      response.url() === api + '/api/auth/me' &&
+      response.status() === 200 &&
+      response.request().method() === 'GET',
+  );
   await button('Sign in').click();
+  await profileRead;
   assert.equal((await login).status(), 200);
   await page.getByText('sahana@example.test', { exact: true }).waitFor();
   await connected;
   const session = await context.cookies(api);
   const access = session.find((c) => c.name === accessName);
   const refresh = session.find((c) => c.name === refreshName);
-  assert.equal(access?.domain, '.teamflow.example.test');
-  assert.equal(refresh?.domain, 'api.teamflow.example.test');
+  assert.equal(access?.domain, 'api-teamflow.example.test');
+  assert.equal(refresh?.domain, 'api-teamflow.example.test');
   for (const cookie of [refresh, access]) {
     assert.ok(cookie.secure && cookie.httpOnly);
     assert.equal(cookie.sameSite, 'Lax');
   }
-  assert.ok(!(await context.cookies(web)).some((c) => c.name === refreshName));
+  assert.ok(
+    !(await context.cookies(web)).some((c) =>
+      [accessName, refreshName].includes(c.name),
+    ),
+  );
+  const html = await (await page.request.get(web + '/profile')).text();
+  assert.match(html, /Loading workspace/);
+  assert.doesNotMatch(html, /sahana@example.test|id="profile-name"/);
   assert.equal((await context.cookies('https://other.example.test')).length, 0);
   assert.ok(
     !(await page.evaluate(() => document.cookie)).includes('teamflow-access'),
@@ -130,7 +148,7 @@ test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private f
     Array.from(document.images).some(
       (img) =>
         img.src.startsWith(
-          'https://api.teamflow.example.test/api/auth/avatar',
+          'https://api-teamflow.example.test/api/auth/avatar',
         ) && img.naturalWidth > 0,
     ),
   );
@@ -166,6 +184,9 @@ test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private f
   assert.ok(bytes.equals(await readFile(await file.path())));
   await page.goto('/');
   await page.waitForURL('**/dashboard');
+  const otherTab = await context.newPage();
+  await otherTab.goto(web + '/profile');
+  await otherTab.getByText('sahana@example.test', { exact: true }).waitFor();
   await button('Sign out').click();
   await page
     .getByRole('dialog', { name: 'Sign out', exact: true })
@@ -174,6 +195,52 @@ test('split HTTPS supports SSR, direct mutations, WebSockets, refresh, private f
   await page.waitForURL('**/login*');
   assert.ok(!(await context.cookies(api)).some((c) => c.name.startsWith('__')));
   assert.equal((await page.request.get(api + '/api/auth/me')).status(), 401);
+  await otherTab.waitForURL('**/login?next=%2Fprofile');
+  await otherTab
+    .getByLabel('Email', { exact: true })
+    .fill('aarav@example.test');
+  await otherTab
+    .getByLabel('Password', { exact: true })
+    .fill('Teamflow-Demo-2026!');
+  await otherTab.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await otherTab.getByText('aarav@example.test', { exact: true }).waitFor();
+  assert.equal(
+    await otherTab.getByText('sahana@example.test', { exact: true }).count(),
+    0,
+  );
   assert.deepEqual(viaFrontend, []);
   assert.deepEqual(errors, []);
+});
+
+test('two tabs share one renewal and an anonymous visit never rotates tokens', async (t) => {
+  const page = await visit(t);
+  const context = page.context();
+  const other = await context.newPage();
+  const renewals = [];
+  context.on('request', (request) => {
+    if (
+      request.method() === 'POST' &&
+      request.url() === api + '/api/auth/refresh'
+    )
+      renewals.push(request.url());
+  });
+  await page.goto('/settings');
+  await page.waitForURL('**/login?next=%2Fsettings');
+  assert.equal(renewals.length, 0);
+
+  const email = 'nima@example.test';
+  const login = await context.request.post(api + '/api/auth/login', {
+    headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
+    data: { email, password: 'Teamflow-Demo-2026!' },
+  });
+  assert.equal(login.status(), 200);
+  await context.clearCookies({ name: accessName });
+  await Promise.all(
+    [page, other].map(async (tab) => {
+      await tab.goto(web + '/profile');
+      await tab.getByText(email, { exact: true }).waitFor();
+    }),
+  );
+  assert.equal(renewals.length, 1);
+  assert.equal((await context.request.get(api + '/api/auth/me')).status(), 200);
 });

@@ -9,6 +9,9 @@ import {
   Play,
   UsersRound,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetch } from '../auth/queries';
+import { projectDetail, projectPeople } from './queries';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { EmptyState } from '../../components/ui/empty-state';
@@ -148,6 +151,14 @@ export function ProjectCard({
   project: Project;
   path: string;
 }) {
+  const client = useQueryClient();
+  function warmOverview() {
+    prefetch(
+      client,
+      projectDetail(project.teamId, project.id),
+      projectPeople(project.teamId, project.id, { page: 1, limit: 4 }),
+    );
+  }
   return (
     <article className="group relative flex min-w-0 flex-col rounded-xl border border-line bg-surface shadow-xs hover:border-control focus-within:border-focus">
       <div className="flex items-center justify-between gap-3 px-5 pt-5">
@@ -160,6 +171,8 @@ export function ProjectCard({
         <div className="flex-1">
           <Link
             href={path}
+            onFocus={warmOverview}
+            onMouseEnter={warmOverview}
             className="flex items-start justify-between gap-2 text-lg font-bold text-ink after:absolute after:inset-0 after:rounded-xl group-hover:text-accent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
           >
             <span className="min-w-0 [overflow-wrap:anywhere]">

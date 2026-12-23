@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../features/auth/queries';
 import { MembersList } from '../../../../../../features/teams/members-list';
 import { Pager } from '../../../../../../features/teams/team-layout';
 import {
@@ -6,19 +10,19 @@ import {
   teamDetail,
 } from '../../../../../../features/teams/team-queries';
 
-export default async function MembersPage({
+export default function MembersPage({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string }>;
   searchParams: Promise<{ page?: string }>;
 }) {
-  const { teamId } = await params;
-  const page = pageNumber((await searchParams).page);
-  const [team, result] = await Promise.all([
+  const { teamId } = use(params);
+  const page = pageNumber(use(searchParams).page);
+  const [team, result] = useResources(
     teamDetail(teamId),
     membersPage(teamId, page),
-  ]);
+  );
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
       <h2 className="mb-4 text-base font-semibold">

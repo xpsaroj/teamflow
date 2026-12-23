@@ -41,13 +41,27 @@ export class AccessStrategy extends PassportStrategy(Strategy, 'access') {
 
 @Injectable()
 export class AccessGuard extends AuthGuard('access') {
-  override handleRequest<T>(error: unknown, user: T | false): T {
+  constructor(private readonly cookies: AuthCookies) {
+    super();
+  }
+
+  override handleRequest<T>(
+    error: unknown,
+    user: T | false,
+    _info: unknown,
+    context: ExecutionContext,
+  ): T {
     if (error instanceof Error) {
       if (!(error instanceof UnauthorizedException)) throw error;
     }
     if (!user) {
       throw new UnauthorizedException({
-        code: 'SESSION_REQUIRED',
+        code: this.cookies.read(
+          context.switchToHttp().getRequest<Request>(),
+          'refresh',
+        )
+          ? 'SESSION_RENEWABLE'
+          : 'SESSION_REQUIRED',
         message: 'Your session has expired',
       });
     }

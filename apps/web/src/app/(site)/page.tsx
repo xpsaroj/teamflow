@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { PaperFlight } from '../../components/layout/paper-flight';
 import { SiteCTA } from '../../components/layout/site-content';
 import { primaryLink } from '../../components/ui/auth-button';
-import { continueSignedIn } from '../../features/auth/server-session';
+import { ContinueSignedIn } from '../../features/auth/continue-signed-in';
 
 const features = [
   {
@@ -37,10 +37,10 @@ const features = [
     color: 'bg-warning-soft text-warning',
   },
 ];
-export default async function Home() {
-  await continueSignedIn('/dashboard', true);
+export default function Home() {
   return (
     <div className="grid min-w-0 gap-14 sm:gap-20 lg:gap-24">
+      <ContinueSignedIn destination="/dashboard" />
       <section className="grid min-w-0 items-center gap-6 pt-8 sm:pt-12 md:grid-cols-[1fr_1.05fr] lg:pt-14">
         <div>
           <h1 className="site-title text-[clamp(2.5rem,6.2vw,4.75rem)]!">

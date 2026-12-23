@@ -34,6 +34,8 @@ Successful JSON responses include `success` and `data`. Paged lists include `met
 }
 ```
 
+When the API sees a refresh cookie, it returns the same status with `SESSION_RENEWABLE`. Verify the [two-host deployment](tunnel.md) with `make test-split`, including browser-only profile reads, cookie isolation and cross-tab logout.
+
 ## Query review
 
 Use an isolated, migrated database with representative project sizes. Run `EXPLAIN (ANALYZE, BUFFERS)` on read queries and inspect actual row counts, sort work and buffer reads. PostgreSQL may choose sequential scans on small tables.

@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../features/auth/queries';
 import { notFound } from 'next/navigation';
 import {
   DeleteTeam,
@@ -5,13 +9,13 @@ import {
 } from '../../../../../../features/teams/team-form';
 import { teamDetail } from '../../../../../../features/teams/team-queries';
 
-export default async function TeamSettingsPage({
+export default function TeamSettingsPage({
   params,
 }: {
   params: Promise<{ teamId: string }>;
 }) {
-  const { teamId } = await params;
-  const team = await teamDetail(teamId);
+  const { teamId } = use(params);
+  const [team] = useResources(teamDetail(teamId));
   if (team.role !== 'ADMIN') notFound();
   return (
     <>

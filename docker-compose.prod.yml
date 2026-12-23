@@ -31,7 +31,6 @@ services:
   server:
     environment:
       <<: *auth-production
-      PUBLIC_API_URL: https://api.${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}
       TEAMFLOW_ORIGIN_SECRET: ${TEAMFLOW_ORIGIN_SECRET:-}
     networks: !override
       - default
@@ -42,7 +41,7 @@ services:
       traefik.enable: 'true'
       traefik.docker.network: proxy
       traefik.http.routers.teamflow-api.rule: >-
-        Host(`api.${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}`) &&
+        Host(`api-${APP_DOMAIN:?Set APP_DOMAIN to the public hostname}`) &&
         (PathRegexp(`^/api/(auth|teams|invitations|notifications|dashboard|calendar)(/|$)`) ||
         Path(`/api/health/ready`) || Path(`/realtime/socket`))
       traefik.http.routers.teamflow-api.entrypoints: websecure

@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../../features/auth/queries';
 import { Search, UserPlus } from 'lucide-react';
 import Form from 'next/form';
 import { AuthButton } from '../../../../../../../components/ui/auth-button';
@@ -14,20 +18,20 @@ import {
 import { Pager } from '../../../../../../../features/teams/team-layout';
 import { pageNumber } from '../../../../../../../features/teams/team-queries';
 
-export default async function ProjectMembers({
+export default function ProjectMembers({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
   searchParams: Promise<{ page?: string; pick?: string; search?: string }>;
 }) {
-  const { teamId, projectId } = await params;
-  const query = await searchParams;
+  const { teamId, projectId } = use(params);
+  const query = use(searchParams);
   const search =
     typeof query.search === 'string' ? query.search.trim().slice(0, 100) : '';
-  const project = await projectDetail(teamId, projectId);
+  const [project] = useResources(projectDetail(teamId, projectId));
   const canAssign = project.canManage && project.status !== 'ARCHIVED';
-  const [people, candidates] = await Promise.all([
+  const [people, candidates] = useResources(
     projectPeople(teamId, projectId, { page: pageNumber(query.page) }),
     canAssign
       ? projectPeople(teamId, projectId, {
@@ -36,7 +40,7 @@ export default async function ProjectMembers({
           search,
         })
       : null,
-  ]);
+  );
   const path = projectPath(teamId, projectId) + '/members';
   return (
     <div className={'grid gap-5 ' + (candidates ? 'sm:grid-cols-2' : '')}>

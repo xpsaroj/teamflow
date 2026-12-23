@@ -4,7 +4,7 @@ TeamFlow is a project and task manager for student teams. Invite classmates, sha
 
 ## Architecture
 
-- The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. Production serves pages on Vercel. Server Components read from the public API. Browser requests, uploads, downloads and Socket.IO connect directly to NestJS through Cloudflare Tunnel and Traefik. Local development uses the Next.js proxy.
+- The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, TanStack Query, dnd-kit, Recharts, and date-fns. Production serves pages on Vercel. Public pages still use Server Components. The browser loads private data directly after checking the session. API reads, writes, uploads, downloads and Socket.IO connect directly to NestJS through Cloudflare Tunnel and Traefik. Local development uses the Next.js proxy.
 - One NestJS application owns the API and authorization rules. A separate process from the same server image handles BullMQ jobs. Both applications use strict TypeScript.
 - PostgreSQL holds accounts, team and project membership, tasks, upload metadata, notifications, and audit history. SeaweedFS stores profile pictures and task attachments in a private S3 bucket. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
 - Prometheus collects application and worker metrics. Development provisions four local Grafana dashboards. Production forwards metrics to Grafana Cloud. Mailpit captures verification, invitation and password reset messages locally.
@@ -108,7 +108,7 @@ See [teams and invitations](docs/teams.md) for team permissions, invitation expi
 
 Use the [Vercel and Cloudflare deployment guide](docs/tunnel.md) for the full cutover and verification sequence. The production Compose stack runs the backend, worker, Redis and Prometheus. The web app deploys separately from `apps/web` on Vercel. Local development and tests still run entirely in Docker.
 
-Clone the repository on the server and create a private `.env.production` using `.env.example` as a reference. Set `APP_DOMAIN=teamflow.mydomain.com.np` on both the server and Vercel. **Only APP_DOMAIN goes to Vercel.** Compose derives the allowed origin and the API hostname `api.teamflow.mydomain.com.np`. Check Cloudflare edge certificate coverage for the nested API hostname before switching traffic.
+Clone the repository on the server and create a private `.env.production` using `.env.example` as a reference. Set `APP_DOMAIN=teamflow.mydomain.com.np` on both the server and Vercel. **Only APP_DOMAIN goes to Vercel.** Compose derives the allowed origin and the API hostname `api-teamflow.mydomain.com.np`. Check Cloudflare edge certificate coverage for the sibling API hostname before switching traffic.
 
 Configure `DATABASE_URL` for the existing TeamFlow database on the shared PostgreSQL server and set `REDIS_PASSWORD` for TeamFlow's Redis. Percent-encode special characters in the database URL's password.
 

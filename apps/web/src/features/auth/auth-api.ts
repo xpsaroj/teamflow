@@ -22,6 +22,7 @@ async function request(
   path: string,
   method: string,
   data?: object,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const form = data instanceof FormData;
   const headers = new Headers();
@@ -30,6 +31,7 @@ async function request(
   if (data && !form) headers.set('Content-Type', 'application/json');
   return fetch(apiEndpoint(path), {
     credentials: 'include',
+    signal,
     redirect: 'error',
     method,
     headers,
@@ -48,6 +50,11 @@ export function renewSession(): Promise<boolean> {
     if (current.ok) return true;
     if (current.status !== 401)
       throw new AuthRequestError('Authentication is temporarily unavailable');
+    if (
+      apiError.safeParse(await current.json()).data?.code !==
+      'SESSION_RENEWABLE'
+    )
+      return false;
     const response = await request('/api/auth/refresh', 'POST');
     if (response.status === 401) return false;
     if (!response.ok)
@@ -65,29 +72,41 @@ export function renewSession(): Promise<boolean> {
   return refreshed;
 }
 
-export async function apiRequest<T extends z.ZodType>(
+export const sessionEnded = 'teamflow:session-ended';
+export const workspaceWrite = 'teamflow:workspace-write';
+export const sessionChannel = 'teamflow:session';
+
+export async function apiResponse(
   path: string,
   method: string,
-  schema: T,
   data?: object,
-): Promise<z.infer<T>> {
-  let response = await request(path, method, data);
+  signal?: AbortSignal,
+): Promise<unknown> {
+  let response = await request(path, method, data, signal);
   let result: unknown = await response.json();
   if (
     response.status === 401 &&
-    apiError.safeParse(result).data?.code === 'SESSION_REQUIRED'
+    apiError.safeParse(result).data?.code === 'SESSION_RENEWABLE'
   ) {
-    if (!(await renewSession()))
+    if (!(await renewSession())) {
+      window.dispatchEvent(new Event(sessionEnded));
       throw new AuthRequestError(
         'Your session expired. Sign in to continue.',
         401,
       );
-    response = await request(path, method, data);
+    }
+    response = await request(path, method, data, signal);
     result = await response.json();
   }
 
   if (!response.ok) {
     const details = apiError.safeParse(result).data;
+    if (
+      response.status === 401 &&
+      (details?.code === 'SESSION_REQUIRED' ||
+        details?.code === 'SESSION_RENEWABLE')
+    )
+      window.dispatchEvent(new Event(sessionEnded));
     const message = details?.message;
     throw new AuthRequestError(
       (Array.isArray(message) ? message[0] : message) ??
@@ -97,7 +116,34 @@ export async function apiRequest<T extends z.ZodType>(
     );
   }
 
-  return parseEnvelope(result, schema);
+  if (method !== 'GET') {
+    if (
+      /^\/api\/auth\/(login|register|logout|logout-all|change-password|reset-password)$/.test(
+        path,
+      )
+    ) {
+      // Close the current workspace listener first so only other tabs reload.
+      window.dispatchEvent(new Event(sessionChannel));
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel(sessionChannel);
+        channel.postMessage('changed');
+        channel.close();
+      }
+    } else {
+      window.dispatchEvent(new CustomEvent(workspaceWrite, { detail: path }));
+    }
+  }
+  return result;
+}
+
+export async function apiRequest<T extends z.ZodType>(
+  path: string,
+  method: string,
+  schema: T,
+  data?: object,
+  signal?: AbortSignal,
+): Promise<z.infer<T>> {
+  return parseEnvelope(await apiResponse(path, method, data, signal), schema);
 }
 
 export function authRequest<T extends z.ZodType>(

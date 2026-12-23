@@ -11,12 +11,13 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { ListFilter } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateWorkspace } from '../auth/queries';
 import { useEffect, useId, useRef, useState } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { controlStyle } from '../../components/ui/form-field';
-import { apiRequest, AuthRequestError, errorMessage } from '../auth/auth-api';
+import { apiRequest, errorMessage } from '../auth/auth-api';
 import { boardChangedEvent } from '../realtime/live-updates';
 import { taskStatus, type Task, type TaskLabel } from '../tasks/contracts';
 import { BoardCardPreview } from './board-card';
@@ -93,7 +94,7 @@ export function ProjectBoard({
   filters: BoardSearch;
   labels: TaskLabel[];
 }) {
-  const router = useRouter();
+  const client = useQueryClient();
   const filterId = useId();
   const [showFilters, setShowFilters] = useState(false);
   const filtered = Object.values(filters).some(Boolean);
@@ -124,30 +125,14 @@ export function ProjectBoard({
   }, []);
   useEffect(() => {
     if (busy || dragging || remoteVersion === refreshedVersion.current) return;
-    let cancelled = false;
     const timer = window.setTimeout(() => {
-      const endpoint = '/api' + path + (query ? '?' + query : '');
-      void apiRequest(endpoint, 'GET', boardSchema)
-        .then((latest) => {
-          if (cancelled) return;
-          refreshedVersion.current = remoteVersion;
-          setLocal({ source: initial, value: latest });
-        })
-        .catch((failure: unknown) => {
-          if (cancelled) return;
-          if (
-            failure instanceof AuthRequestError &&
-            [401, 403, 404].includes(failure.status)
-          )
-            router.refresh();
-          else setError(errorMessage(failure));
-        });
+      refreshedVersion.current = remoteVersion;
+      invalidateWorkspace(client, '/api' + path);
     }, 120);
     return () => {
-      cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [busy, dragging, initial, path, query, remoteVersion, router]);
+  }, [busy, dragging, path, remoteVersion, client]);
   const board = local?.source === initial ? local.value : initial;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -330,7 +315,7 @@ export function ProjectBoard({
             onClick={() => {
               setError('');
               setLocal(undefined);
-              router.refresh();
+              invalidateWorkspace(client, '/api' + path);
             }}
           >
             Refresh board

@@ -1,7 +1,6 @@
 'use client';
 
 import { MessageSquare } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
 import { AuthButton } from '../../components/ui/auth-button';
@@ -48,7 +47,6 @@ function CommentCard({
   editable: boolean;
 }) {
   const [editing, setEditing] = useState(false);
-  const router = useRouter();
   const author = comment.author ?? 'Former member';
   return (
     <li
@@ -98,7 +96,6 @@ function CommentCard({
                     'DELETE',
                     z.null(),
                   );
-                  router.refresh();
                 }}
               />
             </div>

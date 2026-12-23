@@ -1,7 +1,6 @@
 'use client';
 
 import { UserPlus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
@@ -18,7 +17,6 @@ export function ProjectMemberRow({
   project: Project;
   member: ProjectMember;
 }) {
-  const router = useRouter();
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <ProjectAvatar member={member} />
@@ -51,7 +49,6 @@ export function ProjectMemberRow({
                 'DELETE',
                 z.null(),
               );
-              router.refresh();
             }}
           />
         )}
@@ -66,7 +63,6 @@ export function AddProjectMember({
   project: Project;
   member: ProjectMember;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -82,7 +78,6 @@ export function AddProjectMember({
         'POST',
         z.null(),
       );
-      router.refresh();
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {

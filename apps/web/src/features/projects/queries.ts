@@ -1,11 +1,6 @@
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import {
-  protectedRequest,
-  protectedResponse,
-  requestedWorkspacePath,
-} from '../auth/server-session';
+import { resource, collection } from '../auth/queries';
 import {
   projectListSchema,
   projectMembersSchema,
@@ -20,24 +15,14 @@ export function projectList(
 ) {
   const path = projectPath(teamId);
   const params = new URLSearchParams({ page: String(page), view });
-  return protectedResponse(
-    '/api' + path + '?' + params.toString(),
-    projectListSchema,
-    path,
-  );
+  return collection('/api' + path + '?' + params.toString(), projectListSchema);
 }
 
-export const projectDetail = cache(
-  async (teamId: string, projectId: string) => {
-    if (!z.uuid().safeParse(projectId).success) notFound();
-    const path = projectPath(teamId, projectId);
-    return protectedRequest(
-      '/api' + path,
-      projectSchema,
-      await requestedWorkspacePath(path),
-    );
-  },
-);
+export function projectDetail(teamId: string, projectId: string) {
+  if (!z.uuid().safeParse(projectId).success) notFound();
+  const path = projectPath(teamId, projectId);
+  return resource('/api' + path, projectSchema);
+}
 
 export function projectPeople(
   teamId: string,
@@ -51,9 +36,8 @@ export function projectPeople(
     limit: String(query.limit ?? 20),
   });
   if (query.search) params.set('search', query.search);
-  return protectedResponse(
+  return collection(
     '/api' + path + peoplePath + '?' + params.toString(),
     projectMembersSchema,
-    path + '/members',
   );
 }

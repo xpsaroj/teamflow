@@ -1,13 +1,17 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../features/auth/queries';
 import { formatDate } from '../../../../../features/teams/contracts';
 import { teamDetail } from '../../../../../features/teams/team-queries';
 
-export default async function TeamPage({
+export default function TeamPage({
   params,
 }: {
   params: Promise<{ teamId: string }>;
 }) {
-  const { teamId } = await params;
-  const team = await teamDetail(teamId);
+  const { teamId } = use(params);
+  const [team] = useResources(teamDetail(teamId));
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
       <h2 className="mb-3 text-base font-semibold">Overview</h2>

@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../../features/auth/queries';
 import { ClipboardList, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { primaryLink } from '../../../../../../../components/ui/auth-button';
@@ -20,18 +24,18 @@ import { TaskRow } from '../../../../../../../features/tasks/task-visuals';
 import { Pager } from '../../../../../../../features/teams/team-layout';
 import { pageNumber } from '../../../../../../../features/teams/team-queries';
 
-export default async function ProjectTasks({
+export default function ProjectTasks({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { teamId, projectId } = await params;
-  const query = await searchParams;
+  const { teamId, projectId } = use(params);
+  const query = use(searchParams);
   const filters = taskSearchSchema.parse(query);
   const path = taskPath(teamId, projectId);
-  const [project, result, labels, people] = await Promise.all([
+  const [project, result, labels, people] = useResources(
     projectDetail(teamId, projectId),
     taskList(
       path,
@@ -40,7 +44,7 @@ export default async function ProjectTasks({
     ),
     taskLabels(path),
     projectPeople(teamId, projectId, { limit: 100, page: 1 }),
-  ]);
+  );
   const pagerQuery: Record<string, string> = {};
   for (const [key, value] of Object.entries(filters))
     if (value) pagerQuery[key] = value;

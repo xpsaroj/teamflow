@@ -27,7 +27,6 @@ export function TaskDelete({
       action={async () => {
         await apiRequest('/api' + path, 'DELETE', z.null());
         router.replace(fallback);
-        router.refresh();
       }}
     />
   );

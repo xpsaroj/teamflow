@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../features/auth/queries';
 import { notFound } from 'next/navigation';
 import {
   InvitationsList,
@@ -10,19 +14,18 @@ import {
   teamDetail,
 } from '../../../../../../features/teams/team-queries';
 
-export default async function TeamInvitationsPage({
+export default function TeamInvitationsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string }>;
   searchParams: Promise<{ page?: string }>;
 }) {
-  const { teamId } = await params;
-  const team = await teamDetail(teamId);
+  const { teamId } = use(params);
+  const [team] = useResources(teamDetail(teamId));
   if (team.role === 'TEAM_MEMBER') notFound();
-  const result = await invitationsPage(
-    teamId,
-    pageNumber((await searchParams).page),
+  const [result] = useResources(
+    invitationsPage(teamId, pageNumber(use(searchParams).page)),
   );
 
   return (

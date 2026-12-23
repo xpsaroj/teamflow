@@ -1,7 +1,6 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
 import { FormNotice, textLink } from '../../components/ui/auth-button';
@@ -16,7 +15,6 @@ export function InboxReadButton({
   id?: string;
   disabled?: boolean;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function read() {
@@ -29,7 +27,6 @@ export function InboxReadButton({
         z.null(),
       );
       window.dispatchEvent(new Event(notificationReadEvent));
-      router.refresh();
     } catch (failure) {
       if (!id) throw failure;
       setError(errorMessage(failure));

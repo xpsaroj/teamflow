@@ -2,7 +2,6 @@
 
 import { controlStyle } from '../../components/ui/form-field';
 import { ListChecks, Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useId, useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
@@ -56,7 +55,6 @@ function Checklist({
   path: string;
   editable: boolean;
 }) {
-  const router = useRouter();
   const completed = list.items.filter((item) => item.completed).length;
   return (
     <div className="grid gap-3 rounded-lg border border-line bg-subtle p-3">
@@ -106,7 +104,6 @@ function Checklist({
               details={'Delete “' + list.title + '” and its items?'}
               action={async () => {
                 await apiRequest('/api' + path, 'DELETE', z.null());
-                router.refresh();
               }}
             />
           </div>
@@ -125,7 +122,6 @@ function ChecklistItem({
   path: string;
   editable: boolean;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function change(completed: boolean) {
@@ -133,7 +129,6 @@ function ChecklistItem({
     setError('');
     try {
       await apiRequest('/api' + path, 'PATCH', z.null(), { completed });
-      router.refresh();
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -178,7 +173,6 @@ function ChecklistItem({
               details={'Remove “' + item.text + '” from this checklist?'}
               action={async () => {
                 await apiRequest('/api' + path, 'DELETE', z.null());
-                router.refresh();
               }}
             />
           </div>
@@ -200,7 +194,6 @@ function ChecklistTextForm({
   action: string;
   current?: string;
 }) {
-  const router = useRouter();
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -219,7 +212,6 @@ function ChecklistTextForm({
         { text },
       );
       if (!editing) form.reset();
-      router.refresh();
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {

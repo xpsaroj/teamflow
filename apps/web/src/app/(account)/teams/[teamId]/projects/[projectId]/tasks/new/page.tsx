@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../../../features/auth/queries';
 import { notFound } from 'next/navigation';
 import { projectPath } from '../../../../../../../../features/projects/contracts';
 import {
@@ -12,23 +16,23 @@ import {
 import { TaskEditorPage } from '../../../../../../../../features/tasks/task-editor-page';
 import { TaskEditor } from '../../../../../../../../features/tasks/task-form';
 
-export default async function NewTask({
+export default function NewTask({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
   searchParams: Promise<{ parent?: string | string[] }>;
 }) {
-  const { teamId, projectId } = await params;
-  const { parent: parentId } = await searchParams;
+  const { teamId, projectId } = use(params);
+  const { parent: parentId } = use(searchParams);
   const path = taskPath(teamId, projectId);
-  const project = await projectDetail(teamId, projectId);
+  const [project] = useResources(projectDetail(teamId, projectId));
   if (project.status === 'ARCHIVED' || Array.isArray(parentId)) notFound();
-  const [labels, people, parent] = await Promise.all([
-    taskLabels(path, path + '/new'),
+  const [labels, people, parent] = useResources(
+    taskLabels(path),
     projectPeople(teamId, projectId, { page: 1, limit: 20 }),
     parentId ? taskDetail(teamId, projectId, parentId) : null,
-  ]);
+  );
   if (parent?.parentTaskId) notFound();
   return (
     <TaskEditorPage

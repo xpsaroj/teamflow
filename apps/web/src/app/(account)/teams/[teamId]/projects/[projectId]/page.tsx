@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../features/auth/queries';
 import { ArrowRight, CalendarDays, Flag, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -15,17 +19,17 @@ import {
 } from '../../../../../../features/projects/queries';
 import { formatDate } from '../../../../../../features/teams/contracts';
 
-export default async function ProjectOverview({
+export default function ProjectOverview({
   params,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
 }) {
-  const { teamId, projectId } = await params;
+  const { teamId, projectId } = use(params);
   const path = projectPath(teamId, projectId);
-  const [project, people] = await Promise.all([
+  const [project, people] = useResources(
     projectDetail(teamId, projectId),
     projectPeople(teamId, projectId, { page: 1, limit: 4 }),
-  ]);
+  );
 
   const dates = [
     { icon: CalendarDays, label: 'Start date', value: project.startDate },

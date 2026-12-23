@@ -1,7 +1,13 @@
+'use client';
+
+import { use } from 'react';
+import {
+  useResources,
+  resource,
+} from '../../../../../../../features/auth/queries';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { primaryLink } from '../../../../../../../components/ui/auth-button';
-import { protectedRequest } from '../../../../../../../features/auth/server-session';
 import { ProjectBoard } from '../../../../../../../features/boards/project-board';
 import {
   boardPageKey,
@@ -13,15 +19,15 @@ import { taskPath } from '../../../../../../../features/tasks/contracts';
 import { taskLabels } from '../../../../../../../features/tasks/queries';
 import { pageNumber } from '../../../../../../../features/teams/team-queries';
 
-export default async function BoardPage({
+export default function BoardPage({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { teamId, projectId } = await params;
-  const query = await searchParams;
+  const { teamId, projectId } = use(params);
+  const query = use(searchParams);
   const path = boardPath(teamId, projectId);
   const tasks = taskPath(teamId, projectId);
   const filters = boardSearchSchema.parse(query);
@@ -36,10 +42,10 @@ export default async function BoardPage({
     }
   }
   const queryString = search.toString();
-  const [board, labels] = await Promise.all([
-    protectedRequest('/api' + path + '?' + queryString, boardSchema, path),
-    taskLabels(tasks, path),
-  ]);
+  const [board, labels] = useResources(
+    resource('/api' + path + '?' + queryString, boardSchema),
+    taskLabels(tasks),
+  );
 
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="board-heading">

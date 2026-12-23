@@ -11,7 +11,7 @@ if (
     'Set APP_DOMAIN to the bare, dedicated TeamFlow web hostname',
   );
 }
-const apiOrigin = domain ? 'https://api.' + domain : '';
+const apiOrigin = domain ? 'https://api-' + domain : '';
 
 export default {
   env: { NEXT_PUBLIC_TEAMFLOW_API: apiOrigin },

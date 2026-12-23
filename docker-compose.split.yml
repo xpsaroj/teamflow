@@ -7,7 +7,6 @@ services:
   server:
     environment:
       <<: *public
-      PUBLIC_API_URL: https://api.teamflow.example.test
   worker:
     environment: *public
 
@@ -43,7 +42,7 @@ services:
       retries: 15
     networks:
       default:
-        aliases: [teamflow.example.test, api.teamflow.example.test]
+        aliases: [teamflow.example.test, api-teamflow.example.test]
     volumes:
       - split-tls:/tls:ro
 
@@ -52,7 +51,7 @@ services:
     networks: [default]
     environment:
       WEB_URL: https://teamflow.example.test
-      API_URL: https://api.teamflow.example.test
+      API_URL: https://api-teamflow.example.test
       NODE_EXTRA_CA_CERTS: /tls/cert.pem
     volumes:
       - split-tls:/tls:ro

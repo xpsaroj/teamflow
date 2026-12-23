@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -82,7 +81,6 @@ export function ForgotPasswordForm() {
 }
 
 export function PasswordForm({ mode }: { mode: 'reset' | 'change' }) {
-  const router = useRouter();
   const resetting = mode === 'reset';
   const [token, setToken] = useState<string | null>();
   const [failure, setFailure] = useState<string>();
@@ -123,8 +121,7 @@ export function PasswordForm({ mode }: { mode: 'reset' | 'change' }) {
         z.null(),
         resetting ? { token, password } : { currentPassword, password },
       );
-      router.replace('/login?password=updated');
-      router.refresh();
+      window.location.replace('/login?password=updated');
     } catch (error) {
       setFailure(errorMessage(error));
     }

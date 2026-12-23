@@ -146,7 +146,6 @@ export function CommentComposer({
           { body: payload },
         );
         onCancel?.();
-        router.refresh();
       } else {
         const result = await apiRequest(
           '/api' + path + '/comments',
@@ -160,7 +159,6 @@ export function CommentComposer({
         router.replace(
           path + '?comment=' + result.id + '#comment-' + result.id,
         );
-        router.refresh();
       }
     } catch (failure) {
       setError(errorMessage(failure));

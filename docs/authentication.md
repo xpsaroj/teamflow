@@ -14,21 +14,22 @@ Migration `0012` leaves previous addresses unverified and keeps active sessions 
 
 ## Session security
 
-Production browser requests go directly to `https://api.<APP_DOMAIN>` with credentials. NestJS accepts the exact HTTPS web origin and checks the `X-Teamflow-CSRF: 1` header on mutations. CORS preflight results can be reused for up to ten minutes. In local Docker, Next.js proxies the same paths, checks writes and uses host-only cookies. See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+Production browser requests go directly to `https://api-<APP_DOMAIN>` with credentials. NestJS accepts the exact HTTPS web origin and checks the `X-Teamflow-CSRF: 1` header on mutations. CORS preflight results can be reused for up to ten minutes. In local Docker, Next.js proxies the same paths, checks writes and uses host-only cookies. See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ### Split-host cookies
 
-All three production cookies use Secure, HttpOnly, SameSite=Lax and Path=/. The frontend hostname must be dedicated to TeamFlow.
+Both production cookies use Secure, HttpOnly, SameSite=Lax and Path=/, with no Domain attribute. The browser sends them only to the API hostname. The web and API hosts must be HTTPS siblings on the same site. [Cookie scoping](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
 
-| Cookie                      | Scope                         | Purpose                                                                                    |
-| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| `__Secure-teamflow-access`  | Web hostname and its children | Short-lived access JWT for server rendering, API calls and Socket.IO.                      |
-| `__Host-teamflow-refresh`   | API host only                 | Rotating renewal credential. The browser submits it to the API.                            |
-| `__Secure-teamflow-session` | Web hostname and its children | A non-secret hint to try renewal when the access cookie expires. It grants no permissions. |
+| Cookie                    | Purpose                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `__Host-teamflow-access`  | Short-lived access JWT for API requests and Socket.IO. |
+| `__Host-teamflow-refresh` | Rotating renewal credential accepted by the API.       |
 
-Server Components forward only the access cookie on uncached reads. A missing or expired access token with a renewal hint routes the browser through `/session`. The browser performs the refresh directly against NestJS. The backend checks the session family on every authenticated request. Sign-out clears the cookies with their original scopes. Earlier single-host credentials are ignored by the split build. Sign out before switching hosts and sign in again afterward.
+The web host serves a loading view for private routes. The browser requests `/api/auth/me` directly from NestJS. A protected endpoint returns HTTP 401 with `SESSION_RENEWABLE` when a refresh cookie is present. This hint grants no access. The browser coordinates refresh across tabs with Web Locks where available and retries once. With no refresh cookie the guard returns `SESSION_REQUIRED`. A failed session check redirects to sign-in with an allowlisted return path. Temporary service failures offer a retry.
 
-Keep all subdomains under the web hostname trusted. Never use the shared parent domain as `APP_DOMAIN`. Avoid wildcard DNS, dangling aliases, untrusted previews or user-hosted pages beneath TeamFlow. [MDN cookie scoping](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
+TanStack Query keeps validated responses in memory for the current workspace. Independent reads run together, with a 20-second freshness window and two-minute retention for inactive queries. Writes and live changes invalidate affected queries. Sign-out clears the cache and other open workspace tabs recheck their sessions. No session token is saved to browser storage by JavaScript.
+
+Before switching hosts, sign out on the former deployment and clear its site cookies. Existing cookies cannot be cleared by the new API hostname. Users must sign back in after cutover. Keep the old hostname under your control while its cookies expire.
 
 ### Request limits
 

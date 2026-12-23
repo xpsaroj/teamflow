@@ -1,3 +1,7 @@
+'use client';
+
+import { use } from 'react';
+import { useResources } from '../../../../../../features/auth/queries';
 import { Archive, FolderOpen, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { primaryLink } from '../../../../../../components/ui/auth-button';
@@ -10,17 +14,19 @@ import { projectList } from '../../../../../../features/projects/queries';
 import { Pager } from '../../../../../../features/teams/team-layout';
 import { pageNumber } from '../../../../../../features/teams/team-queries';
 
-export default async function ProjectsPage({
+export default function ProjectsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ teamId: string }>;
   searchParams: Promise<{ page?: string; view?: string }>;
 }) {
-  const { teamId } = await params;
-  const query = await searchParams;
+  const { teamId } = use(params);
+  const query = use(searchParams);
   const view = query.view === 'archived' ? 'archived' : 'current';
-  const result = await projectList(teamId, pageNumber(query.page), view);
+  const [result] = useResources(
+    projectList(teamId, pageNumber(query.page), view),
+  );
   const path = projectPath(teamId);
   const tabs = [
     { view: 'current', label: 'Current', href: path, icon: FolderOpen },

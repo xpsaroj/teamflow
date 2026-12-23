@@ -1,6 +1,8 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateWorkspace } from '../auth/queries';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { apiOrigin } from '../auth/endpoints';
 import { io, type Socket } from 'socket.io-client';
@@ -45,7 +47,7 @@ function isEditing(path: string) {
 }
 
 export function LiveUpdates() {
-  const router = useRouter();
+  const client = useQueryClient();
   const pathname = usePathname();
   const updatePath = useRef<(path: string) => void>(null);
   const newestPath = useRef(pathname);
@@ -74,7 +76,7 @@ export function LiveUpdates() {
       const path = newestPath.current;
       timer = setTimeout(() => {
         timer = undefined;
-        if (mounted && newestPath.current === path) router.refresh();
+        if (mounted) invalidateWorkspace(client, '/api' + path);
       }, 120);
     }
 
@@ -94,7 +96,7 @@ export function LiveUpdates() {
 
     function refreshInbox() {
       window.dispatchEvent(new Event(notificationReadEvent));
-      if (newestPath.current === '/notifications') refresh();
+      invalidateWorkspace(client, '/api/notifications');
     }
 
     function subscribe(path: string) {
@@ -139,7 +141,7 @@ export function LiveUpdates() {
         const active = await renewSession();
         if (!mounted) return;
         if (active) socket.connect();
-        else refresh();
+        else void client.invalidateQueries({ queryKey: ['/api/auth/me'] });
       } catch {
         // The normal HTTP views remain available during a temporary connection failure.
       }
@@ -186,7 +188,7 @@ export function LiveUpdates() {
       window.removeEventListener('focus', onFocus);
       socket.disconnect();
     };
-  }, [router]);
+  }, [client]);
 
   return null;
 }

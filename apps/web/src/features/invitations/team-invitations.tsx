@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -28,7 +27,6 @@ export function InviteForm({
   teamId: string;
   actorRole: TeamRole;
 }) {
-  const router = useRouter();
   const [notice, setNotice] = useState<{ error?: string; success?: string }>(
     {},
   );
@@ -53,7 +51,6 @@ export function InviteForm({
       );
       setNotice({ success: 'Invitation queued for email delivery.' });
       reset();
-      router.refresh();
     } catch (error) {
       setNotice({ error: errorMessage(error) });
     }
@@ -106,7 +103,6 @@ export function InvitationsList({
   teamId: string;
   invitations: Invitation[];
 }) {
-  const router = useRouter();
   if (!invitations.length)
     return (
       <p className="text-sm text-quiet">No pending invitations on this page.</p>
@@ -138,7 +134,6 @@ export function InvitationsList({
                 'DELETE',
                 z.null(),
               );
-              router.refresh();
             }}
           />
         </li>

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
 import { FormNotice } from '../../components/ui/auth-button';
@@ -17,7 +16,6 @@ function MemberRow({
   member: TeamMember;
   manageable: boolean;
 }) {
-  const router = useRouter();
   const [role, setRole] = useState(member.role);
   const [notice, setNotice] = useState<{ error?: string; success?: string }>(
     {},
@@ -28,7 +26,6 @@ function MemberRow({
     setNotice({});
     await apiRequest(path, 'PATCH', z.null(), { role });
     setNotice({ success: 'Team role updated.' });
-    router.refresh();
   }
 
   return (
@@ -80,7 +77,6 @@ function MemberRow({
             details={`Remove ${member.name} from this team and its projects?`}
             action={async () => {
               await apiRequest(path, 'DELETE', z.null());
-              router.refresh();
             }}
           />
         </div>

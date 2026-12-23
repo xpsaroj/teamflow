@@ -41,10 +41,6 @@ export class AuthConfig {
   readonly origin = this.readOrigin();
   readonly secureCookies = this.origin.startsWith('https://');
   readonly cookiePrefix = this.secureCookies ? '__Host-teamflow-' : 'teamflow-';
-  readonly accessDomain = this.readAccessDomain();
-  readonly accessCookie = this.accessDomain
-    ? '__Secure-teamflow-access'
-    : this.cookiePrefix + 'access';
   readonly accessSecret = signingKey(
     'JWT_ACCESS_SECRET',
     developmentAccessKey,
@@ -78,26 +74,6 @@ export class AuthConfig {
     ) {
       throw new Error('Authentication secrets must be different');
     }
-  }
-
-  // Only a dedicated frontend and its direct api child may share access.
-  // Never accept an independently supplied parent cookie domain.
-  private readAccessDomain(): string | undefined {
-    const api = process.env.PUBLIC_API_URL;
-    if (!api) return undefined;
-    const web = new URL(this.origin);
-    if (
-      !this.secureCookies ||
-      web.port ||
-      web.hostname.split('.').length < 3 ||
-      !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(web.hostname) ||
-      api !== 'https://api.' + web.hostname
-    ) {
-      throw new Error(
-        'PUBLIC_API_URL must be https://api.<dedicated web hostname>',
-      );
-    }
-    return web.hostname;
   }
 
   private readOrigin(): string {

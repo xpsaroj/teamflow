@@ -49,16 +49,16 @@ async function login(address, secret = password) {
   return browser;
 }
 
-test('public pages render and protected pages redirect anonymous visitors', async () => {
+test('public pages render and anonymous workspace HTML contains only the loading shell', async () => {
   const browser = new BrowserSession();
   const loginPage = await browser.request('/login');
   assert.equal(loginPage.status, 200);
   assert.match(await loginPage.text(), /autocomplete="current-password"/i);
   const profilePage = await browser.request('/profile');
-  assert.ok([303, 307, 308].includes(profilePage.status));
-  const redirect = new URL(profilePage.headers.get('location') ?? '', web);
-  assert.equal(redirect.pathname, '/login');
-  assert.equal(redirect.searchParams.get('next'), '/profile');
+  assert.equal(profilePage.status, 200);
+  const shell = await profilePage.text();
+  assert.match(shell, /Loading workspace/);
+  assert.doesNotMatch(shell, /id="profile-name"/);
   assert.equal((await browser.auth('me')).status, 401);
 });
 

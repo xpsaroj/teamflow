@@ -86,7 +86,6 @@ export function TaskEditor({
         },
       );
       router.replace(path + '/' + saved.id);
-      router.refresh();
     } catch (error) {
       setFailure(errorMessage(error));
     }

@@ -9,7 +9,6 @@ const { labels, environment } = services.server;
 const host = 'teamflow.example.test';
 assert.equal(environment.WEB_URL, 'https://' + host);
 assert.equal(environment.CORS_ORIGIN, environment.WEB_URL);
-assert.equal(environment.PUBLIC_API_URL, 'https://api.' + host);
 assert.equal(
   labels['traefik.http.services.teamflow-api.loadbalancer.server.port'],
   '4000',
@@ -17,7 +16,7 @@ assert.equal(
 for (const service of Object.values(services))
   assert.ok(!service.ports?.length);
 const rule = labels['traefik.http.routers.teamflow-api.rule'];
-assert.ok(rule.includes('api.' + host));
+assert.ok(rule.includes('api-' + host));
 
 execFileSync(
   'openssl',
@@ -32,7 +31,7 @@ execFileSync(
     '-subj',
     '/CN=' + host,
     '-addext',
-    'subjectAltName=DNS:' + host + ',DNS:api.' + host,
+    'subjectAltName=DNS:' + host + ',DNS:api-' + host,
     '-keyout',
     '/tls/key.pem',
     '-out',

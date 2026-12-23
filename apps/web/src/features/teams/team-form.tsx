@@ -38,7 +38,6 @@ export function TeamForm({ initial }: { initial?: Team }) {
       );
       if (initial) setNotice({ success: 'Team settings saved.' });
       else router.push('/teams/' + saved.id);
-      router.refresh();
     } catch (error) {
       setNotice({ error: errorMessage(error) });
     }
@@ -84,7 +83,6 @@ export function DeleteTeam({ team }: { team: Team }) {
       action={async () => {
         await apiRequest('/api/teams/' + team.id, 'DELETE', z.null());
         router.replace('/teams');
-        router.refresh();
       }}
     />
   );

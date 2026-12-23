@@ -1,7 +1,6 @@
 'use client';
 
 import { Download, FileText, Paperclip, Upload } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 import {
@@ -21,7 +20,6 @@ function fileSize(size: number) {
 }
 
 export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -43,7 +41,6 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
       await apiRequest(api, 'POST', z.object({ id: z.uuid() }), data);
       form.reset();
       setSuccess('Attachment uploaded.');
-      router.refresh();
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -95,7 +92,6 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
                   details={'Remove “' + file.fileName + '” from this task?'}
                   action={async () => {
                     await apiRequest(api + '/' + file.id, 'DELETE', z.null());
-                    router.refresh();
                   }}
                 />
               )}

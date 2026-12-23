@@ -126,7 +126,6 @@ export function InvitationResponse() {
       sessionStorage.removeItem(storageKey);
       if (result.status === 'ACCEPTED') {
         router.replace('/teams/' + result.teamId);
-        router.refresh();
       } else {
         setState({ kind: 'rejected' });
       }
@@ -188,8 +187,7 @@ export function InvitationResponse() {
             details="Sign out of this browser and sign in with the email address that received the invitation."
             action={async () => {
               await authRequest('logout', 'POST', z.null());
-              router.replace(loginLink);
-              router.refresh();
+              window.location.replace(loginLink);
             }}
           />
         )}

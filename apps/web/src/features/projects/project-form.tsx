@@ -65,7 +65,6 @@ export function ProjectForm({
       );
       if (project) setNotice({ success: 'Project saved.' });
       else router.push(projectPath(teamId, saved.id));
-      router.refresh();
     } catch (error) {
       setNotice({ error: errorMessage(error) });
     }
@@ -168,7 +167,6 @@ export function ProjectActions({ project }: { project: Project }) {
               'POST',
               z.null(),
             );
-            router.refresh();
           }}
         />
       </div>
@@ -191,7 +189,6 @@ export function ProjectActions({ project }: { project: Project }) {
           action={async () => {
             await apiRequest('/api' + path, 'DELETE', z.null());
             router.replace(projectPath(project.teamId));
-            router.refresh();
           }}
         />
       </div>

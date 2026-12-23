@@ -1,8 +1,6 @@
 'use client';
 
 import { Monitor, Smartphone } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { z } from 'zod';
 import { ConfirmAction } from '../../components/ui/confirm-action';
 import { authRequest } from './auth-api';
@@ -15,7 +13,6 @@ const formatSessionDate = new Intl.DateTimeFormat('en', {
 });
 
 export function SignOutButton({ iconOnly = false }: { iconOnly?: boolean }) {
-  const router = useRouter();
   return (
     <ConfirmAction
       intent="signOut"
@@ -29,8 +26,7 @@ export function SignOutButton({ iconOnly = false }: { iconOnly?: boolean }) {
       }
       action={async () => {
         await authRequest('logout', 'POST', z.null());
-        router.replace('/login');
-        router.refresh();
+        window.location.replace('/login');
       }}
     />
   );
@@ -61,9 +57,8 @@ function deviceLabel(agent: string) {
 }
 
 export function SessionsPanel({ initial }: { initial: Session[] }) {
-  const router = useRouter();
-  const [sessions, setSessions] = useState(() =>
-    [...initial].sort((a, b) => Number(b.current) - Number(a.current)),
+  const sessions = [...initial].sort(
+    (a, b) => Number(b.current) - Number(a.current),
   );
   return (
     <div className="grid min-w-0 gap-5">
@@ -125,9 +120,6 @@ export function SessionsPanel({ initial }: { initial: Session[] }) {
                       'DELETE',
                       z.null(),
                     );
-                    setSessions((current) =>
-                      current.filter(({ id }) => id !== session.id),
-                    );
                   }}
                 />
               )}
@@ -142,8 +134,7 @@ export function SessionsPanel({ initial }: { initial: Session[] }) {
         details="This will end every session, including this one. You’ll need your password to sign back in."
         action={async () => {
           await authRequest('logout-all', 'POST', z.null());
-          router.replace('/login');
-          router.refresh();
+          window.location.replace('/login');
         }}
       />
     </div>

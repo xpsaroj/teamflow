@@ -1,11 +1,6 @@
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import {
-  protectedRequest,
-  protectedResponse,
-  requestedWorkspacePath,
-} from '../auth/server-session';
+import { resource, collection } from '../auth/queries';
 import {
   invitationSchema,
   memberSchema,
@@ -20,47 +15,40 @@ export function pageNumber(value?: string | string[]): number {
 }
 
 export function teamsPage(page: number) {
-  return protectedResponse(
+  return collection(
     '/api/teams?page=' + String(page),
     z.object({
       success: z.literal(true),
       data: z.array(teamSchema),
       meta: pageMeta,
     }),
-    '/teams',
   );
 }
 
-export const teamDetail = cache(async (teamId: string) => {
+export function teamDetail(teamId: string) {
   if (!z.uuid().safeParse(teamId).success) notFound();
   const path = '/teams/' + teamId;
-  return protectedRequest(
-    '/api' + path,
-    teamSchema,
-    await requestedWorkspacePath(path),
-  );
-});
+  return resource('/api' + path, teamSchema);
+}
 
 export function membersPage(teamId: string, page: number) {
-  return protectedResponse(
+  return collection(
     '/api/teams/' + teamId + '/members?page=' + String(page),
     z.object({
       success: z.literal(true),
       data: z.array(memberSchema),
       meta: pageMeta,
     }),
-    '/teams/' + teamId + '/members',
   );
 }
 
 export function invitationsPage(teamId: string, page: number) {
-  return protectedResponse(
+  return collection(
     '/api/teams/' + teamId + '/invitations?page=' + String(page),
     z.object({
       success: z.literal(true),
       data: z.array(invitationSchema),
       meta: pageMeta,
     }),
-    '/teams/' + teamId + '/invitations',
   );
 }

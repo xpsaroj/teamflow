@@ -1,3 +1,10 @@
+'use client';
+
+import { use } from 'react';
+import {
+  useResources,
+  collection,
+} from '../../../../../../../../features/auth/queries';
 import { z } from 'zod';
 import {
   ArrowLeft,
@@ -13,7 +20,6 @@ import {
   primaryLink,
   textLink,
 } from '../../../../../../../../components/ui/auth-button';
-import { protectedResponse } from '../../../../../../../../features/auth/server-session';
 import { commentPageSchema } from '../../../../../../../../features/comments/contracts';
 import { TaskDiscussion } from '../../../../../../../../features/comments/task-discussion';
 import { taskPath } from '../../../../../../../../features/tasks/contracts';
@@ -35,7 +41,7 @@ import {
 import { formatDate } from '../../../../../../../../features/teams/contracts';
 import { pageNumber } from '../../../../../../../../features/teams/team-queries';
 
-export default async function TaskDetails({
+export default function TaskDetails({
   params,
   searchParams,
 }: {
@@ -46,8 +52,8 @@ export default async function TaskDetails({
     comment?: string;
   }>;
 }) {
-  const { teamId, projectId, taskId } = await params;
-  const { activity, discussion, comment } = await searchParams;
+  const { teamId, projectId, taskId } = use(params);
+  const { activity, discussion, comment } = use(searchParams);
   const listPath = taskPath(teamId, projectId);
   const path = listPath + '/' + taskId;
   const focus = z.uuid().safeParse(comment).data;
@@ -55,15 +61,14 @@ export default async function TaskDetails({
     page: String(pageNumber(discussion)),
   });
   if (focus) commentQuery.set('focus', focus);
-  const [task, history, discussionPage] = await Promise.all([
+  const [task, history, discussionPage] = useResources(
     taskDetail(teamId, projectId, taskId),
     taskActivity(path, pageNumber(activity)),
-    protectedResponse(
+    collection(
       '/api' + path + '/comments?' + commentQuery.toString(),
       commentPageSchema,
-      path,
     ),
-  ]);
+  );
   return (
     <article className="grid min-w-0 gap-4">
       <header className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
