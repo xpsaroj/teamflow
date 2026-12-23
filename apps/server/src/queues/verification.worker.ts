@@ -79,13 +79,13 @@ export class VerificationWorker
   }
 
   async onModuleInit() {
-    const client = await this.worker.waitUntilReady();
+    await this.worker.waitUntilReady();
     await this.queue.upsertJobScheduler(
       'verification-outbox',
       { every: 3000 },
       { name: 'dispatch', data: {}, opts: jobPolicy },
     );
-    this.client = client;
+    this.client = await this.worker.getBackend().client;
   }
 
   isReady() {

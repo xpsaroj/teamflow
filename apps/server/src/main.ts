@@ -33,6 +33,7 @@ async function bootstrap() {
   app.enableCors({
     origin,
     credentials: true,
+    maxAge: 600,
     allowedHeaders: ['Content-Type', 'X-Teamflow-CSRF'],
   });
   app.use((request: Request, response: Response, next: NextFunction) => {

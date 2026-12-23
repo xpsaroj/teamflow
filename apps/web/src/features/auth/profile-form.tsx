@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { AuthButton, FormNotice } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
 import { FormField } from '../../components/ui/form-field';
+import { apiEndpoint } from './endpoints';
 import { authRequest, errorMessage } from './auth-api';
 import { nameField, profileSchema, type Profile } from './contracts';
 
@@ -105,7 +106,8 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           {profile.avatarUrl ? (
             <Image
               unoptimized
-              src={profile.avatarUrl}
+              src={apiEndpoint(profile.avatarUrl)}
+              crossOrigin="use-credentials"
               alt="Your profile picture"
               width={72}
               height={72}

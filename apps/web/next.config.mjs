@@ -1,13 +1,28 @@
 import { fileURLToPath } from 'node:url';
 
+// On Vercel only the public web hostname is needed. Bake the same API
+// origin into both browser and Server Component bundles.
+const domain = process.env.APP_DOMAIN;
+if (
+  (process.env.VERCEL || domain) &&
+  (!domain || !/^[a-z0-9-]+(?:\.[a-z0-9-]+){2,}$/.test(domain))
+) {
+  throw new Error(
+    'Set APP_DOMAIN to the bare, dedicated TeamFlow web hostname',
+  );
+}
+const apiOrigin = domain ? 'https://api.' + domain : '';
+
 export default {
+  env: { NEXT_PUBLIC_TEAMFLOW_API: apiOrigin },
   agentRules: false,
   experimental: { agentUpgrade: false },
-  output: 'standalone',
+  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
   poweredByHeader: false,
   devIndicators: false,
   async rewrites() {
+    if (apiOrigin) return [];
     return [
       {
         source: '/realtime/socket',

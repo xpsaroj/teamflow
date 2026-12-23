@@ -76,7 +76,7 @@ export class InvitationEmailWorker
   }
 
   async onModuleInit(): Promise<void> {
-    const client = await this.worker.waitUntilReady();
+    await this.worker.waitUntilReady();
     await this.queue.upsertJobScheduler(
       'team-invitation-outbox',
       { every: 5_000 },
@@ -86,7 +86,7 @@ export class InvitationEmailWorker
         opts: jobPolicy,
       },
     );
-    this.client = client;
+    this.client = await this.worker.getBackend().client;
   }
 
   isReady(): boolean {

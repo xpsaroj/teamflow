@@ -14,9 +14,25 @@ Migration `0012` leaves previous addresses unverified and keeps active sessions 
 
 ## Session security
 
-The browser sends credentials and session cookies through the Next.js auth routes to the NestJS API. The app uses host-only HttpOnly cookies with `SameSite=Lax`. HTTPS deployments use the `Secure` attribute and `__Host-` cookie names. Mutation requests require the configured web origin and the `X-Teamflow-CSRF` request header. The API and web proxy enforce both checks. See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+Production browser requests go directly to `https://api.<APP_DOMAIN>` with credentials. NestJS accepts the exact HTTPS web origin and checks the `X-Teamflow-CSRF: 1` header on mutations. CORS preflight results can be reused for up to ten minutes. In local Docker, Next.js proxies the same paths, checks writes and uses host-only cookies. See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
-The API applies separate Redis limits by action and account identity. With [Cloudflare visitor IP verification](tunnel.md#per-visitor-rate-limits) enabled, the network limit uses the verified visitor IP. Other requests share the limit for their direct socket peer, usually Next.js. The API ignores `X-Forwarded-For` for these limits. The origin secret authenticates the forwarding path only. Every protected request still requires an active user session.
+### Split-host cookies
+
+All three production cookies use Secure, HttpOnly, SameSite=Lax and Path=/. The frontend hostname must be dedicated to TeamFlow.
+
+| Cookie                      | Scope                         | Purpose                                                                                    |
+| --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `__Secure-teamflow-access`  | Web hostname and its children | Short-lived access JWT for server rendering, API calls and Socket.IO.                      |
+| `__Host-teamflow-refresh`   | API host only                 | Rotating renewal credential. The browser submits it to the API.                            |
+| `__Secure-teamflow-session` | Web hostname and its children | A non-secret hint to try renewal when the access cookie expires. It grants no permissions. |
+
+Server Components forward only the access cookie on uncached reads. A missing or expired access token with a renewal hint routes the browser through `/session`. The browser performs the refresh directly against NestJS. The backend checks the session family on every authenticated request. Sign-out clears the cookies with their original scopes. Earlier single-host credentials are ignored by the split build. Sign out before switching hosts and sign in again afterward.
+
+Keep all subdomains under the web hostname trusted. Never use the shared parent domain as `APP_DOMAIN`. Avoid wildcard DNS, dangling aliases, untrusted previews or user-hosted pages beneath TeamFlow. [MDN cookie scoping](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
+
+### Request limits
+
+The API applies separate Redis limits by action and account identity. With [Cloudflare visitor IP verification](tunnel.md#per-visitor-rate-limits) enabled, the network limit uses the verified visitor IP. Other requests share the limit for their direct socket peer, usually Traefik in production or Next.js locally. The API ignores `X-Forwarded-For` for these limits. The origin secret authenticates the forwarding path only. Every protected request still requires an active user session.
 
 New passwords use bcrypt with cost 12 and require at least 15 characters within bcrypt's 72-byte UTF-8 limit. Sign-in checks credentials on the API. Profile and session endpoints authorize the active account from the access cookie. Team roles remain scoped to team membership in the database. Avatar uploads accept bounded JPEG, PNG, or WebP inputs, re-encode them to WebP, and store the result in the private SeaweedFS bucket. See [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 

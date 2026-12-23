@@ -1,3 +1,4 @@
+import { apiOrigin } from '../../../features/auth/endpoints';
 import { Activity, CircleAlert, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -7,7 +8,7 @@ export const metadata = { title: 'Service status' };
 
 async function apiIsAvailable(): Promise<boolean> {
   try {
-    const apiUrl = process.env.API_URL ?? 'http://server:4000';
+    const apiUrl = apiOrigin || process.env.API_URL || 'http://server:4000';
     const response = await fetch(new URL('/api/health/ready', apiUrl), {
       cache: 'no-store',
       signal: AbortSignal.timeout(2_000),

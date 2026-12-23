@@ -22,8 +22,10 @@ export default async function ProjectOverview({
 }) {
   const { teamId, projectId } = await params;
   const path = projectPath(teamId, projectId);
-  const project = await projectDetail(teamId, projectId);
-  const people = await projectPeople(teamId, projectId, { page: 1, limit: 4 });
+  const [project, people] = await Promise.all([
+    projectDetail(teamId, projectId),
+    projectPeople(teamId, projectId, { page: 1, limit: 4 }),
+  ]);
 
   const dates = [
     { icon: CalendarDays, label: 'Start date', value: project.startDate },

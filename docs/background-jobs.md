@@ -18,3 +18,9 @@ Jobs have up to four attempts with exponential backoff starting at two seconds. 
 Successful email deliveries are recorded in PostgreSQL. If the process stops after the SMTP server accepts an email and before PostgreSQL records delivery, a retry can send the same message again. Retries reuse its Message-ID and action token.
 
 `make test` starts two worker replicas against isolated PostgreSQL, Redis, and Mailpit containers. The suite checks scheduled delivery, duplicate prevention, retries, and email replay.
+
+## Upgrading the worker
+
+This release upgrades BullMQ from 5.81.6 to 6.9.0 to pick up a [patched cron parser](https://github.com/advisories/GHSA-r9w7-75q6-r884). TeamFlow uses fixed intervals with Job Schedulers. The queue names, scheduler IDs and job payloads stay the same. Worker health reads the Redis connection using the [BullMQ 6 backend API](https://docs.bullmq.io/changelog).
+
+Before upgrading, back up persistent Redis data and record pending and failed job counts. Deploy the API and all workers together using `make prod-up`. Stop any independently managed replicas on the old version before restarting them. Keep the existing Redis volume. Check worker health, verify delivery to an approved mailbox and confirm deadline processing in Grafana after the next scheduled interval. Avoid running a mix of worker versions during a rollback.

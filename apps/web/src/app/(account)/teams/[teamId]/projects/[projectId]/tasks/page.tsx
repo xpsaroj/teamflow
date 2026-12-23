@@ -31,8 +31,8 @@ export default async function ProjectTasks({
   const query = await searchParams;
   const filters = taskSearchSchema.parse(query);
   const path = taskPath(teamId, projectId);
-  const project = await projectDetail(teamId, projectId);
-  const [result, labels, people] = await Promise.all([
+  const [project, result, labels, people] = await Promise.all([
+    projectDetail(teamId, projectId),
     taskList(
       path,
       pageNumber(typeof query.page === 'string' ? query.page : undefined),

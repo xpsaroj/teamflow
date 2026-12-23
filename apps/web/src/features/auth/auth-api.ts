@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { apiEndpoint } from './endpoints';
 import { parseEnvelope } from './contracts';
 
 const apiError = z.object({
@@ -23,9 +24,13 @@ async function request(
   data?: object,
 ): Promise<Response> {
   const form = data instanceof FormData;
-  const headers = new Headers({ 'X-Teamflow-CSRF': '1' });
+  const headers = new Headers();
+  if (method !== 'GET' && method !== 'HEAD')
+    headers.set('X-Teamflow-CSRF', '1');
   if (data && !form) headers.set('Content-Type', 'application/json');
-  return fetch(path, {
+  return fetch(apiEndpoint(path), {
+    credentials: 'include',
+    redirect: 'error',
     method,
     headers,
     body: form ? data : data ? JSON.stringify(data) : undefined,

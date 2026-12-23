@@ -23,6 +23,7 @@ EXPOSE 3000
 CMD ["pnpm", "dev"]
 
 FROM dependencies AS build
+ARG APP_DOMAIN
 ENV NODE_ENV=production
 RUN pnpm build
 

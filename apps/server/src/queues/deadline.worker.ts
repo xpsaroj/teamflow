@@ -77,7 +77,7 @@ export class DeadlineWorker implements OnModuleInit, BeforeApplicationShutdown {
   }
 
   async onModuleInit(): Promise<void> {
-    const client = await this.worker.waitUntilReady();
+    await this.worker.waitUntilReady();
     for (const name of deadlineJobs) {
       await this.queue.upsertJobScheduler(
         name,
@@ -85,7 +85,7 @@ export class DeadlineWorker implements OnModuleInit, BeforeApplicationShutdown {
         { name, data: {}, opts: jobPolicy },
       );
     }
-    this.client = client;
+    this.client = await this.worker.getBackend().client;
   }
 
   isReady(): boolean {

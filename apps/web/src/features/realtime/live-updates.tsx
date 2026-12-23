@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { apiOrigin } from '../auth/endpoints';
 import { io, type Socket } from 'socket.io-client';
 import { z } from 'zod';
 import { renewSession } from '../auth/auth-api';
@@ -59,7 +60,8 @@ export function LiveUpdates() {
     let subscribedProject: string | null | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let subscriptionVersion = 0;
-    const socket: LiveSocket = io({
+    const socket: LiveSocket = io(apiOrigin || window.location.origin, {
+      withCredentials: true,
       path: '/realtime/socket',
       addTrailingSlash: false,
       transports: ['websocket'],

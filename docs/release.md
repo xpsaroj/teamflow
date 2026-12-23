@@ -7,6 +7,7 @@ Run from the repository root with Docker Compose and Make. All application comma
 ```sh
 make up
 make lint typecheck format-check audit
+make check-vercel-build
 make test-e2e
 ```
 
@@ -51,7 +52,7 @@ These checks establish query shape. Measure latency and worker throughput under 
 
 1. Use a separate environment file, project name and volumes. Follow the [production instructions](../README.md#production-containers). Keep credentials out of Git and logs. Preserve the previous image references and database migration history.
 2. Before upgrading, take a PostgreSQL backup and verify it can be restored into an empty isolated database. Back up the object storage bucket at the same point in time and retain a recovery plan for persistent Redis queue data. Follow the [upload migration guide](storage.md) for installations with legacy PostgreSQL uploads. Database backups contain private team data.
-3. Run `make prod-up` to apply migrations and start the new application. Check `make prod-ps` and `make prod-logs SERVICES="server worker web prometheus"`. Look for database, queue, SMTP or remote write errors. [Verify API and worker metrics in Grafana Cloud](monitoring.md#production-with-grafana-cloud). Check available Redis host memory and review any memory overcommit warning with the host operator.
-4. Verify the [Cloudflare Tunnel route and Traefik certificate](tunnel.md) and [WebSocket upgrades](realtime.md) at `/realtime/socket`. Confirm the public status page and an authenticated dashboard load. Verify both cookies carry Secure and HttpOnly, and that the public origin does not expose API documentation or metrics.
+3. Follow the [split-host deployment and cutover](tunnel.md) for the web app, API and certificates. Run `make prod-up` to apply migrations and start the new application. Check `make prod-ps` and `make prod-logs SERVICES="server worker prometheus"`. Look for database, queue, SMTP or remote write errors. [Verify API and worker metrics in Grafana Cloud](monitoring.md#production-with-grafana-cloud). Check available Redis host memory and review any memory overcommit warning with the host operator.
+4. Verify the [Cloudflare Tunnel route and Traefik certificate](tunnel.md) and [WebSocket upgrades](realtime.md) at `/realtime/socket`. Confirm the public status page and an authenticated dashboard load. Verify [cookie scopes](authentication.md#split-host-cookies) and check that neither public host exposes API documentation or metrics.
 5. Confirm sender identity, TLS and delivery with an approved test mailbox on your SMTP provider. Local Mailpit tests only establish that TeamFlow generates and submits messages to the capture service.
 6. If an upgrade fails, pause writers and workers. Roll back to the previous images only if they support the installed schema. Otherwise restore and validate the backup on a separate database, reconcile pending jobs, then switch traffic back after health and session checks. Preserve the failed database for investigation.

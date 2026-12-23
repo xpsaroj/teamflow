@@ -1,0 +1,62 @@
+# Isolated HTTPS rehearsal. Only stack on top of docker-compose.test.yml.
+x-public: &public
+  WEB_URL: https://teamflow.example.test
+  CORS_ORIGIN: https://teamflow.example.test
+
+services:
+  server:
+    environment:
+      <<: *public
+      PUBLIC_API_URL: https://api.teamflow.example.test
+  worker:
+    environment: *public
+
+  web:
+    build:
+      args:
+        APP_DOMAIN: teamflow.example.test
+    environment:
+      WEB_URL: https://teamflow.example.test
+      NODE_EXTRA_CA_CERTS: /tls/cert.pem
+      API_URL: http://disabled.invalid
+    volumes:
+      - split-tls:/tls:ro
+
+  setup:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    network_mode: none
+    volumes:
+      - split-tls:/tls
+      - ./scripts/split-edge.mjs:/split-edge.mjs:ro
+    command: ['node', '/split-edge.mjs']
+
+  edge:
+    image: traefik:v3.8
+    command:
+      - --providers.file.filename=/tls/routes.yml
+      - --entrypoints.websecure.address=:443
+      - --ping=true
+    healthcheck:
+      test: ['CMD', 'traefik', 'healthcheck', '--ping']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      default:
+        aliases: [teamflow.example.test, api.teamflow.example.test]
+    volumes:
+      - split-tls:/tls:ro
+
+  browser:
+    network_mode: !reset null
+    networks: [default]
+    environment:
+      WEB_URL: https://teamflow.example.test
+      API_URL: https://api.teamflow.example.test
+      NODE_EXTRA_CA_CERTS: /tls/cert.pem
+    volumes:
+      - split-tls:/tls:ro
+      - ./scripts/split.e2e.mjs:/home/pwuser/split.e2e.mjs:ro
+    command: ['node', '--test', '--test-timeout=90000', 'split.e2e.mjs']
+volumes:
+  split-tls:

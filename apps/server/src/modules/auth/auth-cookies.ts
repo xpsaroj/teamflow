@@ -18,9 +18,16 @@ export class AuthCookies {
 
   write(response: Response, tokens: IssuedTokens): void {
     response.cookie(this.name('access'), tokens.accessToken, {
-      ...this.options(),
+      ...this.accessOptions(),
       maxAge: this.config.accessSeconds * 1000,
     });
+    // SSR can initiate renewal without receiving the long-lived credential.
+    if (this.config.accessDomain) {
+      response.cookie('__Secure-teamflow-session', '1', {
+        ...this.accessOptions(),
+        expires: tokens.expiresAt,
+      });
+    }
     response.cookie(this.name('refresh'), tokens.refreshToken, {
       ...this.options(),
       expires: tokens.expiresAt,
@@ -28,12 +35,20 @@ export class AuthCookies {
   }
 
   clear(response: Response): void {
-    response.clearCookie(this.name('access'), this.options());
+    response.clearCookie(this.name('access'), this.accessOptions());
+    if (this.config.accessDomain)
+      response.clearCookie('__Secure-teamflow-session', this.accessOptions());
     response.clearCookie(this.name('refresh'), this.options());
   }
 
   private name(token: string): string {
-    return this.config.cookiePrefix + token;
+    return token === 'access'
+      ? this.config.accessCookie
+      : this.config.cookiePrefix + token;
+  }
+
+  private accessOptions(): CookieOptions {
+    return { ...this.options(), domain: this.config.accessDomain };
   }
 
   private options(): CookieOptions {

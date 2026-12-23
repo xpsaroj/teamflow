@@ -14,11 +14,11 @@ export default async function MembersPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { teamId } = await params;
-  const team = await teamDetail(teamId);
-  const result = await membersPage(
-    teamId,
-    pageNumber((await searchParams).page),
-  );
+  const page = pageNumber((await searchParams).page);
+  const [team, result] = await Promise.all([
+    teamDetail(teamId),
+    membersPage(teamId, page),
+  ]);
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
       <h2 className="mb-4 text-base font-semibold">

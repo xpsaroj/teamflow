@@ -1,6 +1,8 @@
+import { apiOrigin } from '../../../../features/auth/endpoints';
 type RouteContext = { params: Promise<{ scope: string; path?: string[] }> };
 
 async function forward(request: Request, context: RouteContext) {
+  if (apiOrigin) return new Response(null, { status: 404 });
   const { scope, path = [] } = await context.params;
   if (
     ![

@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import Redis, { type RedisOptions } from 'ioredis';
 
-export function redisConnection(): RedisOptions {
+export function redisConnection() {
   const port = Number(process.env.REDIS_PORT ?? 6379);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('REDIS_PORT must be a valid TCP port');
@@ -11,7 +11,7 @@ export function redisConnection(): RedisOptions {
     port,
     password: process.env.REDIS_PASSWORD || undefined,
     connectTimeout: 3_000,
-  };
+  } satisfies RedisOptions;
 }
 
 @Injectable()

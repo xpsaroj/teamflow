@@ -2,7 +2,7 @@
 
 On a project page, TeamFlow subscribes to the project and refreshes the current view when a teammate changes a task, board, assignment, or discussion. The notification bell and inbox refresh when the current account receives or reads a notification. Board refreshes wait for the current drag or save to finish.
 
-Socket.IO uses the same web origin at `/realtime/socket`. Next.js forwards the WebSocket connection to the NestJS service on the Docker network. An external TLS reverse proxy must forward WebSocket upgrades on this path and allow idle connections for longer than the heartbeat interval. [Socket.IO reverse proxy configuration](https://socket.io/docs/v4/reverse-proxy/)
+In production, Socket.IO connects directly to `wss://api.<APP_DOMAIN>/realtime/socket` through Cloudflare Tunnel and Traefik. Local Docker uses the web origin and a Next.js WebSocket rewrite to NestJS. An external TLS reverse proxy must forward WebSocket upgrades on this path and allow idle connections for longer than the heartbeat interval. [Socket.IO reverse proxy configuration](https://socket.io/docs/v4/reverse-proxy/)
 
 The gateway validates the exact browser origin and the existing HttpOnly access cookie. It checks the session and project membership before subscribing or broadcasting a project event. A connection can join one project room at a time and receives notifications only for its authenticated account. Revoking project access removes the subscription. Revoking a session closes its connections. [OWASP WebSocket security guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html)
 

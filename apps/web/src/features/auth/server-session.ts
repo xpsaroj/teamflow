@@ -8,16 +8,29 @@ import {
 import { z } from 'zod';
 import { parseEnvelope, profileSchema, sessionListSchema } from './contracts';
 
-const accessCookies = ['teamflow-access', '__Host-teamflow-access'];
-const refreshCookies = ['teamflow-refresh', '__Host-teamflow-refresh'];
+import { apiOrigin, accessCookieNames, renewalCookieNames } from './endpoints';
+
+function accountCookies(store: Awaited<ReturnType<typeof cookies>>) {
+  const access = accessCookieNames
+    .map((name) => store.get(name))
+    .find((item) => item?.value);
+  return {
+    hasRefresh: renewalCookieNames.some((name) => !!store.get(name)?.value),
+    cookie: access ? access.name + '=' + encodeURIComponent(access.value) : '',
+  };
+}
 
 async function requestAccountApi(
   path: string,
   cookie: string,
 ): Promise<Response> {
-  const api = new URL(path, process.env.API_URL ?? 'http://server:4000');
+  const api = new URL(
+    path,
+    apiOrigin || process.env.API_URL || 'http://server:4000',
+  );
   return fetch(api, {
     headers: { cookie },
+    redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(5_000),
   });
@@ -27,14 +40,16 @@ export async function continueSignedIn(
   destination: string,
   restore = false,
 ): Promise<void> {
-  const store = await cookies();
-  const hasRefresh = refreshCookies.some((name) => !!store.get(name)?.value);
-  if (!hasRefresh && !accessCookies.some((name) => !!store.get(name)?.value))
+  const { cookie, hasRefresh } = accountCookies(await cookies());
+  if (!cookie) {
+    if (restore && hasRefresh)
+      redirect(withDestination('/session', destination));
     return;
+  }
 
   let response: Response;
   try {
-    response = await requestAccountApi('/api/auth/me', store.toString());
+    response = await requestAccountApi('/api/auth/me', cookie);
   } catch {
     return;
   }
@@ -54,10 +69,10 @@ export async function protectedResponse<T extends z.ZodType>(
   schema: T,
   destination: string,
 ): Promise<z.infer<T>> {
-  const store = await cookies();
-  const response = await requestAccountApi(path, store.toString());
-  if (response.status === 401) {
-    if (refreshCookies.some((name) => store.has(name))) {
+  const { cookie, hasRefresh } = accountCookies(await cookies());
+  const response = cookie ? await requestAccountApi(path, cookie) : null;
+  if (!response || response.status === 401) {
+    if (hasRefresh) {
       redirect('/session?next=' + encodeURIComponent(destination));
     }
     redirect(withDestination('/login', destination));

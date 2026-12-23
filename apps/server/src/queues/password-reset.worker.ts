@@ -59,7 +59,8 @@ export class PasswordResetWorker
   }
 
   async onModuleInit(): Promise<void> {
-    this.client = await this.worker.waitUntilReady();
+    await this.worker.waitUntilReady();
+    this.client = await this.worker.getBackend().client;
   }
 
   isReady(): boolean {

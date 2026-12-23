@@ -5,12 +5,12 @@ import {
   workspacePathHeader,
 } from './features/auth/destinations';
 
-const sessionCookies = [
-  'teamflow-access',
-  'teamflow-refresh',
-  '__Host-teamflow-access',
-  '__Host-teamflow-refresh',
-];
+import {
+  accessCookieNames,
+  renewalCookieNames,
+} from './features/auth/endpoints';
+
+const sessionCookies = [...accessCookieNames, ...renewalCookieNames];
 
 export function proxy(request: NextRequest) {
   // Redirect signed-out visitors before the workspace can stream its skeleton.

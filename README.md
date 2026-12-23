@@ -4,10 +4,10 @@ TeamFlow is a project and task manager for student teams. Invite classmates, sha
 
 ## Architecture
 
-- The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. The browser connects to the web origin for both HTTP and Socket.IO.
+- The Next.js App Router frontend uses React, Tailwind CSS, React Hook Form, Zod, dnd-kit, Recharts, and date-fns. Production serves pages on Vercel. Server Components read from the public API. Browser requests, uploads, downloads and Socket.IO connect directly to NestJS through Cloudflare Tunnel and Traefik. Local development uses the Next.js proxy.
 - One NestJS application owns the API and authorization rules. A separate process from the same server image handles BullMQ jobs. Both applications use strict TypeScript.
 - PostgreSQL holds accounts, team and project membership, tasks, upload metadata, notifications, and audit history. SeaweedFS stores profile pictures and task attachments in a private S3 bucket. Drizzle applies versioned SQL migrations. Redis supports the queues, credential rate limits, and per-user caches.
-- Prometheus collects application and worker metrics. Development provisions four local Grafana dashboards. Production forwards metrics to Grafana Cloud. Mailpit captures invitations and password resets locally.
+- Prometheus collects application and worker metrics. Development provisions four local Grafana dashboards. Production forwards metrics to Grafana Cloud. Mailpit captures verification, invitation and password reset messages locally.
 
 See the [release checklist](docs/release.md) for verification, deployment, and recovery.
 
@@ -52,7 +52,7 @@ Project views and dashboards use Redis to cache frequently requested data. See [
 
 Prometheus collects API, Redis, and worker metrics. Grafana provisions four dashboards in the TeamFlow folder. See [operational monitoring](docs/monitoring.md) for credentials, ports, and metric definitions.
 
-Compose uses its internal network for web-to-API requests. PostgreSQL, Redis and SeaweedFS use named volumes and have no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
+Development Compose uses its internal network for web-to-API requests. PostgreSQL, Redis and SeaweedFS use named volumes and have no published host ports. Web and API ports bind to loopback. Set `WEB_PORT` or `SERVER_PORT` in `.env` if either port is occupied. When changing the browser-facing web origin, update `WEB_URL` and `CORS_ORIGIN` as well.
 
 The development containers watch source files through read-only bind mounts. Run `make up` again after changing dependency manifests or build configuration. It applies pending migrations before starting the application. To start without Make, run:
 
@@ -77,6 +77,8 @@ dev up -d --no-build --wait
 | `make seed`                         | Loads repeatable sample data into the migrated development database                                                                     |
 | `make test`                         | Runs database, account, team, project, task, board, collaboration, real-time, and planning integration tests with isolated test storage |
 | `make test-e2e`                     | Runs the same suite plus Playwright signup, invitation, project, task, board, discussion, real-time, and planning workflows in Docker   |
+| `make test-split`                   | Runs isolated HTTPS tests with separate web and API hosts and the production Traefik rule. Also runs as part of `make test-e2e`.        |
+| `make check-vercel-build`           | Runs the Next.js production build in Docker with the Vercel configuration and a test domain.                                            |
 | `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                                      |
 | `make lint`                         | Runs ESLint in the development images                                                                                                   |
 | `make typecheck`                    | Checks TypeScript in both development images                                                                                            |
@@ -104,7 +106,9 @@ See [teams and invitations](docs/teams.md) for team permissions, invitation expi
 
 ## Production containers
 
-Clone the repository on a host with Docker and Compose. Create a private `.env.production` using `.env.example` as a reference. Follow the [Cloudflare Tunnel and Traefik guide](docs/tunnel.md) for the shared `proxy` network, public hostname and optional visitor IP verification. Set `APP_DOMAIN` to the bare public hostname. Production derives `WEB_URL` and `CORS_ORIGIN` from it, uses `http://server:4000` internally and routes all browser traffic through Next.js.
+Use the [Vercel and Cloudflare deployment guide](docs/tunnel.md) for the full cutover and verification sequence. The production Compose stack runs the backend, worker, Redis and Prometheus. The web app deploys separately from `apps/web` on Vercel. Local development and tests still run entirely in Docker.
+
+Clone the repository on the server and create a private `.env.production` using `.env.example` as a reference. Set `APP_DOMAIN=teamflow.mydomain.com.np` on both the server and Vercel. **Only APP_DOMAIN goes to Vercel.** Compose derives the allowed origin and the API hostname `api.teamflow.mydomain.com.np`. Check Cloudflare edge certificate coverage for the nested API hostname before switching traffic.
 
 Configure `DATABASE_URL` for the existing TeamFlow database on the shared PostgreSQL server and set `REDIS_PASSWORD` for TeamFlow's Redis. Percent-encode special characters in the database URL's password.
 
@@ -131,12 +135,13 @@ With Docker Compose and Make available, run the following from the repository ro
 ```sh
 make prod-up
 make prod-ps
-make prod-logs SERVICES="server worker web"
+make prod-logs SERVICES="server worker"
 ```
 
 | Command                   | What it does                                                                                                  |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `make prod-up`            | Builds images, checks monitoring config, pauses the API and worker, applies migrations, and starts the stack. |
+| `make prod-retire-web`    | Stops the previous Docker frontend after a successful Vercel cutover. Only for existing deployments.          |
 | `make prod-check-metrics` | Validates the production Prometheus configuration locally with promtool.                                      |
 | `make cloud-dashboards`   | Exports four dashboard JSON files for Grafana Cloud import.                                                   |
 | `make prod-build`         | Builds the production images.                                                                                 |
@@ -148,7 +153,7 @@ make prod-logs SERVICES="server worker web"
 
 The targets use `.env.production` and the `teamflow-prod` Compose project. Use `PROD_ENV_FILE` and `PROD_PROJECT` for a separate deployment. If migrations fail during an upgrade, the API and worker stay stopped. Follow the recovery steps in the release checklist before resuming.
 
-After Traefik obtains the certificate, publish the tunnel route to `https://traefik:443`. Check the public `/status` page, sign in, confirm real-time updates in two browsers and check invitation delivery through your SMTP provider.
+After Traefik obtains the API certificate, publish the API tunnel route to `https://traefik:443`. Point the web hostname at Vercel. Check the public `/status` page, sign in, confirm real-time updates in two browsers and check invitation delivery through your SMTP provider.
 
 See [authentication and sessions](docs/authentication.md) for cookie behavior, password reset delivery, and rate limits.
 
@@ -163,7 +168,7 @@ On Linux, Redis expects the Docker host to set `vm.overcommit_memory=1` for reli
 - `docs` covers the data model, access rules, background jobs, monitoring, and release procedures.
 - The repository root contains the pnpm workspace, shared TypeScript and formatting settings, and Compose files.
 
-Build stages install dependencies from the pnpm lockfile. Production uses the Next.js standalone output and NestJS runtime dependencies. Both app processes run as the unprivileged Node user.
+Build stages install dependencies from the pnpm lockfile. The Docker web build uses Next.js standalone output for testing. Vercel uses the standard Next.js build. The API and worker run as the unprivileged Node user.
 
 <details>
 <summary>Homepage artwork</summary>

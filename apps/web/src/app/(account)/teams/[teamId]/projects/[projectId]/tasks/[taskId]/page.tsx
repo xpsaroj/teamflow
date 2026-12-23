@@ -50,13 +50,13 @@ export default async function TaskDetails({
   const { activity, discussion, comment } = await searchParams;
   const listPath = taskPath(teamId, projectId);
   const path = listPath + '/' + taskId;
-  const task = await taskDetail(teamId, projectId, taskId);
   const focus = z.uuid().safeParse(comment).data;
   const commentQuery = new URLSearchParams({
     page: String(pageNumber(discussion)),
   });
   if (focus) commentQuery.set('focus', focus);
-  const [history, discussionPage] = await Promise.all([
+  const [task, history, discussionPage] = await Promise.all([
+    taskDetail(teamId, projectId, taskId),
     taskActivity(path, pageNumber(activity)),
     protectedResponse(
       '/api' + path + '/comments?' + commentQuery.toString(),

@@ -10,6 +10,7 @@ import {
   textLink,
 } from '../../components/ui/auth-button';
 import { ConfirmAction } from '../../components/ui/confirm-action';
+import { apiEndpoint } from '../auth/endpoints';
 import { apiRequest, errorMessage } from '../auth/auth-api';
 import type { TaskDetail } from './contracts';
 
@@ -78,7 +79,7 @@ export function TaskFiles({ task, path }: { task: TaskDetail; path: string }) {
               </div>
               {file.available && (
                 <a
-                  href={api + '/' + file.id}
+                  href={apiEndpoint(api + '/' + file.id)}
                   download={file.fileName}
                   className={textLink + ' inline-flex items-center gap-1.5'}
                 >
