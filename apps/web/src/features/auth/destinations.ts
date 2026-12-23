@@ -1,3 +1,4 @@
+export const invitationKey = 'teamflow.pendingInvitation';
 export const workspacePathHeader = 'x-teamflow-workspace-path';
 
 const teamRoute =

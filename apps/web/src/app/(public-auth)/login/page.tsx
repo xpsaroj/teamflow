@@ -23,7 +23,7 @@ export default async function LoginPage({
       <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
         Sign in
       </h1>
-      <SignInForm mode="login" notice={notice} destination={destination} />
+      <SignInForm notice={notice} destination={destination} />
     </>
   );
 }

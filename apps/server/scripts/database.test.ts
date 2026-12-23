@@ -10,6 +10,13 @@ import {
 } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { DatabaseError, Pool } from 'pg';
+import { AuthConfig } from '../src/config/auth';
+import { DatabaseService } from '../src/database/database.service';
+import {
+  EmailVerification,
+  verificationToken,
+} from '../src/modules/auth/email-verification';
+import { resetToken, tokenDigest } from '../src/modules/auth/auth-tokens';
 import { databaseUrl } from '../src/config/database';
 import * as schema from '../src/database/schema';
 import { demo, developmentPassword, seedDevelopment } from './fixtures';
@@ -44,7 +51,7 @@ void test('development seed provides hashed credentials and can run twice withou
     .select()
     .from(schema.users)
     .where(eq(schema.users.id, demo.sahana));
-  assert.ok(sahana);
+  assert.ok(sahana?.emailVerifiedAt);
   assert.equal(sahana.email, 'sahana@example.test');
   assert.ok(await compare(developmentPassword, sahana.passwordHash));
 
@@ -169,4 +176,50 @@ void test('removing team membership cascades to project membership and assignmen
     .from(schema.taskAssignees)
     .where(eq(schema.taskAssignees.userId, demo.tashi));
   assert.equal(assignments.length, 2);
+});
+
+void test('verification resend cooldown, replacement, digest storage and expiry', async () => {
+  const database = new DatabaseService();
+  const config = new AuthConfig();
+  const service = new EmailVerification(database, config);
+  const email = 'resend@example.test';
+  const table = schema.emailVerifications;
+  const lookup = async () => {
+    const rows = await db.select().from(table).where(eq(table.email, email));
+    assert.equal(rows.length, 1);
+    assert.ok(rows[0]);
+    return rows[0];
+  };
+  try {
+    await service.request(email);
+    const row = await lookup();
+    const token = verificationToken(row.id, config.resetSecret);
+    assert.notEqual(token, resetToken(row.id, config.resetSecret));
+    assert.equal(row.tokenHash, tokenDigest(token));
+    assert.equal(row.expiresAt.getTime() - row.createdAt.getTime(), 900000);
+    await service.request(email);
+    assert.equal((await lookup()).id, row.id);
+    await db
+      .update(table)
+      .set({ createdAt: new Date(Date.now() - 61000) })
+      .where(eq(table.email, email));
+    await service.request(email);
+    const next = await lookup();
+    assert.notEqual(next.id, row.id);
+    await assert.rejects(service.preview(token), /expired/);
+    await db
+      .update(table)
+      .set({
+        createdAt: new Date(Date.now() - 910000),
+        expiresAt: new Date(Date.now() - 1000),
+      })
+      .where(eq(table.email, email));
+    await assert.rejects(
+      service.preview(verificationToken(next.id, config.resetSecret)),
+      /expired/,
+    );
+  } finally {
+    await db.delete(table).where(eq(table.email, email));
+    await database.onApplicationShutdown();
+  }
 });

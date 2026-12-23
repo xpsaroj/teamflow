@@ -11,7 +11,7 @@ async function json(request, status = 200) {
 async function account(name) {
   const session = new BrowserSession();
   const { id } = await json(
-    session.auth('register', 'POST', {
+    session.register({
       name,
       email: email(),
       password: 'Teamflow-Planning-2026!',

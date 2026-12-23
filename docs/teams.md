@@ -14,7 +14,7 @@ Team writes lock the team row and read the actor’s current membership before a
 
 Create an invitation from the team’s Invitations page. The invitation expires after seven days. PostgreSQL stores a digest of its credential and permits one pending invitation per team and normalized email address. When replacing an expired invitation, the API resolves the previous record in the same transaction that inserts the new invitation.
 
-The email link opens an invitation preview. The recipient signs in or registers using the invited email address, then accepts or declines. The preview and decision validate the emailed credential and the signed-in account. Acceptance records the invited role and consumes the invitation in one transaction. Declined, revoked, expired, and already-used links cannot be redeemed. The browser removes the credential from the address bar and retains it in the current tab for the sign-in or registration round trip.
+The email link opens an invitation preview. New users can register directly from a valid invitation without a second email. The API checks the invitation again during registration and locks the account address to its recipient. Existing users sign in. Both can then accept or decline. The preview and decision validate the emailed credential and the signed-in account. Acceptance records the invited role and consumes the invitation in one transaction. Declined, revoked, expired, and already-used links cannot be redeemed. The browser removes the credential from the address bar and retains it in the current tab for the sign-in or registration round trip.
 
 ## Email delivery
 

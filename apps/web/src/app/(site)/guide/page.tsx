@@ -40,7 +40,7 @@ const questions = [
   {
     question: 'Which email should I use to accept an invitation?',
     answer:
-      'Use the exact address your teammate invited. If you don’t have an account with that address yet, create one first, then open the invitation again.',
+      'Use the exact address your teammate invited. If you’re new, choose Create an account from the invitation. Set your name and password, then accept the invitation.',
   },
   {
     question: 'Can everyone edit a project?',

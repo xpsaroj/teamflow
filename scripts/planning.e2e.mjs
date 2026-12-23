@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { web } from './test-client.mjs';
+import { web, openSignup } from './test-client.mjs';
 
 async function create(page, path, data) {
   const response = await page.request.post('/api' + path, {
@@ -22,10 +22,8 @@ test('dashboard charts and the responsive calendar use real deadlines and naviga
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/register');
+    await openSignup(page, 'planning-' + crypto.randomUUID() + '@example.test');
     await page.getByLabel('Name', { exact: true }).fill('Planning browser');
-    await page
-      .getByLabel('Email', { exact: true })
-      .fill('planning-' + crypto.randomUUID() + '@example.test');
     await page
       .getByLabel('Password', { exact: true })
       .fill('Teamflow-Planning-2026!');

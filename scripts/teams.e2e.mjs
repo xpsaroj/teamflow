@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { drag, email, messageLink, web } from './test-client.mjs';
+import { drag, email, messageLink, openSignup, web } from './test-client.mjs';
 
 const password = 'A long browser invitation password';
 
@@ -9,8 +9,13 @@ async function register(page, address, name) {
   await page
     .getByRole('heading', { name: 'Create an account', exact: true })
     .waitFor();
+  if (!new URL(page.url()).searchParams.has('next'))
+    await openSignup(page, address);
   await page.getByLabel('Name', { exact: true }).fill(name);
-  await page.getByLabel('Email', { exact: true }).fill(address);
+  assert.equal(
+    await page.getByLabel('Email', { exact: true }).inputValue(),
+    address,
+  );
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page
     .getByRole('button', { name: 'Create account', exact: true })

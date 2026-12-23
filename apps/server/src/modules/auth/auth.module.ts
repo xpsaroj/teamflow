@@ -12,6 +12,7 @@ import { AuthCookies } from './auth-cookies';
 import { AuthRateLimit } from './auth-rate-limit';
 import { AuthTokens } from './auth-tokens';
 import { AuthController } from './auth.controller';
+import { EmailVerification } from './email-verification';
 import { PasswordResetService } from './password-reset.service';
 import { SessionService } from './session.service';
 
@@ -29,6 +30,7 @@ import { SessionService } from './session.service';
     AccessStrategy,
     AccessGuard,
     AccountService,
+    EmailVerification,
     AuthCookies,
     AuthRateLimit,
     AuthTokens,

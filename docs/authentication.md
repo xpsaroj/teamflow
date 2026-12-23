@@ -1,5 +1,19 @@
 # Authentication and sessions
 
+## Email verification
+
+1. Enter your address on `/register`. `POST /api/auth/verification` returns the same HTTP 202 response for new and existing addresses. The response creates no account or session. Verified users receive sign-in instructions.
+2. Open the latest email within 15 minutes. The browser removes the credential from the URL fragment and posts it to `/api/auth/verification/preview`. Previewing a link is safe to repeat. If you reload after the browser clears the fragment, reopen the email.
+3. New users enter a name and password. `POST /api/auth/register` requires the credential and matching address. One transaction checks the proof, creates the verified user, records pending invitations and starts the session. A valid pending invitation can prove the address for a new account. Joining still requires an explicit decision.
+
+The API allows five verification requests per email per 15 minutes and 30 per network address per minute. Requests within 60 seconds keep the original link. A later request replaces it. Redis holds job IDs. PostgreSQL holds a digest, the email and expiry. The API and worker use a purpose-specific HMAC with the existing `PASSWORD_RESET_SECRET`. Keep that secret identical on both services. Use the public HTTPS origin for `WEB_URL` and disable email click tracking on authentication links so fragments survive intact.
+
+### Existing accounts
+
+Migration `0012` leaves previous addresses unverified and keeps active sessions until their normal expiry or revocation. The next correct password sign-in sends a verification email and returns HTTP 403 with code `EMAIL_VERIFICATION_REQUIRED`. Open the link and enter the current password again. Verification ends older sessions and signs you in. Subsequent sign-ins use the password alone. Completing a password reset also verifies the address. Existing users who cannot access their old inbox need assistance recovering the mailbox.
+
+## Session security
+
 The browser sends credentials and session cookies through the Next.js auth routes to the NestJS API. The app uses host-only HttpOnly cookies with `SameSite=Lax`. HTTPS deployments use the `Secure` attribute and `__Host-` cookie names. Mutation requests require the configured web origin and the `X-Teamflow-CSRF` request header. The API and web proxy enforce both checks. See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 The API applies separate Redis limits by action and account identity. With [Cloudflare visitor IP verification](tunnel.md#per-visitor-rate-limits) enabled, the network limit uses the verified visitor IP. Other requests share the limit for their direct socket peer, usually Next.js. The API ignores `X-Forwarded-For` for these limits. The origin secret authenticates the forwarding path only. Every protected request still requires an active user session.

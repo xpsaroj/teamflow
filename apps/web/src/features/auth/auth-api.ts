@@ -10,6 +10,7 @@ export class AuthRequestError extends Error {
   constructor(
     message: string,
     readonly status = 0,
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'AuthRequestError';
@@ -81,11 +82,13 @@ export async function apiRequest<T extends z.ZodType>(
   }
 
   if (!response.ok) {
-    const message = apiError.safeParse(result).data?.message;
+    const details = apiError.safeParse(result).data;
+    const message = details?.message;
     throw new AuthRequestError(
       (Array.isArray(message) ? message[0] : message) ??
         'Unable to complete the request',
       response.status,
+      details?.code,
     );
   }
 

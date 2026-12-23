@@ -5,11 +5,13 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
+  ForbiddenException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -36,8 +38,10 @@ import {
   LoginDto,
   ProfileDto,
   RegisterDto,
+  VerificationDto,
   ResetPasswordDto,
 } from './auth.dto';
+import { EmailVerification } from './email-verification';
 import { PasswordResetService } from './password-reset.service';
 import { SessionService } from './session.service';
 
@@ -46,6 +50,7 @@ const ok = <T>(data: T) => ({ success: true, data });
 @Controller('auth')
 export class AuthController {
   constructor(
+    private readonly verification: EmailVerification,
     private readonly accounts: AccountService,
     private readonly sessions: SessionService,
     private readonly cookies: AuthCookies,
@@ -54,13 +59,38 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
   ) {}
 
+  @Post('verification')
+  @HttpCode(202)
+  async requestVerification(@Body() body: EmailDto, @Req() req: Request) {
+    await this.limits.check(req, 'verification', body.email);
+    await this.verification.request(body.email);
+    return ok(null);
+  }
+
+  @Post('verification/preview')
+  @HttpCode(200)
+  async previewVerification(
+    @Body() body: VerificationDto,
+    @Req() req: Request,
+  ) {
+    await this.limits.check(req, 'preview', body.token);
+    return ok(await this.verification.preview(body.token));
+  }
+
   @Post('register')
   async register(
     @Body() body: RegisterDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await this.limits.check(req, 'register', body.email);
+    await this.limits.check(req, 'register', body.token);
+    // Reject forged tokens before doing an expensive password hash.
+    // The transaction checks the proof again when consuming it.
+    const preview = await this.verification.preview(body.token);
+    if (preview.email !== body.email || preview.existing)
+      throw new BadRequestException(
+        'Use the email address that received the link.',
+      );
     const result = await this.accounts.register(body, req.get('user-agent'));
     this.cookies.write(res, result.tokens);
     return ok(result.user);
@@ -75,6 +105,14 @@ export class AuthController {
   ) {
     await this.limits.check(req, 'login', body.email);
     const result = await this.accounts.login(body, req.get('user-agent'));
+    if (!result) {
+      await this.requestVerification(body, req);
+      throw new ForbiddenException({
+        code: 'EMAIL_VERIFICATION_REQUIRED',
+        message:
+          'Check your inbox for a verification link. Open it and sign in again to verify your email.',
+      });
+    }
     this.cookies.write(res, result.tokens);
     return ok(result.user);
   }

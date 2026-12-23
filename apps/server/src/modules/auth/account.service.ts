@@ -22,6 +22,7 @@ import {
   type RegisterDto,
 } from './auth.dto';
 import { consumeResetTokens, hashPassword, passwordMatches } from './passwords';
+import { consumeProof } from './email-verification';
 import { SessionService } from './session.service';
 
 function supportedImage(buffer: Buffer): boolean {
@@ -48,11 +49,13 @@ export class AccountService {
     const passwordHash = await hashPassword(input.password);
     return this.database.db.transaction(async (tx) => {
       await lockInvitationInbox(tx, input.email);
+      await consumeProof(tx, input.email, input.token, false);
       const [user] = await tx
         .insert(users)
         .values({
           name: input.name,
           email: input.email,
+          emailVerifiedAt: new Date(),
           passwordHash,
         })
         .onConflictDoNothing({ target: users.email })
@@ -78,9 +81,24 @@ export class AccountService {
     }
 
     return this.database.db.transaction(async (tx) => {
+      if (!candidate.emailVerifiedAt)
+        await lockInvitationInbox(tx, input.email);
       const account = await lockAccount(tx, candidate.id);
       if (!account || account.passwordHash !== candidate.passwordHash) {
         throw new UnauthorizedException('Invalid email or password');
+      }
+      if (!account.emailVerifiedAt) {
+        if (!input.token) return null;
+        await consumeProof(tx, account.email, input.token, true);
+        await tx
+          .update(users)
+          .set({ emailVerifiedAt: new Date() })
+          .where(eq(users.id, account.id));
+        await this.sessions.revokeInTransaction(tx, account.id);
+      } else if (input.token) {
+        throw new BadRequestException(
+          'This email has already been verified. Sign in with your password.',
+        );
       }
       const tokens = await this.sessions.issue(tx, account.id, userAgent);
       const { id, email, name, avatarUrl } = account;

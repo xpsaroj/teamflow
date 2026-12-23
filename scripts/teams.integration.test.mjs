@@ -7,7 +7,7 @@ const password = 'Long team integration password';
 async function account(address = email()) {
   const browser = new BrowserSession();
   await data(
-    browser.auth('register', 'POST', {
+    browser.register({
       email: address,
       password,
       name: 'Team student',

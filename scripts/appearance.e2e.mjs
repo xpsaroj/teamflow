@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { api, web } from './test-client.mjs';
+import { api, web, openSignup, verificationToken } from './test-client.mjs';
+
+async function registerPage(page, data) {
+  return page.request.post('/api/auth/register', {
+    headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
+    data: { ...data, token: await verificationToken(data.email) },
+  });
+}
 
 async function appearance(page, preference, scheme) {
   await page.waitForFunction(
@@ -93,6 +100,7 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
       'main-content',
     );
 
+    await openSignup(page, `appearance-${crypto.randomUUID()}@example.test`);
     const create = page.getByRole('button', {
       name: 'Create account',
       exact: true,
@@ -109,9 +117,6 @@ test('mobile workspace exposes skip navigation, form errors, appearance settings
     );
     assert.equal(await name.getAttribute('aria-describedby'), 'name-error');
     await name.fill('Mobile theme tester');
-    await page
-      .getByLabel('Email', { exact: true })
-      .fill(`appearance-${crypto.randomUUID()}@example.test`);
     const password = page.getByLabel('Password', { exact: true });
     await password.fill('Teamflow-Appearance-2026!');
     assert.equal(await password.getAttribute('type'), 'password');
@@ -309,13 +314,10 @@ test('the public site renders and a returning signed-in visitor reaches the dash
 
     await page.getByRole('link', { name: 'Sign in', exact: true }).click();
     await page.getByRole('heading', { name: 'Sign in' }).waitFor();
-    const registered = await page.request.post('/api/auth/register', {
-      headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
-      data: {
-        name: 'Returning visitor',
-        email: `returning-${crypto.randomUUID()}@example.test`,
-        password: 'Teamflow-Returning-2026!',
-      },
+    const registered = await registerPage(page, {
+      name: 'Returning visitor',
+      email: `returning-${crypto.randomUUID()}@example.test`,
+      password: 'Teamflow-Returning-2026!',
     });
     assert.equal(registered.status(), 201);
     for (const path of ['/', '/login', '/register']) {
@@ -431,10 +433,7 @@ test('profile and session confirmations distinguish this browser from other devi
     const headers = { Origin: web, 'X-Teamflow-CSRF': '1' };
     assert.equal(
       (
-        await page.request.post('/api/auth/register', {
-          headers,
-          data: { name: 'Session tester', ...credentials },
-        })
+        await registerPage(page, { name: 'Session tester', ...credentials })
       ).status(),
       201,
     );
@@ -510,13 +509,10 @@ test('desktop sidebar reclaims space, remembers its width and leaves the mobile 
     const page = await browser.newPage({ baseURL: web, viewport: desktop });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const registered = await page.request.post('/api/auth/register', {
-      headers: { Origin: web, 'X-Teamflow-CSRF': '1' },
-      data: {
-        name: 'Sidebar tester',
-        email: `sidebar-${crypto.randomUUID()}@example.test`,
-        password: 'Teamflow-Sidebar-2026!',
-      },
+    const registered = await registerPage(page, {
+      name: 'Sidebar tester',
+      email: `sidebar-${crypto.randomUUID()}@example.test`,
+      password: 'Teamflow-Sidebar-2026!',
     });
     assert.equal(registered.status(), 201);
     await page.goto('/teams');

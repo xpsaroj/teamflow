@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
+import { MailCheck } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -11,7 +12,7 @@ import {
   textLink,
 } from '../../components/ui/auth-button';
 import { FormField } from '../../components/ui/form-field';
-import { authRequest, errorMessage } from './auth-api';
+import { authRequest, AuthRequestError, errorMessage } from './auth-api';
 import { withDestination } from './destinations';
 import {
   currentPasswordField,
@@ -32,15 +33,15 @@ const fields = z.object({
 });
 
 export function SignInForm({
-  mode,
+  proof,
   notice,
   destination = '/dashboard',
 }: {
-  mode: 'login' | 'register';
+  proof?: { email: string; token: string; existing: boolean };
   notice?: string;
   destination?: string;
 }) {
-  const registering = mode === 'register';
+  const registering = proof && !proof.existing;
   const ready = useSyncExternalStore(subscribe, clientReady, serverPending);
   const schema = fields.superRefine(({ name, password }, ctx) => {
     if (!registering) return;
@@ -63,21 +64,37 @@ export function SignInForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<z.infer<typeof fields>>({ resolver: zodResolver(schema) });
+  } = useForm<z.infer<typeof fields>>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: proof?.email },
+  });
+  const [verificationNotice, setVerificationNotice] = useState<string>();
   const [failure, setFailure] = useState<string>();
 
   const submit = handleSubmit(async ({ name, email, password }) => {
     setFailure(undefined);
+    setVerificationNotice(undefined);
     try {
       await authRequest(
-        mode,
+        registering ? 'register' : 'login',
         'POST',
         profileSchema,
-        registering ? { name, email, password } : { email, password },
+        {
+          ...(registering ? { name } : {}),
+          email,
+          password,
+          token: proof?.token,
+        },
       );
       window.location.replace(destination);
     } catch (error) {
-      setFailure(errorMessage(error));
+      if (
+        !proof &&
+        error instanceof AuthRequestError &&
+        error.code === 'EMAIL_VERIFICATION_REQUIRED'
+      )
+        setVerificationNotice(error.message);
+      else setFailure(errorMessage(error));
     }
   });
 
@@ -89,7 +106,7 @@ export function SignInForm({
         onSubmit={(event) => void submit(event)}
         noValidate
       >
-        <FormNotice error={failure} success={notice} />
+        <FormNotice error={failure} success={verificationNotice ?? notice} />
         {registering && (
           <FormField
             id="name"
@@ -101,8 +118,15 @@ export function SignInForm({
             error={errors.name?.message}
           />
         )}
+        {proof && (
+          <p className="flex items-center gap-2 text-sm font-semibold text-success">
+            <MailCheck aria-hidden="true" size={18} />
+            Email confirmed
+          </p>
+        )}
         <FormField
           id="email"
+          readOnly={Boolean(proof)}
           placeholder="you@example.com"
           label="Email"
           disabled={!ready}
@@ -137,18 +161,17 @@ export function SignInForm({
               : 'Sign in'}
         </AuthButton>
       </form>
-      <p className="mt-5 text-sm text-quiet">
-        {registering ? 'Already have an account? ' : 'New to TeamFlow? '}
-        <Link
-          href={withDestination(
-            registering ? '/login' : '/register',
-            destination,
-          )}
-          className={textLink}
-        >
-          {registering ? 'Sign in' : 'Create an account'}
-        </Link>
-      </p>
+      {!proof?.existing && (
+        <p className="mt-5 text-sm text-quiet">
+          {proof ? 'Already have an account? ' : 'New to TeamFlow? '}
+          <Link
+            href={withDestination(proof ? '/login' : '/register', destination)}
+            className={textLink}
+          >
+            {proof ? 'Sign in' : 'Create an account'}
+          </Link>
+        </p>
+      )}
     </>
   );
 }

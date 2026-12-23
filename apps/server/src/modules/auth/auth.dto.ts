@@ -1,6 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  ValidateIf,
+  Length,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 function normalizedEmail({ value }: { value: unknown }): unknown {
   return typeof value === 'string' ? value.trim().toLowerCase() : value;
@@ -18,7 +25,20 @@ export class EmailDto {
   email!: string;
 }
 
+const verificationPattern =
+  /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.[A-Za-z0-9_-]{43}$/;
+export class VerificationDto {
+  @ApiProperty({ writeOnly: true })
+  @Matches(verificationPattern, { message: 'Invalid verification link' })
+  token!: string;
+}
+
 export class LoginDto extends EmailDto {
+  @ApiPropertyOptional({ writeOnly: true })
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @Matches(verificationPattern, { message: 'Invalid verification link' })
+  token?: string;
+
   @ApiProperty({
     format: 'password',
     writeOnly: true,
@@ -39,6 +59,10 @@ export class ProfileDto {
 }
 
 export class RegisterDto extends EmailDto {
+  @ApiProperty({ writeOnly: true })
+  @Matches(verificationPattern, { message: 'Invalid verification link' })
+  token!: string;
+
   @ApiProperty({ minLength: 1, maxLength: 80 })
   @Transform(trimmed)
   @IsString()

@@ -19,6 +19,8 @@ const increment = `
 const perIdentity = {
   login: 12,
   register: 6,
+  verification: 5,
+  preview: 30,
   forgot: 5,
   reset: 10,
   change: 10,
@@ -77,7 +79,7 @@ export class AuthRateLimit {
     );
     await this.consume(
       `socket:${action}:${tokenDigest(socketAddress)}`,
-      300,
+      action === 'verification' ? 30 : 300,
       60,
     );
     if (identity && action !== 'refresh') {

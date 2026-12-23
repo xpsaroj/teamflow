@@ -21,7 +21,7 @@ function browserAccount(browser, id, address) {
 async function register(address = email()) {
   const browser = new BrowserSession();
   const { data } = await json(
-    browser.auth('register', 'POST', {
+    browser.register({
       name: 'Discussion Tester',
       email: address,
       password: 'Teamflow-Workspace-2026!',

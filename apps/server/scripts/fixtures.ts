@@ -47,6 +47,7 @@ export async function seedDevelopment(db: NodePgDatabase<typeof schema>) {
   const userValues = await Promise.all(
     accounts.map(async (account) => ({
       ...account,
+      emailVerifiedAt: new Date(),
       passwordHash: await hash(developmentPassword, 12),
     })),
   );

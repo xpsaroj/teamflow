@@ -8,6 +8,7 @@ import { MailSender } from './queues/mail-sender';
 import { PasswordResetWorker } from './queues/password-reset.worker';
 import { ObjectStorageModule } from './storage/object-storage.module';
 import { UploadCleanup } from './storage/upload-cleanup';
+import { VerificationWorker } from './queues/verification.worker';
 import { WorkerHealth } from './queues/worker-health';
 
 @Module({
@@ -17,6 +18,7 @@ import { WorkerHealth } from './queues/worker-health';
     MailSender,
     PasswordResetWorker,
     InvitationEmailWorker,
+    VerificationWorker,
     DeadlineWorker,
     WorkerHealth,
     UploadCleanup,

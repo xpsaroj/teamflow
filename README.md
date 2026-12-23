@@ -27,14 +27,16 @@ make up
 - [Swagger UI](http://localhost:4000/api/docs) and [OpenAPI JSON](http://localhost:4000/api/docs-json) on the development API
 - API health at http://localhost:4000/api/health
 - API database readiness at http://localhost:4000/api/health/ready
-- [Mailpit inbox](http://localhost:8025) for all development email. Invitations and resets stay here, even for a Gmail recipient.
+- [Mailpit inbox](http://localhost:8025) for all development email. Verification links, invitations and resets stay here, even for a Gmail recipient.
 - API metrics at http://localhost:4000/api/metrics
 - Prometheus at http://localhost:9090
 - Grafana at http://localhost:3001
 
 The API reference is read-only. Development and test servers expose it directly. The web proxy excludes it, and production disables it. See [API access and errors](docs/release.md#api-access-and-errors).
 
-The public site includes Home, About, Getting started, [project playbooks](http://localhost:3000/playbooks), and service status at `/status`. Playbooks provide copyable checklists for presentations, lab reports and campus events. Copying a checklist leaves your workspace unchanged. Returning to Home with an active session opens the dashboard. Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. Use the Mailpit inbox to open invitation and password reset links. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
+To [create an account](http://localhost:3000/register), enter your email, open the latest verification link in [Mailpit](http://localhost:8025), then choose your name and password. The link lasts 15 minutes. If you received a team invitation, open it directly to register with the invited address and decide whether to join.
+
+The public site includes Home, About, Getting started, [project playbooks](http://localhost:3000/playbooks), and service status at `/status`. Playbooks provide copyable checklists for presentations, lab reports and campus events. Copying a checklist leaves your workspace unchanged. Returning to Home with an active session opens the dashboard. Open the web app to register or sign in. Create or manage teams at http://localhost:3000/teams. Open a team’s Projects tab to create projects, see progress, and manage members. Open a project’s Tasks tab to assign work, manage checklists, and attach files. Use the Board tab to move cards through the project workflow. Discuss a task on its detail page and open Notifications to review updates. The worker runs in a separate container from the API using the same backend image. It sends emails and generates upcoming deadline and overdue notifications. See [background jobs](docs/background-jobs.md) for configuration and delivery behavior.
 
 Use the breadcrumb above the team tabs to return to All teams or the team overview. From a project, All projects returns to the current or archived list. Select a project card anywhere to open it.
 
@@ -74,7 +76,7 @@ dev up -d --no-build --wait
 | `make migrate`                      | Applies pending migrations to the development database                                                                                  |
 | `make seed`                         | Loads repeatable sample data into the migrated development database                                                                     |
 | `make test`                         | Runs database, account, team, project, task, board, collaboration, real-time, and planning integration tests with isolated test storage |
-| `make test-e2e`                     | Runs the same suite plus Playwright invitation, project, task, board, discussion, real-time, and planning workflows in Docker           |
+| `make test-e2e`                     | Runs the same suite plus Playwright signup, invitation, project, task, board, discussion, real-time, and planning workflows in Docker   |
 | `make audit`                        | Checks the locked production and development npm dependencies for known advisories                                                      |
 | `make lint`                         | Runs ESLint in the development images                                                                                                   |
 | `make typecheck`                    | Checks TypeScript in both development images                                                                                            |
@@ -121,6 +123,8 @@ The external Docker networks `postgres-network` and `seaweedfs-network` must exi
 Follow the [Grafana Cloud setup](docs/monitoring.md#production-with-grafana-cloud) to set `GRAFANA_CLOUD_METRICS_URL`, `GRAFANA_CLOUD_METRICS_ID` and `GRAFANA_CLOUD_TOKEN`. Production runs Prometheus on your server and uses Grafana Cloud for dashboards.
 
 Set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM` for the email worker. Use `SMTP_TLS=starttls` on port 587 or `SMTP_TLS=tls` for an SMTP service that starts with TLS, commonly port 465. Set `SMTP_USER` and `SMTP_PASSWORD` together when the provider requires authentication.
+
+**Upgrading an existing deployment** — Confirm SMTP delivery and the public `WEB_URL` before upgrading. Migration `0012` preserves accounts and adds email verification. Existing users need access to their inbox on their next password sign-in. See [the verification flow](docs/authentication.md#email-verification).
 
 With Docker Compose and Make available, run the following from the repository root. For an upgrade, follow the [release checklist](docs/release.md#deploy-and-recover) before deploying.
 

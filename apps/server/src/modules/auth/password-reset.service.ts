@@ -30,7 +30,8 @@ export class PasswordResetService {
 
     const passwordHash = await hashPassword(password);
     await this.database.db.transaction(async (tx) => {
-      if (!(await lockAccount(tx, candidate.userId))) throw this.invalidToken();
+      const account = await lockAccount(tx, candidate.userId);
+      if (!account) throw this.invalidToken();
 
       const [current] = await tx
         .select()
@@ -42,7 +43,10 @@ export class PasswordResetService {
 
       await tx
         .update(users)
-        .set({ passwordHash })
+        .set({
+          passwordHash,
+          emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+        })
         .where(eq(users.id, current.userId));
       await consumeResetTokens(tx, current.userId);
       await this.sessions.revokeInTransaction(tx, current.userId);

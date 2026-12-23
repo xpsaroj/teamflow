@@ -6,6 +6,7 @@ import {
   BrowserSession,
   email,
   messageLink,
+  verificationToken,
   web,
   webOrigin,
 } from './test-client.mjs';
@@ -15,7 +16,7 @@ const secondaryPassword = 'Second integration password';
 
 async function register(address) {
   const browser = new BrowserSession();
-  const response = await browser.auth('register', 'POST', {
+  const response = await browser.register({
     name: 'Student Test',
     email: address,
     password,
@@ -63,7 +64,13 @@ test('public pages render and protected pages redirect anonymous visitors', asyn
 
 test('registration validates UTF-8 password length and CSRF on both request paths', async () => {
   const browser = new BrowserSession();
-  const body = { name: 'Student Test', email: email(), password };
+  const address = email();
+  const body = {
+    name: 'Student Test',
+    email: address,
+    password,
+    token: await verificationToken(address),
+  };
   for (const through of [web, api]) {
     assert.equal(
       (
@@ -113,9 +120,9 @@ test('registration validates UTF-8 password length and CSRF on both request path
       .status,
     400,
   );
-  const established = await register(body.email);
-  assert.equal((await established.auth('register', 'POST', body)).status, 409);
-  assert.equal((await established.request('/profile')).status, 200);
+  assert.equal((await browser.auth('register', 'POST', body)).status, 201);
+  assert.equal((await browser.auth('register', 'POST', body)).status, 400);
+  assert.equal((await browser.request('/profile')).status, 200);
 });
 
 test('refresh replay revokes the affected session family and leaves other sessions active', async () => {
@@ -289,4 +296,50 @@ test('credential attempts are rate-limited for an individual email', async () =>
     assert.equal((await browser.auth('login', 'POST', payload)).status, 401);
   }
   assert.equal((await browser.auth('login', 'POST', payload)).status, 429);
+});
+
+test('verification is mandatory, address-bound, safe to preview and single-use under contention', async () => {
+  const browser = new BrowserSession();
+  const address = email();
+  const body = { name: 'Test Student', email: address, password };
+  assert.equal((await browser.auth('register', 'POST', body)).status, 400);
+  const token = await verificationToken(address);
+  assert.equal(
+    (await browser.auth('login', 'POST', { email: address, password })).status,
+    401,
+  );
+  for (let i = 0; i < 2; i++) {
+    const response = await browser.auth('verification/preview', 'POST', {
+      token,
+    });
+    assert.deepEqual(await response.json(), {
+      success: true,
+      data: { email: address, existing: false },
+    });
+  }
+  const resend = await browser.auth('verification', 'POST', {
+    email: address.toUpperCase(),
+  });
+  assert.equal(resend.status, 202);
+  assert.equal(
+    (await browser.auth('register', 'POST', { ...body, email: email(), token }))
+      .status,
+    400,
+  );
+  assert.equal(browser.cookies.size, 0);
+  const results = await Promise.all(
+    [browser, new BrowserSession()].map((session) =>
+      session.auth('register', 'POST', { ...body, token }),
+    ),
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 400]);
+  assert.equal(
+    (await browser.auth('verification/preview', 'POST', { token })).status,
+    400,
+  );
+  const existing = await browser.auth('verification', 'POST', {
+    email: address,
+  });
+  assert.equal(existing.status, resend.status);
+  assert.deepEqual(await existing.json(), await resend.json());
 });

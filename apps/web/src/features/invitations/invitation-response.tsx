@@ -19,7 +19,7 @@ import {
 import { withDestination } from '../auth/destinations';
 import { formatDate, roleLabel, teamRole } from '../teams/contracts';
 
-const storageKey = 'teamflow.pendingInvitation';
+import { invitationKey as storageKey } from '../auth/destinations';
 const tokenPattern =
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.[A-Za-z0-9_-]{43}$/;
 const preview = z.object({

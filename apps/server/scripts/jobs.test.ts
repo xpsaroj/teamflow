@@ -7,6 +7,7 @@ import { eq, sql } from 'drizzle-orm';
 import { AuthConfig } from '../src/config/auth';
 import { DatabaseService } from '../src/database/database.service';
 import {
+  emailVerifications,
   notifications,
   passwordResetTokens,
   projectMembers,
@@ -17,6 +18,8 @@ import {
   teams,
   users,
 } from '../src/database/schema';
+import { hashPassword } from '../src/modules/auth/passwords';
+import { verificationToken } from '../src/modules/auth/email-verification';
 import { InboxQueryDto } from '../src/modules/notifications/notifications.dto';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import {
@@ -300,6 +303,67 @@ void test('replaying a delivered password reset leaves one token and one Mailpit
       1,
     );
   } finally {
+    await db.delete(users).where(eq(users.id, id));
+  }
+});
+
+void test('legacy accounts require both their password and a delivered link once', async () => {
+  const id = randomUUID();
+  const address = id + '@example.test';
+  const password = 'Original legacy password';
+  const config = new AuthConfig();
+  const login = (token?: string, secret = password) =>
+    fetch('http://server:4000/api/auth/login', {
+      method: 'POST',
+      headers: {
+        Origin: config.origin,
+        'X-Teamflow-CSRF': '1',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: address, password: secret, token }),
+    });
+  await db.insert(users).values({
+    id,
+    email: address,
+    passwordHash: await hashPassword(password),
+    name: 'Existing student',
+  });
+  try {
+    const response = await login();
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get('set-cookie'), null);
+    const request = await db.query.emailVerifications.findFirst({
+      where: eq(emailVerifications.email, address),
+    });
+    assert.ok(request);
+    const token = verificationToken(request.id, config.resetSecret);
+    for (let n = 0; n < 40; n++) {
+      const found = await db.query.emailVerifications.findFirst({
+        where: eq(emailVerifications.id, request.id),
+      });
+      if (found?.emailSentAt) break;
+      await delay(250);
+    }
+    assert.ok(
+      (
+        await db.query.emailVerifications.findFirst({
+          where: eq(emailVerifications.id, request.id),
+        })
+      )?.emailSentAt,
+    );
+    assert.equal((await login(token, 'Incorrect password')).status, 401);
+    const verified = await login(token);
+    assert.equal(verified.status, 200);
+    assert.ok(verified.headers.get('set-cookie'));
+    const account = await db.query.users.findFirst({ where: eq(users.id, id) });
+    assert.ok(account?.emailVerifiedAt);
+    assert.equal(account.name, 'Existing student');
+    assert.equal((await login(token)).status, 400);
+    assert.equal((await login()).status, 200);
+  } finally {
+    await db
+      .delete(emailVerifications)
+      .where(eq(emailVerifications.email, address));
     await db.delete(users).where(eq(users.id, id));
   }
 });

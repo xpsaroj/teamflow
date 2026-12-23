@@ -61,6 +61,11 @@ export class BrowserSession {
     return response;
   }
 
+  async register(body) {
+    const token = await verificationToken(body.email);
+    return this.auth('register', 'POST', { ...body, token });
+  }
+
   auth(path, method = 'GET', body) {
     return this.request('/api/auth/' + path, { method, body });
   }
@@ -72,23 +77,48 @@ export async function messageLink(address, route) {
       signal: AbortSignal.timeout(5_000),
     });
     const { messages } = await list.json();
-    const message = messages.find((item) =>
+    const matching = messages.filter((item) =>
       item.To.some(({ Address }) => Address === address),
     );
-    if (message) {
+    for (const message of matching) {
       const response = await fetch(mail + '/api/v1/message/' + message.ID, {
         signal: AbortSignal.timeout(5_000),
       });
       const body = await response.json();
-      return new URL(
-        body.Text.split(/\s+/).find((word) =>
-          word.startsWith(webOrigin + route + '#token='),
-        ),
+      const link = body.Text.split(/\s+/).find((word) =>
+        word.startsWith(webOrigin + route + '#token='),
       );
+      if (link) return new URL(link);
     }
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
   throw new Error('Expected email was not captured by Mailpit');
+}
+
+export async function verificationToken(address) {
+  const browser = new BrowserSession();
+  const response = await browser.auth('verification', 'POST', {
+    email: address,
+  });
+  assert.equal(response.status, 202, await response.clone().text());
+  assert.equal(browser.cookies.size, 0);
+  const link = await messageLink(address, '/register');
+  return new URLSearchParams(link.hash.slice(1)).get('token');
+}
+
+export async function openSignup(page, address) {
+  await page.getByLabel('Email', { exact: true }).fill(address);
+  await page.getByRole('button', { name: 'Send verification link' }).click();
+  await page.getByRole('heading', { name: 'Check your inbox' }).waitFor();
+  assert.ok(await page.getByRole('button', { name: /Resend in/ }).isDisabled());
+  assert.equal((await page.request.get('/api/auth/me')).status(), 401);
+  const link = await messageLink(address, '/register');
+  await page.goto(link.href);
+  const input = page.getByLabel('Email', { exact: true });
+  await page.getByText('Email confirmed', { exact: true }).waitFor();
+  assert.equal(await input.inputValue(), address);
+  assert.equal(await input.isEditable(), false);
+  assert.equal(new URL(page.url()).hash, '');
 }
 
 export async function drag(page, handle, target, fraction = 0.5) {

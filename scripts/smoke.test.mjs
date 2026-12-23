@@ -88,6 +88,8 @@ test('every documented workspace operation requires an access session', async ()
     'get /api/health',
     'get /api/health/ready',
     'get /api/metrics',
+    'post /api/auth/verification',
+    'post /api/auth/verification/preview',
     'post /api/auth/register',
     'post /api/auth/login',
     'post /api/auth/refresh',

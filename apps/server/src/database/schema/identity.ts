@@ -15,6 +15,7 @@ export const users = pgTable(
   {
     id: id(),
     email: text('email').notNull().unique(),
+    emailVerifiedAt: timestampWithZone('email_verified_at'),
     name: text('name').notNull(),
     passwordHash: text('password_hash').notNull(),
     avatarUrl: text('avatar_url'),
@@ -27,6 +28,33 @@ export const users = pgTable(
       sql`${table.email} = lower(btrim(${table.email}))`,
     ),
     check('users_name_present', sql`length(btrim(${table.name})) > 0`),
+  ],
+);
+
+export const emailVerifications = pgTable(
+  'email_verifications',
+  {
+    id: id(),
+    email: text('email').notNull().unique(),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: createdAt(),
+    expiresAt: timestampWithZone('expires_at').notNull(),
+    emailSentAt: timestampWithZone('email_sent_at'),
+    failedAt: timestampWithZone('failed_at'),
+  },
+  (table) => [
+    index('email_verifications_expiry_idx').on(table.expiresAt),
+    index('email_verifications_pending_idx')
+      .on(table.createdAt)
+      .where(sql`${table.emailSentAt} is null and ${table.failedAt} is null`),
+    check(
+      'email_verifications_normalized',
+      sql`${table.email} = lower(btrim(${table.email}))`,
+    ),
+    check(
+      'email_verifications_future_expiry',
+      sql`${table.expiresAt} > ${table.createdAt}`,
+    ),
   ],
 );
 

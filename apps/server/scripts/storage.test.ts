@@ -76,7 +76,13 @@ before(async () => {
     ),
     config,
   );
+  // The current demo fixture writes this column. Restore the historical
+  // schema before rehearsing the actual migration.
+  await client.query(
+    'alter table users add column email_verified_at timestamptz',
+  );
   await seedDevelopment(db);
+  await client.query('alter table users drop column email_verified_at');
 });
 after(async () => {
   await database.onApplicationShutdown();

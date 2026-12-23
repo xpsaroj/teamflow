@@ -21,7 +21,8 @@ async function query(expression) {
 }
 
 async function waitForScrape(expression, value) {
-  const deadline = Date.now() + 35_000;
+  // Allow a full 60-second scrape cycle plus the scrape timeout and jitter.
+  const deadline = Date.now() + 75_000;
   let samples;
   do {
     samples = await query(expression);

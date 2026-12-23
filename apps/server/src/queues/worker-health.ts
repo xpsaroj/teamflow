@@ -9,6 +9,7 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { workerRegistry } from '../metrics/worker-metrics';
+import { VerificationWorker } from './verification.worker';
 import { DeadlineWorker } from './deadline.worker';
 import { InvitationEmailWorker } from './invitation-email.worker';
 import { PasswordResetWorker } from './password-reset.worker';
@@ -20,6 +21,7 @@ export class WorkerHealth
   private readonly server = createServer();
 
   constructor(
+    private readonly verification: VerificationWorker,
     private readonly reset: PasswordResetWorker,
     private readonly invitations: InvitationEmailWorker,
     private readonly deadlines: DeadlineWorker,
@@ -36,6 +38,7 @@ export class WorkerHealth
         return;
       }
       const ready =
+        this.verification.isReady() &&
         this.reset.isReady() &&
         this.invitations.isReady() &&
         this.deadlines.isReady();
